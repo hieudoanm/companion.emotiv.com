@@ -28,22 +28,24 @@ def capture(root, name: str) -> Path:
     return out
 
 
-def make_contact_sheet(paths: list[Path]) -> Path:
+def make_contact_sheet(paths: list[Path], dark: bool = True) -> Path:
     from PIL import Image, ImageDraw, ImageOps
 
     thumb_w = 720
+    chrome = "#08090D" if dark else "#F4F5F8"
+    foreground = "#A6ADBB" if dark else "#4B5261"
     thumbs = []
     for path in paths:
         image = Image.open(path).convert("RGB")
         ratio = thumb_w / image.width
         thumb = image.resize((thumb_w, round(image.height * ratio)))
-        label = ImageOps.expand(thumb, border=(0, 0, 0, 34), fill="#08090D")
-        ImageDraw.Draw(label).text((12, thumb.height + 8), path.name, fill="#A6ADBB")
+        label = ImageOps.expand(thumb, border=(0, 0, 0, 34), fill=chrome)
+        ImageDraw.Draw(label).text((12, thumb.height + 8), path.name, fill=foreground)
         thumbs.append(label)
     width = thumb_w * 2
     rows = (len(thumbs) + 1) // 2
     height = thumbs[0].height * rows
-    sheet = Image.new("RGB", (width, height), "#08090D")
+    sheet = Image.new("RGB", (width, height), chrome)
     for index, thumb in enumerate(thumbs):
         sheet.paste(thumb, ((index % 2) * thumb_w, (index // 2) * thumb.height))
     out = OUT_DIR / "00-contact-sheet.png"
@@ -53,10 +55,25 @@ def make_contact_sheet(paths: list[Path]) -> Path:
 
 
 def main() -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--theme", choices=["dark", "light"], default="dark")
+    parser.add_argument(
+        "--out", default=None, help="output directory (default screenshots/<theme>)"
+    )
+    args = parser.parse_args()
+
+    global OUT_DIR
+    OUT_DIR = Path(args.out) if args.out else Path(__file__).parents[1] / "screenshots" / args.theme
+
     app = QGuiApplication(sys.argv)
     engine, controllers = build_engine()
     if not engine.rootObjects():
         return 1
+    theme = controllers["theme"]
+    original_mode = theme.mode
+    theme.setMode(args.theme)
     root = engine.rootObjects()[0]
     session = controllers["session"]
     captured: list[Path] = []
@@ -117,7 +134,9 @@ def main() -> int:
     pump(app, 0.5)
     snap("09-settings-page.png")
 
-    make_contact_sheet(captured)
+    make_contact_sheet(captured, dark=args.theme == "dark")
+
+    theme.setMode(original_mode)  # restore the user's persisted preference
 
     import shiboken6
 
