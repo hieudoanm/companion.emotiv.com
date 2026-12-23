@@ -33,7 +33,8 @@ surfaces this as the status string rather than crashing.
    (300 s total; each bundled low/high-workload recording is used exactly once).
 3. During feedback and transfer blocks, press **Space** (or click the stimulus card)
    when the go/no-go letter is **X**; hits, misses, false alarms, and reaction times
-   are exported with the EEG events.
+   are exported with the EEG events. Metric cards are masked during transfer so
+   the final block is a no-feedback measurement.
 4. Phase events and metrics accumulate; raw EEG is retained for export.
 5. **Stop** pauses accumulation; **Reset** clears histories, events, and buffers.
 6. **Export** writes paired JSON metadata/metrics and compressed NPZ raw EEG.

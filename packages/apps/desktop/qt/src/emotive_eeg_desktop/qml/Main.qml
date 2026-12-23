@@ -413,7 +413,7 @@ ApplicationWindow {
                     }
                     Item { Layout.fillWidth: true }
                     Text {
-                        text: "STEW real-data replay · Emotiv EPOC 128 Hz"
+                        text: "STEW replay · non-contingent · EPOC 128 Hz"
                         color: theme.textSecondary
                         font.pixelSize: 11
                     }

@@ -5,7 +5,7 @@ A modern PySide6/QtQuick desktop prototype for real-time EEG neurofeedback and v
 ## Features
 
 - Real 14-channel Emotiv EPOC validation recordings at 128 Hz from the CC-BY STEW workload dataset
-- Five-minute timed experiment protocol: two-minute baseline, two feedback blocks, rest, and no-feedback transfer
+- Five-minute timed experiment protocol: two-minute baseline, two feedback blocks, rest, and no-feedback transfer with masked metric feedback
 - Stateful causal 1–45 Hz band-pass filtering and simple artifact containment
 - Real-time attention, flow, cognitive-load, and relaxation estimates
 - Deterministic go/no-go continuous-performance task with hit, miss, false-alarm, and reaction-time events
