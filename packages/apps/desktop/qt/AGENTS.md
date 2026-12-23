@@ -16,18 +16,26 @@ QT_QPA_PLATFORM=offscreen uv run python scripts/screenshot.py
 ## Architecture
 
 - `core/stream.py` — acquisition boundary, synthetic test stream, optional LSL stream, ring buffer.
+- `core/cortex.py` — live Emotiv hardware: Cortex API v2 JSON-RPC client with injectable transport (hardware-free tests use scripted fake transports).
 - `core/replay.py` — bundled real STEW/Emotiv EPOC recording replay behind the same acquisition contract.
-- `core/experiment.py` — baseline/feedback/rest/transfer experiment phase machine.
-- `core/task.py` — deterministic go/no-go continuous-performance task and response scoring.
+- `core/experiment.py` — versioned JSON experiment designs (phases/feedback/tasks/sham); example protocols in `experiments/`.
+- `core/feedback.py` — closed-loop controller: baseline normalisation, EMA smoothing, adaptive threshold, artifact gating, sham replay.
+- `core/artifacts.py` — artifact detection (amplitude/blink/EMG/dropout/flatline) and per-channel quality.
+- `core/task.py` + `core/tasks.py` — go/no-go CPT, 2-back, visual oddball; `create_task(kind)` factory.
+- `core/study.py` — pseudonymous participant registry and session store (local JSON).
+- `core/stats.py` — per-phase statistics, Cohen's d, correlations, learning slope.
+- `core/review.py` — post-session review computation and matplotlib review rendering.
+- `core/export.py` — CSV metrics, BIDS-like events/channels TSV, minimal EDF writer.
 - `core/preprocessing.py` — causal band-pass filtering, artifact clipping, quality estimation.
 - `core/benchmarks.py` — reproducible validation benchmarks.
 - `core/metrics.py` — spectral band power and explainable attention/flow/load/relaxation indices.
 - `core/viz.py` — Python/matplotlib scalp and stylized cortical visualization.
 - `controllers/session.py` — real-time session state exposed to QML.
-- `qml/` — Linear-inspired QtQuick interface; scientific logic must not move into QML.
+- `qml/` — Linear-inspired QtQuick interface (Live/Analysis/Settings pages); scientific logic must not move into QML.
 
 ## Conventions
 
 - Keep acquisition, metrics, rendering, and UI separate.
-- Real hardware support should implement the `read()` acquisition contract in `core/stream.py` without changing QML. Do not describe prerecorded replay as contingent neurofeedback.
+- Real hardware support implements the `read()` acquisition contract without changing QML. Do not describe prerecorded replay as contingent neurofeedback.
+- Sham feedback must never be visually distinguishable to participants; sham state is recorded only in export events.
 - Do not present the illustrative scalp/cortical projection as source localization.

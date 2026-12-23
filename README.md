@@ -4,7 +4,7 @@ Real-time EEG neurofeedback and visualization for attention and flow regulation 
 
 ## Packages
 
-- `packages/apps/desktop/qt` — PySide6/QML desktop application with real Emotiv EPOC validation recordings, a timed neurofeedback experiment, attention/flow metrics, signal visualization, and Python-rendered brain/scalp activation maps.
+- `packages/apps/desktop/qt` — PySide6/QML desktop application: live Emotiv Cortex hardware client, real EPOC validation recordings, closed-loop artifact-gated neurofeedback, sham-controlled experiment designs, CPT/n-back/oddball tasks, participant registry, statistical session review, and BIDS-like/EDF exports.
 - `packages/landing` — one-page Next.js project proposal and demo landing site.
 
 ## Desktop
