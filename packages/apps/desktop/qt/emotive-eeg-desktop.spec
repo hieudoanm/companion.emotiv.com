@@ -73,3 +73,22 @@ if sys.platform == "darwin":
             "CFBundleDocumentTypes": [],
         },
     )
+
+if sys.platform == "win32":
+    # A portable single-file executable alongside the onedir build (which the
+    # MSI installer wraps). Shares the same Analysis, so the cost is only the
+    # second packaging pass.
+    exe_onefile = EXE(  # noqa: F841
+        pyz,
+        a.scripts,
+        a.binaries,
+        a.zipfiles,
+        a.datas,
+        [],
+        name="emotive-eeg-desktop-portable",
+        debug=False,
+        bootloader_ignore_signals=False,
+        strip=False,
+        upx=False,
+        console=False,
+    )

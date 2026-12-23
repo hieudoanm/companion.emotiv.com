@@ -1,0 +1,161 @@
+name: Bundle — Desktop
+
+# Reusable workflow building the installable desktop artifacts:
+#   macOS:  EmotiveEEG-<version>-macos.dmg   (.app inside, drag-to-Applications)
+#   Windows: EmotiveEEG-<version>-windows-x64.exe  (portable onefile)
+#            EmotiveEEG-<version>-windows-x64.msi  (WiX v5 installer, per-machine)
+#
+# Called by ci-desktop.yaml on every push/PR and by ci-release.yaml on
+# version tags. PyInstaller cannot cross-compile, so each artifact builds on
+# its native runner.
+
+permissions:
+  contents: read
+
+on:
+  workflow_call:
+
+jobs:
+  bundle-macos:
+    name: Build macOS .dmg
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Setup Python
+        run: uv python install 3.13
+
+      - name: Install dependencies
+        working-directory: packages/apps/desktop/qt
+        run: uv sync --group dev
+
+      - name: Read package version
+        id: version
+        working-directory: packages/apps/desktop/qt
+        run: |
+          VERSION=$(uv run python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build application bundle
+        working-directory: packages/apps/desktop/qt
+        run: uv run pyinstaller emotive-eeg-desktop.spec --clean --noconfirm
+
+      - name: Smoke-test bundled app
+        working-directory: packages/apps/desktop/qt
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          "dist/Emotive EEG.app/Contents/MacOS/emotive-eeg-desktop" &
+          APP_PID=$!
+          sleep 15
+          if ! kill -0 "$APP_PID" 2>/dev/null; then
+            echo "Bundled app exited within 15s — bundle is broken"
+            exit 1
+          fi
+          kill "$APP_PID" || true
+          echo "Bundled app stayed alive for 15s"
+
+      - name: Create DMG
+        working-directory: packages/apps/desktop/qt
+        run: |
+          mkdir -p dist/dmg-root
+          cp -R "dist/Emotive EEG.app" dist/dmg-root/
+          ln -s /Applications dist/dmg-root/Applications
+          diskutil image create from \
+            --volumeName "Emotive EEG" \
+            --format UDZO \
+            dist/dmg-root \
+            "dist/EmotiveEEG-${{ steps.version.outputs.version }}-macos.dmg"
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: emotive-eeg-desktop-macos-dmg
+          path: packages/apps/desktop/qt/dist/*.dmg
+          if-no-files-found: error
+
+  bundle-windows:
+    name: Build Windows .exe and .msi
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Setup Python
+        run: uv python install 3.13
+
+      - name: Install dependencies
+        working-directory: packages/apps/desktop/qt
+        run: uv sync --group dev
+
+      - name: Read package version
+        id: version
+        working-directory: packages/apps/desktop/qt
+        shell: bash
+        run: |
+          VERSION=$(uv run python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build application bundles
+        working-directory: packages/apps/desktop/qt
+        run: uv run pyinstaller emotive-eeg-desktop.spec --clean --noconfirm
+
+      - name: Smoke-test portable executable
+        working-directory: packages/apps/desktop/qt
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = "offscreen"
+          $proc = Start-Process -PassThru -FilePath "dist\emotive-eeg-desktop-portable.exe"
+          Start-Sleep -Seconds 20
+          $alive = Get-Process -Id $proc.Id -ErrorAction SilentlyContinue
+          if (-not $alive) {
+            Write-Error "Portable executable exited within 20s — bundle is broken"
+            exit 1
+          }
+          Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+          Write-Output "Portable executable stayed alive for 20s"
+
+      - name: Rename portable executable
+        working-directory: packages/apps/desktop/qt
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          Move-Item "dist\emotive-eeg-desktop-portable.exe" "dist\EmotiveEEG-$version-windows-x64.exe"
+
+      - name: Install WiX v5
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add -g WixToolset.UI.wixext/5.0.2
+
+      - name: Build MSI installer
+        working-directory: packages/apps/desktop/qt
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          wix build packaging/windows/Product.wxs `
+            -arch x64 `
+            -ext WixToolset.UI.wixext `
+            -d "PublishDir=dist\emotive-eeg-desktop\" `
+            -d "ProductVersion=$version" `
+            -o "dist\EmotiveEEG-$version-windows-x64.msi"
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: emotive-eeg-desktop-windows
+          path: |
+            packages/apps/desktop/qt/dist/*.exe
+            packages/apps/desktop/qt/dist/*.msi
+          if-no-files-found: error

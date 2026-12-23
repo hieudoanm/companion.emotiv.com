@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  WiX v5 authoring for the Emotive EEG MSI installer.
+
+  Harvests the PyInstaller onedir build (dist/emotive-eeg-desktop/) with the
+  wildcard `Files` element — no heat.exe step required. The publish directory
+  is injected at build time:
+
+    wix build packaging/windows/Product.wxs `
+      -arch x64 `
+      -ext WixToolset.UI.wixext `
+      -d PublishDir=dist\\emotive-eeg-desktop\\ `
+      -d ProductVersion=0.0.1 `
+      -o EmotiveEEG-0.0.1-windows-x64.msi
+
+  The UpgradeCode GUID must remain stable across releases so major upgrades
+  uninstall older versions correctly.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="Emotive EEG"
+           Language="1033"
+           Version="$(var.ProductVersion)"
+           Manufacturer="emotive.eeg"
+           UpgradeCode="7f2c9a41-3c6e-4b0f-9c2a-2d6f0e5a7b11"
+           Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Emotive EEG is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Feature Id="ProductFeature" Title="Emotive EEG" Level="1">
+      <ComponentGroupRef Id="ApplicationFiles" />
+      <ComponentRef Id="ApplicationShortcut" />
+    </Feature>
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Emotive EEG" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="Emotive EEG" />
+    </StandardDirectory>
+
+    <ui:WixUI Id="WixUI_Minimal" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="ApplicationFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.PublishDir)**" />
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <DirectoryRef Id="ApplicationProgramsFolder">
+      <Component Id="ApplicationShortcut" Guid="*">
+        <Shortcut Id="ApplicationStartMenuShortcut"
+                  Name="Emotive EEG"
+                  Description="Real-time EEG neurofeedback for attention and flow regulation"
+                  Target="[INSTALLFOLDER]emotive-eeg-desktop.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="CleanUpShortcut" Directory="ApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\emotive.eeg"
+                       Name="installed"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+</Wix>

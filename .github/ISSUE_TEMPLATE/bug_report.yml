@@ -1,0 +1,45 @@
+name: Bug report
+description: Report incorrect behavior in the desktop application or landing site
+labels: ['bug']
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Desktop application (acquisition / neurofeedback)
+        - Desktop application (UI / visualization)
+        - Desktop application (export / analysis)
+        - Installable bundle (.dmg / .exe / .msi)
+        - Landing site
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what did you observe?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, screenshots, or videos
+      description: Paste terminal output, or attach screenshots. E2e-style screen recordings are especially valuable for UI issues.
+      render: text
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS and version, headset model if hardware-related, application version or commit
+      placeholder: macOS 15.2, Emotiv EPOC X, v0.0.1
+  - type: dropdown
+    id: source
+    attributes:
+      label: Data source
+      options:
+        - Real-data replay (default)
+        - Live Emotiv hardware
+        - Synthetic / LSL
+        - Not applicable

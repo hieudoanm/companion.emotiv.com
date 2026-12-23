@@ -1,0 +1,86 @@
+name: CI — Release
+
+# Publishes a GitHub Release with the installable desktop artifacts when a
+# version tag is pushed:
+#
+#   git tag v0.0.1 && git push origin v0.0.1
+#
+# The tag version must match the version in packages/apps/desktop/qt/pyproject.toml
+# — the workflow fails fast otherwise, so release artifacts never carry a
+# version that disagrees with the package metadata.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    name: Verify tag matches package version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Check version agreement
+        id: check
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG=$(python3 -c "import tomllib; print(tomllib.load(open('packages/apps/desktop/qt/pyproject.toml','rb'))['project']['version'])")
+          echo "tag=$TAG package=$PKG"
+          if [ "$TAG" != "$PKG" ]; then
+            echo "::error::Tag v$TAG does not match pyproject version $PKG"
+            exit 1
+          fi
+          echo "version=$PKG" >> "$GITHUB_OUTPUT"
+
+  bundles:
+    name: Build installable bundles
+    needs: verify
+    permissions:
+      contents: read
+    uses: ./.github/workflows/bundle-desktop.yaml
+
+  release:
+    name: Publish GitHub Release
+    needs: [verify, bundles]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download macOS artifact
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: emotive-eeg-desktop-macos-dmg
+          path: artifacts
+
+      - name: Download Windows artifacts
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: emotive-eeg-desktop-windows
+          path: artifacts
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la artifacts/
+          cat > release-notes.md <<'NOTES'
+          ## Emotive EEG Desktop ${{ needs.verify.outputs.version }}
+
+          | Artifact | Platform | Notes |
+          |---|---|---|
+          | `EmotiveEEG-*-macos.dmg` | macOS (Apple Silicon) | Drag to Applications; unsigned — right-click, then Open on first launch |
+          | `EmotiveEEG-*-windows-x64.exe` | Windows x64 | Portable single-file executable, no install required |
+          | `EmotiveEEG-*-windows-x64.msi` | Windows x64 | Per-machine installer with Start Menu shortcut |
+
+          All bundles include the QML application, the bundled STEW validation
+          recordings, and the shipped experiment designs. Artifacts are unsigned;
+          see `packages/apps/desktop/README.md` for first-launch notes.
+          NOTES
+          gh release create "${GITHUB_REF_NAME}" artifacts/* \
+            --title "Emotive EEG Desktop ${GITHUB_REF_NAME}" \
+            --notes-file release-notes.md
