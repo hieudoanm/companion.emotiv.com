@@ -1,0 +1,11 @@
+# Emotive EEG
+
+> A real-time EEG neurofeedback and visualization prototype for attention and flow regulation, prepared for the Emotiv NeuroDiscovery Grant.
+
+- Site: https://hieudoanm.github.io/emotive.eeg/
+- Source: https://github.com/hieudoanm/emotive.eeg
+- License: MIT
+
+## Pages
+- [Home](https://hieudoanm.github.io/emotive.eeg)
+- [Blog](https://hieudoanm.github.io/emotive.eeg/blog/)
