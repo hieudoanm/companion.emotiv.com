@@ -51,6 +51,11 @@ uv run ruff check .
 uv run python scripts/run_benchmarks.py
 ```
 
+End-to-end runs automatically record one mp4 per test into `videos/` —
+frame-grabbed from the live offscreen application while each test drives it,
+encoded with ffmpeg. Delete the directory contents freely; they regenerate
+on every e2e run.
+
 Benchmark outputs are written to `benchmarks/benchmark-results.json` and `benchmarks/benchmark-results.md`.
 
 ## Validation data
