@@ -29,6 +29,8 @@ VIDEO_ORDER = [
     "test_participant_registration_end_to_end",
     "test_load_experiment_from_disk",
     "test_cortex_connect_without_credentials_fails_cleanly",
+    "test_light_dark_roundtrip_live",
+    "test_mode_persists_within_app_session",
     "test_every_qml_file_parses",
 ]
 

@@ -33,6 +33,7 @@ A modern PySide6/QtQuick desktop prototype for real-time EEG neurofeedback and v
 - Python-rendered cortical/scalp activation visualization
 - **Acquisition timing instrumentation** — per-chunk cadence jitter and wall-clock/stream drift statistics embedded in every export
 - Dark Linear-inspired interface built in QML with Live/Analysis/Settings pages
+- **Light and dark themes** — full palette switching including the Python-rendered figures, toggle in the header or Settings, persisted across launches
 
 ## Run
 

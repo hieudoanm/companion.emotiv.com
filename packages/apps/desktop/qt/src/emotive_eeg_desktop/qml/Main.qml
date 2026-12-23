@@ -85,9 +85,9 @@ ApplicationWindow {
                         Layout.preferredWidth: 108
                         Layout.preferredHeight: 34
                         radius: 17
-                        color: session.running ? "#123423" : session.completed ? "#2B2740" : theme.surfaceAlt
+                        color: session.running ? theme.successSoft : session.completed ? theme.violetSoft : theme.surfaceAlt
                         border.width: 1
-                        border.color: session.running ? "#22543A" : session.completed ? "#695FD0" : theme.border
+                        border.color: session.running ? theme.successBorder : session.completed ? theme.violetBorder : theme.border
                         Row {
                             anchors.centerIn: parent
                             spacing: 7
@@ -100,7 +100,7 @@ ApplicationWindow {
                             }
                             Text {
                                 text: session.running ? "Streaming" : session.completed ? "Complete" : "Paused"
-                                color: session.running ? "#B7F7CF" : session.completed ? "#D9D4FF" : theme.textSecondary
+                                color: session.running ? theme.successText : session.completed ? theme.violetText : theme.textSecondary
                                 font.pixelSize: 12
                                 font.weight: Font.Medium
                             }
@@ -129,6 +129,11 @@ ApplicationWindow {
                         Layout.preferredWidth: 86
                         text: "Export"
                         onClicked: session.exportSession()
+                    }
+                    ActionButton {
+                        Layout.preferredWidth: 44
+                        text: theme.isDark ? "☾" : "☀"
+                        onClicked: theme.toggle()
                     }
                 }
             }

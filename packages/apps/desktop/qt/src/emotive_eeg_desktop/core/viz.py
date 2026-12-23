@@ -72,22 +72,25 @@ def _scalp_axes(ax, channel_power: dict[str, float]) -> None:
     )
     head = plt_circle((0, 0), 1.0)
     ax.add_patch(head)
-    ax.plot([0, 0], [1.0, 1.12], color="#AAB2C5", lw=2)
-    ax.plot([-0.07, 0, 0.07], [1.0, 1.12, 1.0], color="#AAB2C5", lw=2)
+    ax.plot([0, 0], [1.0, 1.12], color=_PAL["head"], lw=2)
+    ax.plot([-0.07, 0, 0.07], [1.0, 1.12, 1.0], color=_PAL["head"], lw=2)
     for name, (x, y) in POSITIONS.items():
-        ax.scatter([x], [y], s=20, c="#F8FAFC", edgecolors="#111827", linewidths=0.7, zorder=3)
-        ax.text(x, y - 0.065, name, color="#E5E7EB", fontsize=6, ha="center", va="top")
+        ax.scatter(
+            [x], [y], s=20, c=_PAL["electrode"],
+            edgecolors=_PAL["electrode_edge"], linewidths=0.7, zorder=3,
+        )
+        ax.text(x, y - 0.065, name, color=_PAL["label"], fontsize=6, ha="center", va="top")
     ax.set_xlim(-1.12, 1.12)
     ax.set_ylim(-1.15, 1.17)
     ax.set_aspect("equal")
     ax.axis("off")
-    ax.set_title("Scalp engagement projection", color="#F8FAFC", fontsize=11, pad=8)
+    ax.set_title("Scalp engagement projection", color=_PAL["title"], fontsize=11, pad=8)
 
 
 def plt_circle(xy, radius):
     from matplotlib.patches import Circle
 
-    return Circle(xy, radius, fill=False, edgecolor="#AAB2C5", linewidth=1.5, zorder=4)
+    return Circle(xy, radius, fill=False, edgecolor=_PAL["head"], linewidth=1.5, zorder=4)
 
 
 def _cortical_axes(ax, activation: float) -> None:
@@ -115,14 +118,30 @@ def _cortical_axes(ax, activation: float) -> None:
         shade=True,
     )
     ax.set_axis_off()
-    ax.set_facecolor("#0B0D12")
+    ax.set_facecolor(_PAL["bg"])
     ax.grid(False)
     for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
         axis.pane.fill = False
         axis.pane.set_edgecolor((0, 0, 0, 0))
     ax.set_box_aspect((1.45, 1.75, 1.15))
     ax.view_init(elev=18, azim=-62)
-    ax.set_title("Cortical attention state", color="#F8FAFC", fontsize=11, pad=8)
+    ax.set_title("Cortical attention state", color=_PAL["title"], fontsize=11, pad=8)
+
+
+_PAL: dict = {}
+
+FIG_COLORS = {
+    True: {  # dark
+        "bg": "#0B0D12", "title": "#F8FAFC", "muted": "#697386",
+        "electrode": "#F8FAFC", "electrode_edge": "#111827", "label": "#E5E7EB",
+        "head": "#AAB2C5",
+    },
+    False: {  # light
+        "bg": "#FFFFFF", "title": "#12151C", "muted": "#8A92A2",
+        "electrode": "#FFFFFF", "electrode_edge": "#4B5261", "label": "#12151C",
+        "head": "#4B5261",
+    },
+}
 
 
 def render_brain_png(
@@ -130,11 +149,14 @@ def render_brain_png(
     attention: float,
     flow: float,
     size: tuple[int, int] = (980, 500),
+    dark: bool = True,
 ) -> bytes:
     """Render a compact scalp + stylized cortical activation dashboard figure."""
     plt = _mpl()
     width, height = size
-    fig = plt.figure(figsize=(width / 100, height / 100), dpi=100, facecolor="#0B0D12")
+    global _PAL
+    _PAL = FIG_COLORS[dark]
+    fig = plt.figure(figsize=(width / 100, height / 100), dpi=100, facecolor=_PAL["bg"])
     grid = fig.add_gridspec(1, 2, width_ratios=[1.18, 1.0], wspace=0.02)
     scalp = fig.add_subplot(grid[0, 0])
     cortical = fig.add_subplot(grid[0, 1], projection="3d")
@@ -145,7 +167,7 @@ def render_brain_png(
         0.02,
         0.025,
         "Prototype visualization — spatial projection is illustrative, not source localization",
-        color="#697386",
+        color=_PAL["muted"],
         fontsize=8,
     )
     buf = io.BytesIO()

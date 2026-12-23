@@ -246,3 +246,37 @@ class TestTaskInteraction:
         session.startExperiment()
         pump(session, 45, qtbot)
         assert session.completed
+
+
+class TestThemeSwitching:
+    def test_light_dark_roundtrip_live(self, app_session, qtbot):
+        """User flow: toggle to light mid-session, verify tokens and re-render."""
+        engine, controllers, session, _ = app_session
+        theme = controllers["theme"]
+        assert theme.mode == "dark"
+        session.startExperiment()
+        pump(session, 8, qtbot)
+
+        theme.setMode("light")
+        qtbot.wait(5)
+        assert theme.mode == "light"
+        assert not theme.isDark
+        # Figures re-render through the changed → refreshVisuals connection.
+        pump(session, 10, qtbot)
+        assert session.brainVersion > 0
+
+        theme.setMode("dark")
+        qtbot.wait(5)
+        assert theme.mode == "dark"
+        assert theme.isDark
+
+    def test_mode_persists_within_app_session(self, app_session, tmp_path):
+        controllers_theme = None
+        engine, controllers, session, _ = app_session
+        controllers_theme = controllers["theme"]
+        controllers_theme.setMode("light")
+        from emotive_eeg_desktop.controllers.theme import load_mode
+
+        assert load_mode() == "light"
+        controllers_theme.setMode("dark")
+        assert load_mode() == "dark"

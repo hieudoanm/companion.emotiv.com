@@ -25,11 +25,16 @@ Canvas {
         ctx.stroke()
     }
 
+    Connections {
+        target: theme
+        function onChanged() { requestPaint() }
+    }
+
     onPaint: {
         var ctx = getContext("2d")
         ctx.reset()
         ctx.clearRect(0, 0, width, height)
-        ctx.strokeStyle = "#202635"
+        ctx.strokeStyle = theme.chartLine
         ctx.lineWidth = 1
         for (var y = 0; y <= 4; y++) {
             ctx.beginPath()
@@ -37,7 +42,7 @@ Canvas {
             ctx.lineTo(width, y * height / 4)
             ctx.stroke()
         }
-        drawLine(ctx, flowData, "#8B5CF6")
-        drawLine(ctx, attentionData, "#4CB8FF")
+        drawLine(ctx, flowData, theme.violet)
+        drawLine(ctx, attentionData, theme.cyan)
     }
 }

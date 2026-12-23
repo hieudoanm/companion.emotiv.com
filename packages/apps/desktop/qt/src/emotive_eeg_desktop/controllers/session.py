@@ -52,7 +52,7 @@ class SessionController(QObject):
     reviewUpdated = Signal()
     studyChanged = Signal()
 
-    def __init__(self, brain_provider, parent: QObject | None = None) -> None:
+    def __init__(self, brain_provider, parent: QObject | None = None, theme=None) -> None:
         super().__init__(parent)
         self.config = StreamConfig()
         self.spec = default_spec()
@@ -64,6 +64,7 @@ class SessionController(QObject):
         self.filter = RealtimeBandpass(len(CHANNELS), self.config.sampling_rate)
         self.buffer = RingBuffer(self.config.sampling_rate * 32, len(CHANNELS))
         self.provider = brain_provider
+        self._theme = theme
         self.registry = StudyRegistry()
         self.participant_id = ""
         target = FeedbackTarget(self.spec.feedback_target)
@@ -457,6 +458,36 @@ class SessionController(QObject):
             "drift_ms": round(float((wall_elapsed - stream_elapsed) * 1000.0), 1),
         }
 
+    @Slot()
+    def refreshVisuals(self) -> None:
+        """Re-render matplotlib figures after a theme change."""
+        if self._snapshot is not None and len(self._raw_chunks) > 1:
+            png = render_brain_png(
+                self._snapshot.channel_power,
+                self._snapshot.attention,
+                self._snapshot.flow,
+                dark=self._figure_dark(),
+            )
+            self.provider.update_png(png)
+            spectrogram = render_spectrogram_png(
+                self.buffer.window(self.config.sampling_rate * 30).T,
+                self.config.sampling_rate,
+                CHANNELS,
+                dark=self._figure_dark(),
+            )
+            if spectrogram:
+                self.provider.update_spectrogram_png(spectrogram)
+            self._brain_version += 1
+            self._spectrogram_version += 1
+            self.brainUpdated.emit()
+        if self._review_png and self._metric_rows:
+            self._review_png = render_review_png(
+                self._metric_rows, self._events, dark=self._figure_dark()
+            )
+            if self._review_png:
+                self.provider.update_review_png(self._review_png)
+                self.reviewUpdated.emit()
+
     # -- export ------------------------------------------------------------------
 
     @Slot(result=str)
@@ -487,7 +518,7 @@ class SessionController(QObject):
         review = compute_review(
             self._metric_rows, self._events, self.task.summary() if self.task else {}
         )
-        review_png = render_review_png(self._metric_rows, self._events)
+        review_png = render_review_png(self._metric_rows, self._events, dark=self._figure_dark())
         if review_png:
             Path(f"{stem}-review.png").write_bytes(review_png)
         payload = {
@@ -662,12 +693,17 @@ class SessionController(QObject):
         self._review = compute_review(
             self._metric_rows, self._events, self.task.summary() if self.task else {}
         )
-        self._review_png = render_review_png(self._metric_rows, self._events)
+        self._review_png = render_review_png(
+            self._metric_rows, self._events, dark=self._figure_dark()
+        )
         if self._review_png:
             self.provider.update_review_png(self._review_png)
         self.reviewUpdated.emit()
         self._status = "Experiment complete — review the analysis or export"
         self.stateChanged.emit()
+
+    def _figure_dark(self) -> bool:
+        return self._theme is None or self._theme.mode == "dark"
 
     def _tick(self) -> None:
         if self._completed:
@@ -734,12 +770,14 @@ class SessionController(QObject):
                 self._snapshot.channel_power,
                 self._snapshot.attention,
                 self._snapshot.flow,
+                dark=self._figure_dark(),
             )
             self.provider.update_png(png)
             spectrogram = render_spectrogram_png(
                 self.buffer.window(self.config.sampling_rate * 30).T,
                 self.config.sampling_rate,
                 CHANNELS,
+                dark=self._figure_dark(),
             )
             if spectrogram:
                 self.provider.update_spectrogram_png(spectrogram)

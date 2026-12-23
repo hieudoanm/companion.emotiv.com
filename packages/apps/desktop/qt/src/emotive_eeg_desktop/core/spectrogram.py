@@ -54,11 +54,24 @@ def compute_spectrogram(
     return power_db, freqs[keep], times
 
 
+FIG_COLORS = {
+    True: {
+        "bg": "#0B0D12", "title": "#F8FAFC", "text": "#9AA4B2",
+        "muted": "#697386", "spine": "#232936",
+    },
+    False: {
+        "bg": "#FFFFFF", "title": "#12151C", "text": "#4B5261",
+        "muted": "#8A92A2", "spine": "#DDE1E9",
+    },
+}
+
+
 def render_spectrogram_png(
     samples: np.ndarray,
     sampling_rate: int,
     channels: list[str],
     size: tuple[int, int] = (980, 420),
+    dark: bool = True,
 ) -> bytes:
     """Render frontal + posterior time-frequency heatmaps as a dark-theme PNG."""
     import matplotlib
@@ -67,8 +80,9 @@ def render_spectrogram_png(
     import matplotlib.pyplot as plt
 
     width, height = size
+    pal = FIG_COLORS[dark]
     fig, axes = plt.subplots(
-        1, 2, figsize=(width / 100, height / 100), dpi=100, facecolor="#0B0D12"
+        1, 2, figsize=(width / 100, height / 100), dpi=100, facecolor=pal["bg"]
     )
     panels = [
         ("Frontal (AF3/AF4/F3/F4/F7/F8/FC5/FC6)", FRONTAL),
@@ -76,10 +90,10 @@ def render_spectrogram_png(
     ]
     for ax, (title, group) in zip(axes, panels, strict=True):
         power_db, freqs, times = compute_spectrogram(samples, sampling_rate, channels, group)
-        ax.set_facecolor("#0B0D12")
+        ax.set_facecolor(pal["bg"])
         if power_db.size == 0:
             ax.text(
-                0.5, 0.5, "collecting…", color="#697386",
+                0.5, 0.5, "collecting…", color=pal["muted"],
                 ha="center", va="center", transform=ax.transAxes,
             )
         else:
@@ -88,15 +102,18 @@ def render_spectrogram_png(
                 times, freqs, power_db, shading="auto", cmap="inferno",
                 vmin=floor, vmax=ceil,
             )
-            fig.colorbar(mesh, ax=ax, pad=0.02).set_label(
-                "power (dB)", color="#9AA4B2", fontsize=7
+            colorbar = fig.colorbar(mesh, ax=ax, pad=0.02)
+            colorbar.ax.tick_params(colors=pal["muted"], labelsize=6)
+            colorbar.outline.set_edgecolor(pal["spine"])
+            colorbar.set_label(
+                "power (dB)", color=pal["text"], fontsize=7
             )
-        ax.set_title(title, color="#F8FAFC", fontsize=8, pad=5)
-        ax.set_xlabel("seconds before now", color="#9AA4B2", fontsize=7)
-        ax.set_ylabel("Hz", color="#9AA4B2", fontsize=7)
-        ax.tick_params(colors="#697386", labelsize=6)
+        ax.set_title(title, color=pal["title"], fontsize=8, pad=5)
+        ax.set_xlabel("seconds before now", color=pal["text"], fontsize=7)
+        ax.set_ylabel("Hz", color=pal["text"], fontsize=7)
+        ax.tick_params(colors=pal["muted"], labelsize=6)
         for spine in ax.spines.values():
-            spine.set_color("#232936")
+            spine.set_color(pal["spine"])
     fig.tight_layout(pad=1.2)
     buf = io.BytesIO()
     fig.savefig(buf, format="png", facecolor=fig.get_facecolor())

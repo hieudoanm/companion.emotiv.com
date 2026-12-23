@@ -11,7 +11,7 @@ from emotive_eeg_desktop.controllers.session import SessionController
 
 def test_experiment_transitions_and_baseline(qapp, monkeypatch):
     monkeypatch.setattr(
-        "emotive_eeg_desktop.controllers.session.render_brain_png", lambda *_args: b""
+        "emotive_eeg_desktop.controllers.session.render_brain_png", lambda *_args, **_k: b""
     )
     ctl = SessionController(BrainImageProvider())
     ctl.startExperiment()

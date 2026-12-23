@@ -36,7 +36,7 @@ RowLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: 10
-                color: "#0B0D12"
+                color: theme.figureBg
                 border.width: 1
                 border.color: theme.line
                 clip: true

@@ -55,9 +55,12 @@ class BrainImageProvider(QQuickImageProvider):
 
 def build_engine() -> tuple[QQmlApplicationEngine, dict[str, object]]:
     provider = BrainImageProvider()
+    theme = Theme()
+    session = SessionController(provider, theme=theme)
+    theme.changed.connect(session.refreshVisuals)
     controllers = {
-        "theme": Theme(),
-        "session": SessionController(provider),
+        "theme": theme,
+        "session": session,
         "brainProvider": provider,
     }
     engine = QQmlApplicationEngine()

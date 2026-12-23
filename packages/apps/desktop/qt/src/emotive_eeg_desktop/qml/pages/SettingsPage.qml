@@ -16,6 +16,63 @@ RowLayout {
 
             Column {
                 Layout.fillWidth: true
+                Text { text: "Appearance"; color: theme.text; font.pixelSize: 14; font.weight: Font.DemiBold }
+                Text { text: "Interface and visualization palette — persisted across launches"; color: theme.textMuted; font.pixelSize: 11 }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 10
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 40
+                    radius: 10
+                    color: theme.isDark ? theme.accentSoft : theme.surfaceAlt
+                    border.width: 1
+                    border.color: theme.isDark ? theme.accent : theme.border
+                    Text {
+                        anchors.centerIn: parent
+                        text: "☾  Dark"
+                        color: theme.text
+                        font.pixelSize: 12
+                        font.weight: Font.DemiBold
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: theme.setMode("dark")
+                    }
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 40
+                    radius: 10
+                    color: !theme.isDark ? theme.accentSoft : theme.surfaceAlt
+                    border.width: 1
+                    border.color: !theme.isDark ? theme.accent : theme.border
+                    Text {
+                        anchors.centerIn: parent
+                        text: "☀  Light"
+                        color: theme.text
+                        font.pixelSize: 12
+                        font.weight: Font.DemiBold
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: theme.setMode("light")
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: theme.line
+            }
+
+            Column {
+                Layout.fillWidth: true
                 Text { text: "Acquisition source"; color: theme.text; font.pixelSize: 14; font.weight: Font.DemiBold }
                 Text { text: "Replayed validation data or live Emotiv hardware through the Cortex service"; color: theme.textMuted; font.pixelSize: 11; wrapMode: Text.WordWrap; width: parent.width }
             }

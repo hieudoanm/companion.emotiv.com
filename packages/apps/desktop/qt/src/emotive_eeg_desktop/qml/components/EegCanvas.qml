@@ -5,6 +5,11 @@ Canvas {
     property var series: []
 
     onSeriesChanged: requestPaint()
+
+    Connections {
+        target: theme
+        function onChanged() { canvas.requestPaint() }
+    }
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
 
@@ -12,12 +17,12 @@ Canvas {
         var ctx = getContext("2d")
         ctx.reset()
         ctx.clearRect(0, 0, width, height)
-        ctx.fillStyle = "#0C0F15"
+        ctx.fillStyle = theme.canvasBg
         ctx.fillRect(0, 0, width, height)
 
         var rows = series && series.length ? series.length : 1
         var rowH = height / rows
-        ctx.strokeStyle = "#1D2230"
+        ctx.strokeStyle = theme.gridLine
         ctx.lineWidth = 1
         for (var g = 0; g <= rows; g++) {
             ctx.beginPath()

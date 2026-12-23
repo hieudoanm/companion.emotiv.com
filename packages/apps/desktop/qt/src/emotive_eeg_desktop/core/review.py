@@ -57,11 +57,24 @@ def compute_review(metric_rows: list[dict], events: list[dict], task_summary: di
     }
 
 
+REVIEW_COLORS = {
+    True: {
+        "figure": "#0B0D12", "axes": "#10131B", "edge": "#2A2F3D",
+        "label": "#A5ADCB", "text": "#CAD3F5", "tick": "#7C8DB0",
+    },
+    False: {
+        "figure": "#FFFFFF", "axes": "#F8F9FC", "edge": "#DDE1E9",
+        "label": "#4B5261", "text": "#12151C", "tick": "#8A92A2",
+    },
+}
+
+
 def render_review_png(
     metric_rows: list[dict],
     events: list[dict],
     width: float = 10.6,
     height: float = 6.2,
+    dark: bool = True,
 ) -> bytes:
     """Render a publication-style session review figure as PNG bytes."""
     if not metric_rows:
@@ -75,15 +88,16 @@ def render_review_png(
     beta = np.array([float(r.get("power_beta", 0.0)) for r in metric_rows])
     theta = np.array([float(r.get("power_theta", 0.0)) for r in metric_rows])
 
+    pal = REVIEW_COLORS[dark]
     plt.rcParams.update(
         {
-            "figure.facecolor": "#0B0D12",
-            "axes.facecolor": "#10131B",
-            "axes.edgecolor": "#2A2F3D",
-            "axes.labelcolor": "#A5ADCB",
-            "text.color": "#CAD3F5",
-            "xtick.color": "#7C8DB0",
-            "ytick.color": "#7C8DB0",
+            "figure.facecolor": pal["figure"],
+            "axes.facecolor": pal["axes"],
+            "axes.edgecolor": pal["edge"],
+            "axes.labelcolor": pal["label"],
+            "text.color": pal["text"],
+            "xtick.color": pal["tick"],
+            "ytick.color": pal["tick"],
             "font.size": 8.5,
         }
     )
@@ -104,7 +118,7 @@ def render_review_png(
                     ha="center",
                     va="bottom",
                     fontsize=7,
-                    color="#A5ADCB",
+                    color=pal["label"],
                 )
                 start = times[i - 1]
 
@@ -114,7 +128,7 @@ def render_review_png(
     ax.set_ylim(0, 100)
     ax.set_ylabel("index")
     ax.legend(loc="lower right", fontsize=7, frameon=False, ncol=2)
-    ax.set_title("Neurofeedback session review", loc="left", fontsize=10, color="#CAD3F5")
+    ax.set_title("Neurofeedback session review", loc="left", fontsize=10, color=pal["text"])
     shade_phases(ax)
 
     ax = axes[1]

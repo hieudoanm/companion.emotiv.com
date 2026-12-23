@@ -12,7 +12,9 @@ from emotive_eeg_desktop.controllers.session import SessionController
 @pytest.fixture()
 def controller(monkeypatch, tmp_path):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setattr("emotive_eeg_desktop.controllers.session.render_brain_png", lambda *_a: b"")
+    monkeypatch.setattr(
+        "emotive_eeg_desktop.controllers.session.render_brain_png", lambda *_a, **_k: b""
+    )
     return SessionController(BrainImageProvider())
 
 
