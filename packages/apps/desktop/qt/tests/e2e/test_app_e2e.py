@@ -16,17 +16,44 @@ from PySide6.QtQml import QQmlComponent
 
 from emotive_eeg_desktop.app import build_engine
 
+from .recording import TestRecorder
+
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+# Module-level recording state: the autouse fixture installs a recorder per
+# test; pump() captures one frame per iteration so the videos show exactly
+# what the application rendered while the test drove it.
+_active_recorder: TestRecorder | None = None
+_active_root = None
+
+
+@pytest.fixture(autouse=True)
+def video_recorder(request):
+    global _active_recorder
+    recorder = TestRecorder(request.node.name)
+    _active_recorder = recorder
+    yield recorder
+    if recorder.frames == 0 and _active_root is not None:
+        recorder.capture(_active_root)
+    out = recorder.finalize()
+    if out is not None:
+        print(f"video: {out}")
+    _active_recorder = None
 
 
 @pytest.fixture()
 def app_session(qtbot, monkeypatch, tmp_path):
     """A fully booted application with home redirected and fast experiment spec."""
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    global _active_root
     engine, controllers = build_engine()
     assert engine.rootObjects(), "QML scene failed to load"
     session = controllers["session"]
+    _active_root = engine.rootObjects()[0]
+    if _active_recorder is not None:
+        _active_recorder.capture(_active_root)  # guarantee every test has footage
     yield engine, controllers, session, tmp_path
+    _active_root = None
     engine.deleteLater()
 
 
@@ -35,6 +62,8 @@ def pump(session, ticks, qtbot, per=1):
         for _ in range(per):
             session._tick()
         qtbot.wait(1)
+        if _active_recorder is not None and _active_root is not None:
+            _active_recorder.capture(_active_root)
 
 
 class TestBoot:
