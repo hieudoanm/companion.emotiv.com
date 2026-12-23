@@ -15,12 +15,12 @@ self-contained).
 
 ## Acquisition backends
 
-| Backend           | Setup                                                                                                           | Status surface                                                               |
-| ----------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `ConditionReplay` | none — default; bundled STEW Emotiv EPOC low/high-workload recordings                                           | status shows real-data replay mode                                           |
-| `SyntheticEEG`    | none — retained for deterministic controlled tests                                                              | synthetic test source only                                                   |
-| `LSLStream`       | `pylsl` installed + an EEG app streaming `type=EEG` (e.g. Emotiv Cortex → LSL, or `labstreaminglayer` examples) | status shows connect/error; empty chunks are skipped, never plotted as zeros |
-| Cortex SDK        | not yet implemented                                                                                             | —                                                                            |
+| Backend           | Setup                                                                                                                             | Status surface                                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `ConditionReplay` | none — default; bundled STEW Emotiv EPOC low/high-workload recordings                                                             | status shows real-data replay mode                                                                    |
+| `SyntheticEEG`    | none — retained for deterministic controlled tests                                                                                | synthetic test source only                                                                            |
+| `LSLStream`       | `pylsl` installed + an EEG app streaming `type=EEG` (e.g. Emotiv Cortex → LSL, or `labstreaminglayer` examples)                   | status shows connect/error; empty chunks are skipped, never plotted as zeros                          |
+| `CortexStream`    | EMOTIV Launcher running locally + `EMOTIV_CLIENT_ID`/`EMOTIV_CLIENT_SECRET` env vars; approve access in launcher on first connect | Settings page shows Cortex state machine (connecting/waiting_access/no_headset/ready/streaming/error) |
 
 `LSLStream.__init__` raises `RuntimeError` with an install hint when
 `pylsl` is missing or no EEG stream resolves within 3 s — the controller
@@ -28,17 +28,29 @@ surfaces this as the status string rather than crashing.
 
 ## Session workflow
 
-1. Launch → real-data experiment starts paused; press **Start experiment**.
-2. Baseline runs for 120 s, followed by feedback I, rest, feedback II, and transfer
-   (300 s total; each bundled low/high-workload recording is used exactly once).
-3. During feedback and transfer blocks, press **Space** (or click the stimulus card)
-   when the go/no-go letter is **X**; hits, misses, false alarms, and reaction times
-   are exported with the EEG events. Metric cards are masked during transfer so
-   the final block is a no-feedback measurement.
-4. Phase events and metrics accumulate; raw EEG is retained for export.
+1. (Optional) open **Settings** — pick a participant, load an experiment JSON,
+   or connect live hardware. Defaults: anonymous participant, built-in protocol,
+   STEW replay.
+2. Press **Start experiment**. Baseline runs first (120 s in the default
+   protocol), collecting the samples used to normalise the feedback controller.
+3. During feedback blocks the reward bar is the contingent signal; it freezes
+   while the artifact detector flags the window (blink/EMG/amplitude/dropout).
+4. During task phases, press **Space** (or click the stimulus card) on targets;
+   hits, misses, false alarms, and reaction times are exported with EEG events.
+   Metric cards are masked in no-feedback phases.
 5. **Stop** pauses accumulation; **Reset** clears histories, events, and buffers.
-6. **Export** writes paired JSON metadata/metrics and compressed NPZ raw EEG.
-7. Brain map re-renders on a throttled cadence keyed by `brainVersion`.
+6. At completion the **Analysis** page shows the statistical review: per-phase
+   means, Δ vs baseline, Cohen's d, task performance, and insights.
+7. **Export** writes JSON metadata + statistics, compressed NPZ raw EEG, metrics
+   CSV, BIDS-like events/channels TSV, EDF, and a review PNG — grouped per
+   participant when one is active.
+
+## Sham-controlled designs
+
+Experiment JSON phases can set `"sham": true` (requires `"feedback": true`).
+The sham block replays the participant's own earlier contingent reward
+trajectory — the display is identical but non-contingent. Sham state is recorded
+in export events, never shown on screen. See `experiments/sham-controlled-pilot.json`.
 
 ## Troubleshooting
 

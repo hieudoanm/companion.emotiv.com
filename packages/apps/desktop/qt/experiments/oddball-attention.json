@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "name": "Oddball attention orienting",
+  "description": "Visual oddball with alpha-relaxation feedback — attention orienting validation.",
+  "feedback_target": "alpha_relaxation",
+  "randomize_feedback_order": false,
+  "metadata": {},
+  "phases": [
+    {
+      "key": "baseline",
+      "title": "Baseline",
+      "instruction": "Rest with eyes open. Look at the fixation marker and minimize movement.",
+      "duration": 90.0,
+      "condition": "low",
+      "feedback": false,
+      "task": "none",
+      "sham": false
+    },
+    {
+      "key": "feedback_1",
+      "title": "Oddball feedback",
+      "instruction": "Press SPACE for the rare large circle.",
+      "duration": 120.0,
+      "condition": "high",
+      "feedback": true,
+      "task": "oddball",
+      "sham": false
+    }
+  ]
+}

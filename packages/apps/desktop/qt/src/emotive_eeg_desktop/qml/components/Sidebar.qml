@@ -2,6 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 
 Rectangle {
+    id: sidebar
+    property int currentIndex: 0
+    signal navigate(int index)
+
     Layout.fillHeight: true
     Layout.preferredWidth: 218
     color: theme.sidebarBg
@@ -43,18 +47,16 @@ Rectangle {
 
         Repeater {
             model: [
-                { label: "Live session", active: true },
-                { label: "Protocol", active: false },
-                { label: "Recordings", active: false },
-                { label: "Analysis", active: false },
-                { label: "Settings", active: false }
+                { label: "Live session", index: 0 },
+                { label: "Analysis", index: 1 },
+                { label: "Settings", index: 2 }
             ]
             delegate: Rectangle {
                 required property var modelData
                 Layout.fillWidth: true
                 Layout.preferredHeight: 34
                 radius: 8
-                color: modelData.active ? theme.accentSoft : (navArea.containsMouse ? theme.hover : "transparent")
+                color: sidebar.currentIndex === modelData.index ? theme.accentSoft : (navArea.containsMouse ? theme.hover : "transparent")
 
                 RowLayout {
                     anchors.fill: parent
@@ -64,16 +66,22 @@ Rectangle {
                         width: 6
                         height: 6
                         radius: 3
-                        color: modelData.active ? theme.cyan : theme.textMuted
+                        color: sidebar.currentIndex === modelData.index ? theme.cyan : theme.textMuted
                     }
                     Text {
                         text: modelData.label
-                        color: modelData.active ? theme.text : theme.textSecondary
+                        color: sidebar.currentIndex === modelData.index ? theme.text : theme.textSecondary
                         font.pixelSize: 13
-                        font.weight: modelData.active ? Font.Medium : Font.Normal
+                        font.weight: sidebar.currentIndex === modelData.index ? Font.Medium : Font.Normal
                     }
                 }
-                MouseArea { id: navArea; anchors.fill: parent; hoverEnabled: true }
+                MouseArea {
+                    id: navArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: sidebar.navigate(modelData.index)
+                }
             }
         }
 
@@ -93,7 +101,7 @@ Rectangle {
                 Text { text: "Grant prototype"; color: theme.text; font.pixelSize: 12; font.weight: Font.DemiBold }
                 Text {
                     width: parent.width
-                    text: "Non-contingent STEW replay · Cortex/LSL hardware next"
+                    text: session.sourceKind === "cortex" ? "Live Emotiv Cortex hardware" : "Non-contingent STEW replay"
                     color: theme.textMuted
                     font.pixelSize: 11
                     wrapMode: Text.WordWrap

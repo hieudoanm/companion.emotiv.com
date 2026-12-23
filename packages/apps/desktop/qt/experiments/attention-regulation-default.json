@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "name": "Attention regulation baseline",
+  "description": "Baseline, two contingent feedback blocks, rest, and no-feedback transfer.",
+  "feedback_target": "attention",
+  "randomize_feedback_order": false,
+  "metadata": {},
+  "phases": [
+    {
+      "key": "baseline",
+      "title": "Baseline",
+      "instruction": "Rest with eyes open. Look at the fixation marker and minimize movement.",
+      "duration": 120.0,
+      "condition": "low",
+      "feedback": false,
+      "task": "none",
+      "sham": false
+    },
+    {
+      "key": "feedback_1",
+      "title": "Feedback I",
+      "instruction": "Perform the attention task while using the visual feedback.",
+      "duration": 60.0,
+      "condition": "high",
+      "feedback": true,
+      "task": "cpt",
+      "sham": false
+    },
+    {
+      "key": "rest",
+      "title": "Rest",
+      "instruction": "Brief rest. Relax without closing your eyes.",
+      "duration": 30.0,
+      "condition": "low",
+      "feedback": false,
+      "task": "none",
+      "sham": false
+    },
+    {
+      "key": "feedback_2",
+      "title": "Feedback II",
+      "instruction": "Repeat the attention task and try to sustain the target state.",
+      "duration": 60.0,
+      "condition": "high",
+      "feedback": true,
+      "task": "cpt",
+      "sham": false
+    },
+    {
+      "key": "transfer",
+      "title": "Transfer",
+      "instruction": "Continue the task without using the feedback meters.",
+      "duration": 30.0,
+      "condition": "high",
+      "feedback": false,
+      "task": "cpt",
+      "sham": false
+    }
+  ]
+}

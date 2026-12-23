@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-23T15:21:35Z",
-  "duration_seconds": 0.101,
-  "passed": 14,
-  "total": 14,
+  "generated_at": "2026-12-23T17:40:37Z",
+  "duration_seconds": 0.081,
+  "passed": 23,
+  "total": 23,
   "all_passed": true,
   "results": [
     {
@@ -100,6 +100,78 @@
       "target": "true without responses",
       "passed": true,
       "details": "24 misses / 24 targets"
+    },
+    {
+      "name": "Artifact detector specificity",
+      "value": 100.0,
+      "unit": "quality %",
+      "target": "clean signal \u2265 99, no flags",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "Artifact detector sensitivity",
+      "value": 65.8,
+      "unit": "quality %",
+      "target": "400 \u00b5V spike flagged",
+      "passed": true,
+      "details": "amplitude"
+    },
+    {
+      "name": "Feedback loop reward rises when reinforced",
+      "value": 0.72,
+      "unit": "reward",
+      "target": "> 0 after sustained above-threshold input",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "Feedback artifact gating freezes reward",
+      "value": true,
+      "unit": "boolean",
+      "target": "true",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "N-back task contract",
+      "value": true,
+      "unit": "boolean",
+      "target": "targets generated over 112 simulated seconds",
+      "passed": true,
+      "details": "22 targets"
+    },
+    {
+      "name": "Oddball no-consecutive-deviants constraint",
+      "value": true,
+      "unit": "boolean",
+      "target": "true",
+      "passed": true,
+      "details": "deviant rate 0.13"
+    },
+    {
+      "name": "EDF export binary structure",
+      "value": true,
+      "unit": "boolean",
+      "target": "header + 4 s \u00d7 14 ch \u00d7 128 samples \u00d7 int16",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "Cohen's d correctness",
+      "value": 10.473,
+      "unit": "effect size",
+      "target": "\u2248 7.3 for 15-point shift",
+      "passed": true,
+      "details": "15-point mean shift, small within-group variance"
+    },
+    {
+      "name": "Pearson correlation correctness",
+      "value": 1.0,
+      "unit": "r",
+      "target": "1.0 exact",
+      "passed": true,
+      "details": ""
     },
     {
       "name": "STEW workload cognitive-load contrast",

@@ -93,6 +93,30 @@ def main() -> int:
     pump(app, 0.5)
     snap("07-full-window.png")
 
+    # Analysis page — drive a short synthetic experiment to completion first.
+    from emotive_eeg_desktop.core.experiment import ExperimentPhase, ExperimentSpec
+
+    session.reset()  # type: ignore[attr-defined]
+    session.spec = ExperimentSpec(
+        name="screenshot",
+        phases=(
+            ExperimentPhase("baseline", "Baseline", "", 6.0),
+            ExperimentPhase("feedback_1", "Feedback", "", 6.0, "high", True, "cpt"),
+        ),
+    )
+    for _ in range(30):
+        session._tick()  # type: ignore[attr-defined]
+    session._stream_time = 6.0  # type: ignore[attr-defined]
+    for _ in range(60):
+        session._tick()  # type: ignore[attr-defined]
+    root.setProperty("currentPage", 1)
+    pump(app, 0.8)
+    snap("08-analysis-page.png")
+
+    root.setProperty("currentPage", 2)
+    pump(app, 0.5)
+    snap("09-settings-page.png")
+
     make_contact_sheet(captured)
 
     import shiboken6

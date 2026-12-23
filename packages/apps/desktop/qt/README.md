@@ -4,15 +4,33 @@ A modern PySide6/QtQuick desktop prototype for real-time EEG neurofeedback and v
 
 ## Features
 
-- Real 14-channel Emotiv EPOC validation recordings at 128 Hz from the CC-BY STEW workload dataset
-- Five-minute timed experiment protocol: two-minute baseline, two feedback blocks, rest, and no-feedback transfer with masked metric feedback
-- Stateful causal 1–45 Hz band-pass filtering and simple artifact containment
-- Real-time attention, flow, cognitive-load, and relaxation estimates
-- Deterministic go/no-go continuous-performance task with hit, miss, false-alarm, and reaction-time events
-- Baseline calibration, phase transitions, event markers, raw-data recording, and JSON/NPZ export
-- Multi-channel EEG trace canvas, band-power view, session trend, and signal-quality indicator
+### Acquisition
+
+- **Live Emotiv hardware** through the Cortex API (`core/cortex.py`) — JSON-RPC over the local Cortex service with contact-quality and battery telemetry; credentials via `EMOTIV_CLIENT_ID`/`EMOTIV_CLIENT_SECRET`
+- **Real-data replay** from bundled 14-channel Emotiv EPOC recordings at 128 Hz (CC-BY STEW workload dataset) for hardware-free validation
+- Acquisition boundary (`read()` contract) shared by live, replayed, synthetic, and LSL sources
+
+### Closed-loop neurofeedback
+
+- Baseline-normalised feedback controller with exponential smoothing, adaptive thresholding, and artifact gating (`core/feedback.py`)
+- Configurable feedback targets: attention, engagement (β/(α+θ)), alpha relaxation, flow
+- **Sham feedback** — yoked replay of earlier contingent trajectories for single-blind controlled designs
+- Artifact detection: high-amplitude excursions, frontal blinks, EMG/gamma contamination, electrode dropout and flatline (`core/artifacts.py`)
+
+### Experiment system
+
+- **Versioned JSON experiment designs** (`core/experiment.py`) — phases, feedback flags, tasks, sham conditions; examples in `experiments/`
+- Three validated cognitive tasks: go/no-go CPT, 2-back working memory, visual oddball (`core/tasks.py`)
+- **Participant registry** — pseudonymous local participant management with per-participant session grouping (`core/study.py`)
+- Default 5-minute protocol: baseline, two feedback blocks, rest, no-feedback transfer with masked metrics
+
+### Analysis and interoperability
+
+- Post-session review: phase-shaded trajectories, per-phase statistics, Cohen's d effect sizes, behavior–physiology correlations (`core/review.py`, `core/stats.py`)
+- Export formats: JSON metadata, compressed NPZ raw EEG, metrics CSV, BIDS-like events/channels TSV, EDF, review PNG (`core/export.py`)
+- Multi-channel EEG trace canvas, band-power view, session trend, artifact flags, and signal-quality indicators
 - Python-rendered cortical/scalp activation visualization
-- Dark Linear-inspired interface built in QML
+- Dark Linear-inspired interface built in QML with Live/Analysis/Settings pages
 
 ## Run
 
@@ -43,6 +61,24 @@ Regenerate them with:
 uv run python scripts/prepare_stew_data.py --subject 12
 ```
 
-## Real hardware path
+## Live Emotiv hardware
 
-`core/stream.py` defines the acquisition boundary. `core/replay.py` implements that contract using real recordings; the next step is an Emotiv Cortex or Lab Streaming Layer implementation with the same `read()` interface. EmotivPRO can stream through LSL, while the Cortex API supports direct programmatic access.
+The Cortex client (`core/cortex.py`) implements the Emotiv Cortex API v2 handshake: `requestAccess` → `authorize` → `queryHeadsets` → `controlDevice` → `createSession` → `subscribe` for `eeg` + `dev` streams. To use it:
+
+1. Install and run EMOTIV Launcher, pair the headset.
+2. Create a Cortex app at https://www.emotiv.com/developer/ and export:
+   `EMOTIV_CLIENT_ID` and `EMOTIV_CLIENT_SECRET`.
+3. Open the **Settings** page → **Live Emotiv hardware** and approve access in the launcher on first connect.
+
+Live hardware makes feedback contingent on the participant's own EEG; replay mode is explicitly non-contingent. `LSLStream` remains available for EmotivPRO/LSL pipelines.
+
+## Experiment designs
+
+Ready-made protocols in `experiments/`:
+
+- `attention-regulation-default.json` — the built-in 5-minute protocol
+- `sham-controlled-pilot.json` — single-blind sham-controlled pilot
+- `working-memory-nback.json` — engagement feedback during 2-back
+- `oddball-attention.json` — visual oddball with alpha-relaxation feedback
+
+Load them from the **Settings** page, or copy/edit the JSON to design new protocols.

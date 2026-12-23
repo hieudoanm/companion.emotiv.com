@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "name": "Sham-controlled attention pilot",
+  "description": "Single-blind pilot comparing contingent feedback with a yoked sham replay. The sham block replays the participant's own earlier feedback trajectory, so the display looks identical but is non-contingent.",
+  "feedback_target": "attention",
+  "randomize_feedback_order": false,
+  "metadata": {
+    "blinding": "single-blind; sham state recorded in export events, never shown to participant",
+    "analysis": "compare attention effect sizes and CPT performance between feedback and sham blocks"
+  },
+  "phases": [
+    {
+      "key": "baseline",
+      "title": "Baseline",
+      "instruction": "Rest with eyes open. Look at the fixation marker and minimize movement.",
+      "duration": 120.0,
+      "condition": "low",
+      "feedback": false,
+      "task": "none",
+      "sham": false
+    },
+    {
+      "key": "feedback_1",
+      "title": "Feedback I",
+      "instruction": "Perform the attention task while using the visual feedback.",
+      "duration": 90.0,
+      "condition": "high",
+      "feedback": true,
+      "task": "cpt",
+      "sham": false
+    },
+    {
+      "key": "rest",
+      "title": "Rest",
+      "instruction": "Brief rest. Relax without closing your eyes.",
+      "duration": 30.0,
+      "condition": "low",
+      "feedback": false,
+      "task": "none",
+      "sham": false
+    },
+    {
+      "key": "sham_block",
+      "title": "Feedback II",
+      "instruction": "Continue the attention task with the visual feedback.",
+      "duration": 90.0,
+      "condition": "high",
+      "feedback": true,
+      "task": "cpt",
+      "sham": true
+    },
+    {
+      "key": "transfer",
+      "title": "Transfer",
+      "instruction": "Continue the task without using the feedback meters.",
+      "duration": 60.0,
+      "condition": "high",
+      "feedback": false,
+      "task": "cpt",
+      "sham": false
+    }
+  ]
+}

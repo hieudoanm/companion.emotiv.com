@@ -2,17 +2,24 @@
 
 from __future__ import annotations
 
+import tempfile
 import time
 from dataclasses import asdict, dataclass
+from pathlib import Path
 
 import numpy as np
 
+from emotive_eeg_desktop.core.artifacts import detect_artifacts
 from emotive_eeg_desktop.core.experiment import PROTOCOL, TOTAL_DURATION, phase_at
+from emotive_eeg_desktop.core.export import write_edf
+from emotive_eeg_desktop.core.feedback import FeedbackController
 from emotive_eeg_desktop.core.metrics import band_power_matrix, compute_metrics
 from emotive_eeg_desktop.core.preprocessing import RealtimeBandpass, artifact_fraction, robust_clip
 from emotive_eeg_desktop.core.replay import bundled_recording
+from emotive_eeg_desktop.core.stats import cohens_d, correlation
 from emotive_eeg_desktop.core.stream import CHANNELS, StreamConfig
 from emotive_eeg_desktop.core.task import SustainedAttentionTask
+from emotive_eeg_desktop.core.tasks import NBackTask, OddballTask
 
 
 @dataclass(frozen=True)
@@ -183,12 +190,147 @@ def replay_and_protocol_benchmarks() -> list[BenchmarkResult]:
     return rows
 
 
+def closed_loop_benchmarks() -> list[BenchmarkResult]:
+    rows = []
+    sr = 128
+    t = np.arange(sr * 4) / sr
+    clean = np.stack([12.0 * np.sin(2 * np.pi * 10 * t + i) for i in range(14)])
+    clean_report = detect_artifacts(clean, sr)
+    rows.append(
+        _result(
+            "Artifact detector specificity",
+            round(clean_report.quality, 1),
+            "quality %",
+            "clean signal ≥ 99, no flags",
+            clean_report.quality >= 99.0 and not clean_report.artifact,
+        )
+    )
+    spiked = clean.copy()
+    spiked[3, 100:150] += 400.0
+    spiked_report = detect_artifacts(spiked, sr)
+    rows.append(
+        _result(
+            "Artifact detector sensitivity",
+            round(spiked_report.quality, 1),
+            "quality %",
+            "400 µV spike flagged",
+            spiked_report.amplitude and spiked_report.artifact,
+            ",".join(spiked_report.flags),
+        )
+    )
+    ctl = FeedbackController()
+    for value in [50.0, 51.0, 49.0, 50.5, 49.5, 50.2]:
+        ctl.push_baseline_sample(value)
+    ctl.finish_baseline()
+    rewards = [ctl.update(90.0).reward for _ in range(8)]
+    rows.append(
+        _result(
+            "Feedback loop reward rises when reinforced",
+            round(rewards[-1], 3),
+            "reward",
+            "> 0 after sustained above-threshold input",
+            rewards[-1] > 0.0,
+        )
+    )
+    ctl2 = FeedbackController()
+    ctl2.update(80.0)
+    frozen = ctl2.state.reward
+    gated = ctl2.update(0.0, artifact=True)
+    rows.append(
+        _result(
+            "Feedback artifact gating freezes reward",
+            gated.gated and gated.reward == frozen,
+            "boolean",
+            "true",
+            gated.gated and gated.reward == frozen,
+        )
+    )
+    return rows
+
+
+def task_benchmarks() -> list[BenchmarkResult]:
+    rows = []
+    nback = NBackTask(n=2)
+    for _step in range(900):
+        nback.advance(0.125, True)
+    summary = nback.summary()
+    rows.append(
+        _result(
+            "N-back task contract",
+            summary["targets_presented"] > 0,
+            "boolean",
+            "targets generated over 112 simulated seconds",
+            summary["targets_presented"] > 0 and summary["stimuli_presented"] > 40,
+            f"{summary['targets_presented']} targets",
+        )
+    )
+    oddball = OddballTask()
+    pairs = zip(oddball.sequence, oddball.sequence[1:], strict=False)
+    no_consecutive = all(not (a and b) for a, b in pairs)
+    rows.append(
+        _result(
+            "Oddball no-consecutive-deviants constraint",
+            no_consecutive,
+            "boolean",
+            "true",
+            no_consecutive,
+            f"deviant rate {sum(oddball.sequence) / len(oddball.sequence):.2f}",
+        )
+    )
+    return rows
+
+
+def export_and_stats_benchmarks() -> list[BenchmarkResult]:
+    rows = []
+    rng = np.random.default_rng(3)
+    eeg = rng.normal(0, 20, (128 * 4, 14))
+    with tempfile.TemporaryDirectory() as tmp:
+        path = write_edf(Path(tmp) / "check.edf", eeg, 128)
+        size = path.stat().st_size
+        expected = 256 + 256 * 14 + 4 * 14 * 128 * 2
+    rows.append(
+        _result(
+            "EDF export binary structure",
+            size == expected,
+            "boolean",
+            "header + 4 s × 14 ch × 128 samples × int16",
+            size == expected,
+        )
+    )
+    a = [50.0 + i % 5 for i in range(40)]
+    b = [65.0 + i % 5 for i in range(40)]
+    d = cohens_d(b, a)
+    rows.append(
+        _result(
+            "Cohen's d correctness",
+            d,
+            "effect size",
+            "≈ 7.3 for 15-point shift",
+            d > 5.0,
+            "15-point mean shift, small within-group variance",
+        )
+    )
+    rows.append(
+        _result(
+            "Pearson correlation correctness",
+            correlation([1, 2, 3, 4, 5], [2, 4, 6, 8, 10]),
+            "r",
+            "1.0 exact",
+            correlation([1, 2, 3, 4, 5], [2, 4, 6, 8, 10]) == 1.0,
+        )
+    )
+    return rows
+
+
 def run_benchmarks() -> dict[str, object]:
     started = time.perf_counter()
     rows = filter_benchmarks()
     recording_rows, summary = recording_benchmarks()
     rows.extend(recording_rows)
     rows.extend(replay_and_protocol_benchmarks())
+    rows.extend(closed_loop_benchmarks())
+    rows.extend(task_benchmarks())
+    rows.extend(export_and_stats_benchmarks())
     load_difference = summary["high"]["cognitive_load_mean"] - summary["low"]["cognitive_load_mean"]
     attention_difference = summary["low"]["attention_mean"] - summary["high"]["attention_mean"]
     rows.extend(

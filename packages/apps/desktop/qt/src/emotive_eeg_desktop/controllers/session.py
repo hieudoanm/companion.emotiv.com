@@ -1,4 +1,10 @@
-"""QML-facing real-data neurofeedback experiment controller."""
+"""QML-facing neurofeedback experiment controller.
+
+Integrates the full research pipeline: configurable experiment protocols,
+real or replayed EEG acquisition, artifact-aware preprocessing, closed-loop
+feedback control, cognitive tasks, participant management, statistics, and
+interoperable exports.
+"""
 
 from __future__ import annotations
 
@@ -9,16 +15,30 @@ from pathlib import Path
 import numpy as np
 from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 
-from emotive_eeg_desktop.core.experiment import PROTOCOL, TOTAL_DURATION, phase_at, phase_model
-from emotive_eeg_desktop.core.metrics import MetricsSnapshot, compute_metrics
-from emotive_eeg_desktop.core.preprocessing import (
-    RealtimeBandpass,
-    artifact_fraction,
-    robust_clip,
+from emotive_eeg_desktop.core.artifacts import ArtifactReport, detect_artifacts
+from emotive_eeg_desktop.core.cortex import CortexError, CortexStream
+from emotive_eeg_desktop.core.experiment import ExperimentSpec, default_spec
+from emotive_eeg_desktop.core.export import (
+    write_channels_tsv,
+    write_dataset_description,
+    write_edf,
+    write_events_tsv,
+    write_metrics_csv,
 )
+from emotive_eeg_desktop.core.feedback import (
+    FeedbackConfig,
+    FeedbackController,
+    FeedbackTarget,
+    metric_for_target,
+)
+from emotive_eeg_desktop.core.metrics import MetricsSnapshot, compute_metrics
+from emotive_eeg_desktop.core.preprocessing import RealtimeBandpass, robust_clip
 from emotive_eeg_desktop.core.replay import ConditionReplay
+from emotive_eeg_desktop.core.review import compute_review, render_review_png
+from emotive_eeg_desktop.core.stats import session_statistics
 from emotive_eeg_desktop.core.stream import CHANNELS, RingBuffer, StreamConfig
-from emotive_eeg_desktop.core.task import SustainedAttentionTask
+from emotive_eeg_desktop.core.study import StudyRegistry
+from emotive_eeg_desktop.core.tasks import create_task
 from emotive_eeg_desktop.core.viz import render_brain_png
 
 MAX_HISTORY = 180
@@ -28,17 +48,35 @@ class SessionController(QObject):
     metricsChanged = Signal()
     stateChanged = Signal()
     brainUpdated = Signal()
+    reviewUpdated = Signal()
+    studyChanged = Signal()
 
     def __init__(self, brain_provider, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.config = StreamConfig()
+        self.spec = default_spec()
+        self.source_kind = "replay"
         self.source = ConditionReplay(self.config)
+        self.cortex_stream: CortexStream | None = None
+        self.cortex_status = "disconnected"
+        self.cortex_error = ""
         self.filter = RealtimeBandpass(len(CHANNELS), self.config.sampling_rate)
         self.buffer = RingBuffer(self.config.sampling_rate * 8, len(CHANNELS))
         self.provider = brain_provider
+        self.registry = StudyRegistry()
+        self.participant_id = ""
+        target = FeedbackTarget(self.spec.feedback_target)
+        self.feedback = FeedbackController(FeedbackConfig(target=target))
+        self._artifact_report = ArtifactReport()
+        self._init_state()
+        self.timer = QTimer(self)
+        self.timer.setInterval(round(self.config.chunk_size / self.config.sampling_rate * 1000))
+        self.timer.timeout.connect(self._tick)
+
+    def _init_state(self) -> None:
         self._running = False
         self._completed = False
-        self._status = "Ready — start the real-data experiment"
+        self._status = "Ready — configure the experiment, then start"
         self._snapshot = self._empty_snapshot()
         self._series = [[0.0] * 160 for _ in CHANNELS]
         self._attention_history: list[float] = []
@@ -53,15 +91,19 @@ class SessionController(QObject):
         self._metric_rows: list[dict[str, object]] = []
         self._raw_chunks: list[np.ndarray] = []
         self._quality = 100.0
-        self.task = SustainedAttentionTask()
         self._task_active = False
-        self.timer = QTimer(self)
-        self.timer.setInterval(round(self.config.chunk_size / self.config.sampling_rate * 1000))
-        self.timer.timeout.connect(self._tick)
+        self.task = create_task("cpt")
+        self._sham_memory: list[float] = []
+        self._review: dict = {}
+        self._review_png = b""
+        self._reward = 0.0
+        self._feedback_gated = False
 
     @staticmethod
     def _empty_snapshot() -> MetricsSnapshot:
         return MetricsSnapshot(0, 0, 0, 0, {}, {name: 0.0 for name in CHANNELS})
+
+    # -- basic state -----------------------------------------------------------
 
     @Property(bool, notify=stateChanged)
     def running(self) -> bool:
@@ -95,6 +137,14 @@ class SessionController(QObject):
     def signalQuality(self) -> float:
         return self._quality
 
+    @Property(str, notify=metricsChanged)
+    def artifactFlags(self) -> str:
+        return ", ".join(self._artifact_report.flags) if self._artifact_report.flags else "clean"
+
+    @Property(bool, notify=metricsChanged)
+    def artifactActive(self) -> bool:
+        return self._artifact_report.artifact
+
     @Property(float, notify=metricsChanged)
     def attentionDelta(self) -> float:
         return round(self._snapshot.attention - self._baseline.get("attention", 0.0), 1)
@@ -107,30 +157,65 @@ class SessionController(QObject):
     def elapsed(self) -> float:
         return self._stream_time
 
+    # -- experiment protocol ------------------------------------------------------
+
+    def _phase(self):
+        return self.spec.phase_at(self._stream_time)
+
     @Property(str, notify=stateChanged)
     def phaseTitle(self) -> str:
-        return phase_at(self._stream_time)[1].title
+        return self._phase()[1].title
 
     @Property(str, notify=stateChanged)
     def phaseInstruction(self) -> str:
-        return phase_at(self._stream_time)[1].instruction
+        return self._phase()[1].instruction
 
     @Property(float, notify=metricsChanged)
     def phaseProgress(self) -> float:
-        return phase_at(self._stream_time)[3]
+        return self._phase()[3]
 
     @Property(float, notify=metricsChanged)
     def phaseRemaining(self) -> float:
-        _i, phase, phase_elapsed, _p = phase_at(self._stream_time)
+        _i, phase, phase_elapsed, _p = self._phase()
         return max(0.0, phase.duration - phase_elapsed)
 
     @Property(list, notify=stateChanged)
     def phaseModel(self) -> list[dict[str, object]]:
-        return phase_model(self._stream_time)
+        return self.spec.phase_model(self._stream_time)
 
     @Property(bool, notify=stateChanged)
     def feedbackMasked(self) -> bool:
-        return phase_at(self._stream_time)[1].key == "transfer"
+        _i, phase, _pe, _p = self._phase()
+        return not phase.feedback and phase.key != "baseline" and self._running
+
+    @Property(bool, notify=stateChanged)
+    def shamActive(self) -> bool:
+        return self._phase()[1].sham and self._running
+
+    @Property(str, notify=stateChanged)
+    def experimentName(self) -> str:
+        return self.spec.name
+
+    # -- feedback loop -----------------------------------------------------------
+
+    @Property(float, notify=metricsChanged)
+    def reward(self) -> float:
+        return round(self._reward, 3)
+
+    @Property(float, notify=metricsChanged)
+    def feedbackThreshold(self) -> float:
+        return round(self.feedback.state.threshold, 3)
+
+    @Property(bool, notify=metricsChanged)
+    def feedbackGated(self) -> bool:
+        return self._feedback_gated
+
+    @Property(bool, notify=stateChanged)
+    def feedbackVisible(self) -> bool:
+        _i, phase, _pe, _p = self._phase()
+        return phase.feedback and self._running
+
+    # -- task -----------------------------------------------------------------
 
     @Property(bool, notify=stateChanged)
     def taskActive(self) -> bool:
@@ -138,15 +223,31 @@ class SessionController(QObject):
 
     @Property(str, notify=stateChanged)
     def taskSymbol(self) -> str:
-        return self.task.symbol if self._task_active else ""
+        return self.task.symbol if self._task_active and self.task else ""
 
     @Property(str, notify=stateChanged)
     def taskSummary(self) -> str:
+        if not self.task:
+            return ""
         summary = self.task.summary()
         return (
             f"{summary['hits']}/{summary['targets_presented']} targets · "
             f"{summary['false_alarms']} false alarms"
         )
+
+    # -- acquisition source -----------------------------------------------------
+
+    @Property(str, notify=stateChanged)
+    def sourceKind(self) -> str:
+        return self.source_kind
+
+    @Property(str, notify=stateChanged)
+    def cortexStatus(self) -> str:
+        return self.cortex_status
+
+    @Property(str, notify=stateChanged)
+    def cortexError(self) -> str:
+        return self.cortex_error
 
     @Property(list, notify=metricsChanged)
     def bandPower(self) -> list[dict[str, object]]:
@@ -172,12 +273,121 @@ class SessionController(QObject):
     def brainVersion(self) -> int:
         return self._brain_version
 
+    # -- study / participant ------------------------------------------------------
+
+    @Property(str, notify=studyChanged)
+    def participantId(self) -> str:
+        return self.participant_id
+
+    @Property(list, notify=studyChanged)
+    def participantModel(self) -> list[dict[str, object]]:
+        return [
+            {"id": p.participant_id, "sessions": len(p.sessions), "notes": p.notes}
+            for p in self.registry.list_participants()
+        ]
+
+    @Slot(str)
+    def createParticipant(self, label: str) -> None:
+        participant = self.registry.create_participant(label)
+        self.participant_id = participant.participant_id
+        self._status = f"Participant {participant.participant_id} created"
+        self.studyChanged.emit()
+        self.stateChanged.emit()
+
+    @Slot(str)
+    def setParticipant(self, participant_id: str) -> None:
+        if self.registry.get(participant_id):
+            self.participant_id = participant_id
+            self._status = f"Participant {participant_id} selected"
+        else:
+            self._status = f"Unknown participant {participant_id}"
+        self.studyChanged.emit()
+        self.stateChanged.emit()
+
+    # -- experiment design ---------------------------------------------------------
+
+    @Slot(str, result=bool)
+    def loadExperiment(self, path: str) -> bool:
+        try:
+            spec = ExperimentSpec.load(path)
+        except (ValueError, OSError, json.JSONDecodeError) as exc:
+            self._status = f"Experiment load failed: {exc}"
+            self.stateChanged.emit()
+            return False
+        if self._running:
+            self._status = "Stop the session before loading a new experiment"
+            self.stateChanged.emit()
+            return False
+        self.spec = spec
+        self.feedback = FeedbackController(
+            FeedbackConfig(target=FeedbackTarget(spec.feedback_target))
+        )
+        self.reset()
+        self._status = f"Loaded experiment: {spec.name}"
+        self.stateChanged.emit()
+        return True
+
+    @Slot(result=str)
+    def saveCurrentExperiment(self) -> str:
+        out = Path.home() / "Documents" / "emotive-eeg" / f"experiment-{int(time.time())}.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        self.spec.save(out)
+        self._status = f"Experiment design saved to {out}"
+        self.stateChanged.emit()
+        return str(out)
+
+    # -- hardware ----------------------------------------------------------------
+
+    @Slot()
+    def connectCortex(self) -> None:
+        if self._running:
+            self._status = "Stop the session before connecting hardware"
+            self.stateChanged.emit()
+            return
+        try:
+            if self.cortex_stream is None:
+                self.cortex_stream = CortexStream(self.config)
+            self.cortex_stream.connect()
+            self.source_kind = "cortex"
+            self.cortex_status = self.cortex_stream.status
+            self.cortex_error = ""
+            self._status = (
+                f"Live Emotiv hardware connected — {self.cortex_stream.client.headset.headset_id}"
+            )
+        except CortexError as exc:
+            self.cortex_error = str(exc)
+            self.cortex_status = "error"
+            self._status = f"Cortex: {exc}"
+        self.stateChanged.emit()
+
+    @Slot()
+    def useReplay(self) -> None:
+        if self._running:
+            return
+        self.source_kind = "replay"
+        self._status = "Using STEW replay source"
+        self.stateChanged.emit()
+
+    def _read_source(self) -> np.ndarray:
+        if self.source_kind == "cortex" and self.cortex_stream is not None:
+            return self.cortex_stream.read()
+        return self.source.read()
+
+    def _reset_sources(self) -> None:
+        self.source.reset()
+        # Cortex streams are live: no reset possible, buffer restarts fresh.
+
+    # -- session control -----------------------------------------------------------
+
     @Slot()
     def startExperiment(self) -> None:
         if self._running or self._completed:
             return
         self._running = True
-        self._status = "Streaming STEW Emotiv EPOC replay — 14 channels · 128 Hz"
+        label = (
+            "live Emotiv hardware" if self.source_kind == "cortex" else "STEW Emotiv EPOC replay"
+        )
+        self._status = f"Streaming {label} — 14 channels · 128 Hz"
         if self._phase_index < 0:
             self._update_phase(force=True)
         self.timer.start()
@@ -200,31 +410,28 @@ class SessionController(QObject):
     @Slot()
     def reset(self) -> None:
         self.stop()
-        self.source.reset()
+        self._reset_sources()
         self.filter.reset()
         self.buffer = RingBuffer(self.config.sampling_rate * 8, len(CHANNELS))
-        self._snapshot = self._empty_snapshot()
-        self._series = [[0.0] * 160 for _ in CHANNELS]
-        self._attention_history = []
-        self._flow_history = []
-        self._stream_time = 0.0
-        self._phase_index = -1
-        self._baseline_values = {"attention": [], "flow": []}
-        self._baseline = {}
-        self._events = []
-        self._metric_rows = []
-        self._raw_chunks = []
-        self._quality = 100.0
-        self.task.reset()
-        self._task_active = False
-        self._completed = False
-        self._status = "Ready — start the real-data experiment"
+        target = self.feedback.config.target
+        self.feedback = FeedbackController(FeedbackConfig(target=target))
+        self._artifact_report = ArtifactReport()
+        review_png = self._review_png  # review of the last session survives reset
+        review = self._review
+        self._init_state()
+        self._review_png, self._review = review_png, review
+        if self.task:
+            self.task.reset()
         self.metricsChanged.emit()
         self.stateChanged.emit()
+
+    # -- export ------------------------------------------------------------------
 
     @Slot(result=str)
     def exportSession(self) -> str:
         out_dir = Path.home() / "Documents" / "emotive-eeg"
+        if self.participant_id:
+            out_dir = out_dir / self.participant_id
         out_dir.mkdir(parents=True, exist_ok=True)
         stem = out_dir / f"neurofeedback-experiment-{int(time.time())}"
         raw = np.concatenate(self._raw_chunks, axis=0) if self._raw_chunks else np.empty((0, 14))
@@ -234,40 +441,140 @@ class SessionController(QObject):
             sampling_rate=np.array(self.config.sampling_rate, dtype=np.int32),
             channels=np.array(CHANNELS),
         )
+        write_metrics_csv(f"{stem}-metrics.csv", self._metric_rows)
+        write_events_tsv(f"{stem}-events.tsv", self._events)
+        write_channels_tsv(f"{stem}-channels.tsv")
+        write_dataset_description(out_dir / "dataset_description.json")
+        edf_file = ""
+        try:
+            write_edf(f"{stem}.edf", raw, self.config.sampling_rate)
+            edf_file = f"{stem.name}.edf"
+        except ValueError:
+            pass
+        statistics = session_statistics(self._metric_rows, self._events)
+        review = compute_review(
+            self._metric_rows, self._events, self.task.summary() if self.task else {}
+        )
+        review_png = render_review_png(self._metric_rows, self._events)
+        if review_png:
+            Path(f"{stem}-review.png").write_bytes(review_png)
         payload = {
             "elapsed_seconds": round(self.elapsed, 3),
             "sampling_rate": self.config.sampling_rate,
             "channels": CHANNELS,
+            "participant": self.participant_id or "anonymous",
+            "experiment": self.spec.to_dict(),
             "source": {
-                "kind": "STEW real-data replay",
+                "kind": "live Emotiv Cortex"
+                if self.source_kind == "cortex"
+                else "STEW real-data replay",
                 "device": "Emotiv EPOC",
-                "subject": 12,
-                "license": "CC BY 4.0",
-                "contingent_feedback": False,
+                "subject": None if self.source_kind == "cortex" else 12,
+                "license": None if self.source_kind == "cortex" else "CC BY 4.0",
+                "contingent_feedback": self.source_kind == "cortex",
             },
-            "protocol": [phase.__dict__ for phase in PROTOCOL],
             "events": self._events,
             "baseline": self._baseline,
-            "task": self.task.summary(),
+            "feedback": {
+                "target": self.feedback.config.target.value,
+                "baseline_normalised": self.feedback.baseline_ready,
+                "sham_phases": [p.key for p in self.spec.phases if p.sham],
+            },
+            "task": self.task.summary() if self.task else {},
+            "statistics": statistics,
+            "review": review,
             "metrics": self._metric_rows,
             "arrays_file": f"{stem.name}.npz",
+            "edf_file": edf_file,
+            "export_formats": ["json", "npz", "csv", "tsv", "edf", "png"],
         }
         path = Path(f"{stem}.json")
         path.write_text(json.dumps(payload, indent=2))
+        if self.participant_id:
+            self.registry.record_session(self.participant_id, path.name)
+            self.studyChanged.emit()
         self._status = f"Exported experiment to {path}"
         self.stateChanged.emit()
         return str(path)
 
+    # -- review / analysis -----------------------------------------------------
+
+    @Property(bool, notify=reviewUpdated)
+    def reviewReady(self) -> bool:
+        return bool(self._review)
+
+    @Property(int, notify=reviewUpdated)
+    def reviewVersion(self) -> int:
+        return 1 if self._review else 0
+
+    @Property(list, notify=reviewUpdated)
+    def reviewModel(self) -> list[dict[str, object]]:
+        rows = []
+        phases = self._review.get("statistics", {}).get("phases", {})
+        contrasts = self._review.get("statistics", {}).get("attention_contrast", {})
+        effects = self._review.get("statistics", {}).get("attention_effect_sizes", {})
+        performance = self._review.get("task_performance", {})
+        for phase, summary in phases.items():
+            att = summary.get("attention", {})
+            rows.append(
+                {
+                    "phase": phase.replace("_", " "),
+                    "attention": att.get("mean", 0.0),
+                    "flow": summary.get("flow", {}).get("mean", 0.0),
+                    "load": summary.get("cognitive_load", {}).get("mean", 0.0),
+                    "quality": summary.get("signal_quality", 0.0),
+                    "change": contrasts.get(phase, {}).get("mean_change", 0.0),
+                    "effect": effects.get(phase, 0.0),
+                    "hits": performance.get(phase, {}).get("hits", 0),
+                    "misses": performance.get(phase, {}).get("misses", 0),
+                    "rt": performance.get(phase, {}).get("mean_reaction_ms", 0.0),
+                }
+            )
+        return rows
+
+    @Property(list, notify=reviewUpdated)
+    def reviewInsights(self) -> list[str]:
+        insights = []
+        stats = self._review.get("statistics", {})
+        effects = stats.get("attention_effect_sizes", {})
+        for phase, d in effects.items():
+            direction = "higher" if d > 0 else "lower"
+            magnitude = "large" if abs(d) > 0.8 else "moderate" if abs(d) > 0.5 else "small"
+            insights.append(
+                f"Attention was {direction} during {phase.replace('_', ' ')} vs baseline "
+                f"(d = {d:+.2f}, {magnitude} effect)."
+            )
+        behavior = stats.get("behavior_physiology", {})
+        if "attention_vs_reaction_ms" in behavior:
+            r = behavior["attention_vs_reaction_ms"]
+            insights.append(
+                f"Attention–reaction-time correlation: r = {r:+.2f} "
+                f"across {behavior['hit_count']} hits."
+            )
+        if not insights:
+            insights.append("Complete a session and export to populate the statistical review.")
+        return insights
+
+    # -- internal state machine -------------------------------------------------
+
     def _update_phase(self, force: bool = False, at_time: float | None = None) -> None:
         event_time = self._stream_time if at_time is None else at_time
-        index, phase, _phase_elapsed, _progress = phase_at(event_time)
+        index, phase, _phase_elapsed, _progress = self.spec.phase_at(event_time)
         if not force and index == self._phase_index:
             return
         if self._phase_index == 0 and not self._baseline:
             self._finish_baseline()
         self._phase_index = index
-        self.source.set_condition(phase.condition)
+        if self.source_kind == "replay":
+            self.source.set_condition(phase.condition)
         self.filter.reset()
+        # Fresh task instance per phase for clean per-phase performance measures.
+        self.task = create_task(phase.task) if phase.task != "none" else None
+        # Sham feedback: preload a trajectory replayed from earlier contingent blocks.
+        if phase.sham and self._sham_memory:
+            self.feedback.load_sham_trajectory(list(self._sham_memory))
+        else:
+            self.feedback.clear_sham()
         self._events.append(
             {
                 "time": round(event_time, 3),
@@ -276,6 +583,8 @@ class SessionController(QObject):
                 "title": phase.title,
                 "condition": phase.condition,
                 "feedback": phase.feedback,
+                "sham": phase.sham,
+                "task": phase.task,
             }
         )
         self.stateChanged.emit()
@@ -286,19 +595,27 @@ class SessionController(QObject):
             for key, values in self._baseline_values.items()
             if values
         }
+        feedback_stats = self.feedback.finish_baseline()
         if self._baseline:
             self._events.append(
-                {"time": round(self._stream_time, 3), "type": "baseline_ready", **self._baseline}
+                {
+                    "time": round(self._stream_time, 3),
+                    "type": "baseline_ready",
+                    **self._baseline,
+                    "feedback_mean": feedback_stats.get("mean", 0.0),
+                    "feedback_std": feedback_stats.get("std", 0.0),
+                }
             )
 
     @Slot()
     def respondTarget(self) -> None:
-        if not self._running or not self._task_active:
+        if not self._running or not self._task_active or not self.task:
             return
         result = self.task.respond()
         if result.get("outcome") == "inactive":
             return
         result["time"] = round(self._stream_time, 3)
+        result["phase"] = self._phase()[1].key
         self._events.append(result)
         self.stateChanged.emit()
 
@@ -308,7 +625,15 @@ class SessionController(QObject):
         self._completed = True
         self._task_active = False
         self._events.append({"time": round(self._stream_time, 3), "type": "experiment_complete"})
-        self._status = "Experiment complete — export the recording"
+        # Build the review in-memory so the Analysis page works before export.
+        self._review = compute_review(
+            self._metric_rows, self._events, self.task.summary() if self.task else {}
+        )
+        self._review_png = render_review_png(self._metric_rows, self._events)
+        if self._review_png:
+            self.provider.update_review_png(self._review_png)
+        self.reviewUpdated.emit()
+        self._status = "Experiment complete — review the analysis or export"
         self.stateChanged.emit()
 
     def _tick(self) -> None:
@@ -316,28 +641,50 @@ class SessionController(QObject):
             return
         dt = self.config.chunk_size / self.config.sampling_rate
         self._update_phase(at_time=self._stream_time + dt)
-        raw_chunk = self.source.read()
+        raw_chunk = self._read_source()
         self._raw_chunks.append(raw_chunk.copy())
         chunk = self.filter.process(raw_chunk)
         self.buffer.append(chunk)
         self._stream_time += len(chunk) / self.config.sampling_rate
         window = self.buffer.window(self.config.sampling_rate * 4)
-        self._quality = round((1.0 - artifact_fraction(window)) * 100, 1)
+        self._artifact_report = detect_artifacts(window, self.config.sampling_rate)
+        self._quality = self._artifact_report.quality
         clean = robust_clip(window)
         self._snapshot = compute_metrics(clean, self.config.sampling_rate)
-        index, phase, phase_elapsed, _progress = phase_at(self._stream_time)
+        index, phase, phase_elapsed, _progress = self.spec.phase_at(self._stream_time)
         if phase.key == "baseline" and phase_elapsed >= 5.0:
             self._baseline_values["attention"].append(self._snapshot.attention)
             self._baseline_values["flow"].append(self._snapshot.flow)
-        task_active = phase.key.startswith("feedback") or phase.key == "transfer"
+            self.feedback.push_baseline_sample(
+                metric_for_target(self._snapshot, self.feedback.config.target)
+            )
+        elif phase.key != "baseline" and not self._baseline and self._baseline_values["attention"]:
+            self._finish_baseline()
+
+        # Closed-loop feedback update.
+        driving = metric_for_target(self._snapshot, self.feedback.config.target)
+        fb_state = self.feedback.update(
+            driving,
+            artifact=self._artifact_report.artifact,
+            feedback_enabled=phase.feedback,
+        )
+        self._reward = fb_state.reward
+        self._feedback_gated = fb_state.gated
+        if phase.feedback and not phase.sham:
+            self._sham_memory.append(fb_state.reward)
+            if len(self._sham_memory) > 480:
+                del self._sham_memory[: len(self._sham_memory) - 480]
+
+        task_active = self.task is not None and self._running
         self._task_active = task_active
-        task_events = self.task.advance(len(chunk) / self.config.sampling_rate, task_active)
-        for event in task_events:
-            event["time"] = round(self._stream_time, 3)
-            event["phase"] = phase.key
-            self._events.append(event)
-        if task_events:
-            self.stateChanged.emit()
+        if self.task is not None:
+            task_events = self.task.advance(len(chunk) / self.config.sampling_rate, task_active)
+            for event in task_events:
+                event["time"] = round(self._stream_time, 3)
+                event["phase"] = phase.key
+                self._events.append(event)
+            if task_events:
+                self.stateChanged.emit()
         self._record_metrics(index, phase.key, phase_elapsed)
         self._update_series(clean)
         self._append_history(self._snapshot.attention, self._attention_history)
@@ -353,7 +700,7 @@ class SessionController(QObject):
             self._brain_version += 1
             self.brainUpdated.emit()
         self.metricsChanged.emit()
-        if self._stream_time >= TOTAL_DURATION:
+        if self._stream_time >= self.spec.total_duration:
             self._finish_experiment()
 
     def _record_metrics(self, index: int, phase: str, phase_elapsed: float) -> None:
@@ -368,6 +715,8 @@ class SessionController(QObject):
                 "cognitive_load": self._snapshot.cognitive_load,
                 "relaxation": self._snapshot.relaxation,
                 "signal_quality": self._quality,
+                "artifact": self._artifact_report.artifact,
+                "reward": round(self._reward, 4),
                 **{f"power_{k}": v for k, v in self._snapshot.band_power.items()},
             }
         )

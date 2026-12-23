@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "name": "Working-memory load study",
+  "description": "Engagement-targeted feedback during a 2-back working-memory task.",
+  "feedback_target": "engagement",
+  "randomize_feedback_order": false,
+  "metadata": {},
+  "phases": [
+    {
+      "key": "baseline",
+      "title": "Baseline",
+      "instruction": "Rest with eyes open. Look at the fixation marker and minimize movement.",
+      "duration": 90.0,
+      "condition": "low",
+      "feedback": false,
+      "task": "none",
+      "sham": false
+    },
+    {
+      "key": "feedback_1",
+      "title": "Memory feedback",
+      "instruction": "Press SPACE when the letter matches 2 back. Use the feedback to sustain engagement.",
+      "duration": 120.0,
+      "condition": "high",
+      "feedback": true,
+      "task": "nback",
+      "sham": false
+    },
+    {
+      "key": "transfer",
+      "title": "Transfer",
+      "instruction": "Continue the memory task without the feedback meters.",
+      "duration": 60.0,
+      "condition": "high",
+      "feedback": false,
+      "task": "nback",
+      "sham": false
+    }
+  ]
+}
