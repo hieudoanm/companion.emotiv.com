@@ -3,13 +3,13 @@ name = "emotive-eeg-desktop"
 version = "0.0.1"
 description = "Real-time EEG neurofeedback and visualization for attention and flow regulation"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = "==3.15.3"
 license = { text = "MIT" }
 dependencies = [
-    "PySide6>=6.6",
-    "numpy>=2.0",
-    "matplotlib>=3.9",
-    "scipy>=1.14",
+    "PySide6==6.12.1",
+    "numpy==2.4.6",
+    "matplotlib==3.11.2",
+    "scipy==1.17.1",
 ]
 
 [project.scripts]
@@ -24,9 +24,9 @@ packages = ["src/emotive_eeg_desktop"]
 
 [dependency-groups]
 dev = [
-    "pytest>=8",
-    "pytest-qt>=4.4",
-    "ruff>=0.6",
+    "pytest==9.2.0",
+    "pytest-qt==4.5.0",
+    "ruff==0.17.8",
 ]
 
 [tool.ruff]
