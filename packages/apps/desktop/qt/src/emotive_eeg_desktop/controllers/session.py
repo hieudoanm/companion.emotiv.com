@@ -35,6 +35,7 @@ from emotive_eeg_desktop.core.metrics import MetricsSnapshot, compute_metrics
 from emotive_eeg_desktop.core.preprocessing import RealtimeBandpass, robust_clip
 from emotive_eeg_desktop.core.replay import ConditionReplay
 from emotive_eeg_desktop.core.review import compute_review, render_review_png
+from emotive_eeg_desktop.core.spectrogram import render_spectrogram_png
 from emotive_eeg_desktop.core.stats import session_statistics
 from emotive_eeg_desktop.core.stream import CHANNELS, RingBuffer, StreamConfig
 from emotive_eeg_desktop.core.study import StudyRegistry
@@ -61,7 +62,7 @@ class SessionController(QObject):
         self.cortex_status = "disconnected"
         self.cortex_error = ""
         self.filter = RealtimeBandpass(len(CHANNELS), self.config.sampling_rate)
-        self.buffer = RingBuffer(self.config.sampling_rate * 8, len(CHANNELS))
+        self.buffer = RingBuffer(self.config.sampling_rate * 32, len(CHANNELS))
         self.provider = brain_provider
         self.registry = StudyRegistry()
         self.participant_id = ""
@@ -82,6 +83,7 @@ class SessionController(QObject):
         self._attention_history: list[float] = []
         self._flow_history: list[float] = []
         self._brain_version = 0
+        self._spectrogram_version = 0
         self._tick_count = 0
         self._stream_time = 0.0
         self._phase_index = -1
@@ -98,6 +100,8 @@ class SessionController(QObject):
         self._review_png = b""
         self._reward = 0.0
         self._feedback_gated = False
+        self._tick_wall_times: list[float] = []
+        self._session_wall_start: float | None = None
 
     @staticmethod
     def _empty_snapshot() -> MetricsSnapshot:
@@ -270,6 +274,10 @@ class SessionController(QObject):
         return list(self._flow_history)
 
     @Property(int, notify=brainUpdated)
+    def spectrogramVersion(self) -> int:
+        return self._spectrogram_version
+
+    @Property(int, notify=brainUpdated)
     def brainVersion(self) -> int:
         return self._brain_version
 
@@ -412,7 +420,7 @@ class SessionController(QObject):
         self.stop()
         self._reset_sources()
         self.filter.reset()
-        self.buffer = RingBuffer(self.config.sampling_rate * 8, len(CHANNELS))
+        self.buffer = RingBuffer(self.config.sampling_rate * 32, len(CHANNELS))
         target = self.feedback.config.target
         self.feedback = FeedbackController(FeedbackConfig(target=target))
         self._artifact_report = ArtifactReport()
@@ -424,6 +432,30 @@ class SessionController(QObject):
             self.task.reset()
         self.metricsChanged.emit()
         self.stateChanged.emit()
+
+    def timing_statistics(self) -> dict[str, float]:
+        """Acquisition timing quality: cadence jitter and wall-vs-stream drift.
+
+        Jitter is the deviation of real tick intervals from the ideal chunk
+        cadence. Drift is how far wall-clock elapsed time has diverged from
+        nominal stream time — a direct measure of realtime scheduling debt.
+        """
+        if len(self._tick_wall_times) < 3:
+            return {}
+        times = np.asarray(self._tick_wall_times)
+        intervals = np.diff(times) * 1000.0
+        ideal_ms = self.config.chunk_size / self.config.sampling_rate * 1000.0
+        jitter = intervals - ideal_ms
+        wall_elapsed = times[-1] - times[0]
+        stream_elapsed = (len(times) - 1) * ideal_ms / 1000.0
+        return {
+            "chunks": int(len(times)),
+            "ideal_interval_ms": round(ideal_ms, 3),
+            "mean_interval_ms": round(float(intervals.mean()), 3),
+            "jitter_std_ms": round(float(jitter.std()), 3),
+            "jitter_max_ms": round(float(np.abs(jitter).max()), 3),
+            "drift_ms": round(float((wall_elapsed - stream_elapsed) * 1000.0), 1),
+        }
 
     # -- export ------------------------------------------------------------------
 
@@ -474,6 +506,7 @@ class SessionController(QObject):
                 "contingent_feedback": self.source_kind == "cortex",
             },
             "events": self._events,
+            "timing": self.timing_statistics(),
             "baseline": self._baseline,
             "feedback": {
                 "target": self.feedback.config.target.value,
@@ -639,6 +672,12 @@ class SessionController(QObject):
     def _tick(self) -> None:
         if self._completed:
             return
+        now = time.monotonic()
+        if self._session_wall_start is None:
+            self._session_wall_start = now
+        self._tick_wall_times.append(now)
+        if len(self._tick_wall_times) > 4800:
+            del self._tick_wall_times[: len(self._tick_wall_times) - 4800]
         dt = self.config.chunk_size / self.config.sampling_rate
         self._update_phase(at_time=self._stream_time + dt)
         raw_chunk = self._read_source()
@@ -697,7 +736,15 @@ class SessionController(QObject):
                 self._snapshot.flow,
             )
             self.provider.update_png(png)
+            spectrogram = render_spectrogram_png(
+                self.buffer.window(self.config.sampling_rate * 30).T,
+                self.config.sampling_rate,
+                CHANNELS,
+            )
+            if spectrogram:
+                self.provider.update_spectrogram_png(spectrogram)
             self._brain_version += 1
+            self._spectrogram_version += 1
             self.brainUpdated.emit()
         self.metricsChanged.emit()
         if self._stream_time >= self.spec.total_duration:

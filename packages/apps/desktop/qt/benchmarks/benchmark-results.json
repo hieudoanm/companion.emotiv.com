@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-23T17:42:09Z",
-  "duration_seconds": 0.082,
-  "passed": 23,
-  "total": 23,
+  "generated_at": "2026-12-23T17:56:43Z",
+  "duration_seconds": 0.1,
+  "passed": 25,
+  "total": 25,
   "all_passed": true,
   "results": [
     {
@@ -132,6 +132,22 @@
       "target": "true",
       "passed": true,
       "details": ""
+    },
+    {
+      "name": "Eyes-closed alpha sensitivity",
+      "value": 1.253,
+      "unit": "occipital alpha ratio",
+      "target": "> 1.15 for a 2x amplitude increase",
+      "passed": true,
+      "details": "synthetic Berger-effect proxy at 10.5 Hz over O1/O2/P7/P8"
+    },
+    {
+      "name": "STEW alpha measurement stability",
+      "value": 0.0355,
+      "unit": "relative alpha power",
+      "target": "finite, positive, physiological order of magnitude",
+      "passed": true,
+      "details": "low 0.036 vs high 0.084 workload"
     },
     {
       "name": "N-back task contract",

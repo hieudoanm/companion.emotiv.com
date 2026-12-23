@@ -1,5 +1,7 @@
 """Configurable experiment designer tests."""
 
+from pathlib import Path
+
 import pytest
 
 from emotive_eeg_desktop.core.experiment import (
@@ -63,3 +65,17 @@ def test_phase_model_includes_task_and_feedback():
     assert active["title"] == "Feedback I"
     assert active["task"] == "cpt"
     assert active["feedback"] is True
+
+
+def test_shipped_experiment_designs_validate():
+    """Every design in experiments/ must load and pass validation — including
+    the eyes-open/eyes-closed alpha validation protocol."""
+    experiments_dir = Path(__file__).parents[1] / "experiments"
+    files = sorted(experiments_dir.glob("*.json"))
+    assert len(files) >= 5, f"expected shipped designs, found {files}"
+    names = set()
+    for path in files:
+        spec = ExperimentSpec.load(path)
+        assert spec.validate() == [], f"{path.name}: {spec.validate()}"
+        names.add(spec.name)
+    assert any("alpha" in n.lower() for n in names), "alpha validation design missing"

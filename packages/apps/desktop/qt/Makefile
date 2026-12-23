@@ -15,6 +15,9 @@ bench:
 data:
 	uv run python scripts/prepare_stew_data.py --subject 12
 
+bundle:
+	uv run pyinstaller emotive-eeg-desktop.spec --clean --noconfirm
+
 lint:
 	uv run ruff check .
 

@@ -12,7 +12,10 @@ import uuid
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-STUDY_DIR = Path.home() / "Documents" / "emotive-eeg" / "study"
+
+def default_study_dir() -> Path:
+    """Study root — resolved lazily so tests and embedders can redirect home."""
+    return Path.home() / "Documents" / "emotive-eeg" / "study"
 
 
 @dataclass
@@ -38,7 +41,7 @@ class StudyRegistry:
     """JSON-file registry of participants and their sessions."""
 
     def __init__(self, root: Path | None = None) -> None:
-        self.root = root or STUDY_DIR
+        self.root = root or default_study_dir()
         self.root.mkdir(parents=True, exist_ok=True)
         self.path = self.root / "participants.json"
         self._participants: dict[str, Participant] = {}

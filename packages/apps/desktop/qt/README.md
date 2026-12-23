@@ -29,7 +29,9 @@ A modern PySide6/QtQuick desktop prototype for real-time EEG neurofeedback and v
 - Post-session review: phase-shaded trajectories, per-phase statistics, Cohen's d effect sizes, behavior–physiology correlations (`core/review.py`, `core/stats.py`)
 - Export formats: JSON metadata, compressed NPZ raw EEG, metrics CSV, BIDS-like events/channels TSV, EDF, review PNG (`core/export.py`)
 - Multi-channel EEG trace canvas, band-power view, session trend, artifact flags, and signal-quality indicators
+- **Time-frequency spectrogram** — scrolling frontal/posterior STFT heatmaps over the trailing 30 s (`core/spectrogram.py`); alpha modulation, EMG contamination and dropouts are visible at a glance
 - Python-rendered cortical/scalp activation visualization
+- **Acquisition timing instrumentation** — per-chunk cadence jitter and wall-clock/stream drift statistics embedded in every export
 - Dark Linear-inspired interface built in QML with Live/Analysis/Settings pages
 
 ## Run
@@ -44,7 +46,7 @@ The application defaults to real-data replay. Prerecorded data are not contingen
 ## Validate
 
 ```bash
-uv run pytest
+uv run pytest          # unit + integration + end-to-end (tests/e2e)
 uv run ruff check .
 uv run python scripts/run_benchmarks.py
 ```
@@ -54,6 +56,18 @@ Benchmark outputs are written to `benchmarks/benchmark-results.json` and `benchm
 ## Validation data
 
 Bundled recordings are adapted extracts from the STEW: Simultaneous Task EEG Workload Dataset, recorded with a 14-channel Emotiv EPOC at 128 Hz. See `src/emotive_eeg_desktop/data/README.md` for citation, license, and reconstruction details.
+
+## Hardware validation
+
+`experiments/eyes-open-closed-validation.json` implements the classic Berger-effect check: occipital alpha power must rise clearly during the eyes-closed phase. Run it against a live headset before first use — if the pipeline cannot reproduce the oldest replicated finding in EEG, nothing downstream is trustworthy. The automated benchmark suite additionally verifies sensitivity to a synthetic 2x alpha amplitude increase.
+
+## Installable bundles
+
+```bash
+make bundle   # PyInstaller -> dist/Emotive EEG.app (macOS) or platform equivalent
+```
+
+The spec (`emotive-eeg-desktop.spec`) bundles the QML scene, the bundled STEW replay recordings, and the shipped experiment designs. Windows/Linux builds use the same spec on their respective platforms — PyInstaller does not cross-compile.
 
 Regenerate them with:
 

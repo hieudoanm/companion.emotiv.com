@@ -218,8 +218,16 @@ ColumnLayout {
             Layout.preferredWidth: 405
             Layout.fillHeight: true
             padding: 15
-            BrainPanel {
+            ColumnLayout {
                 anchors.fill: parent
+                spacing: 14
+                BrainPanel {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                }
+                SpectrogramPanel {
+                    Layout.fillWidth: true
+                }
             }
         }
     }

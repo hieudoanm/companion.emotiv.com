@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "name": "Eyes-open/eyes-closed alpha validation",
+  "description": "Classic EEG validation: occipital alpha power must rise clearly when eyes close. Run before first use of a new hardware setup to prove the pipeline measures real neurophysiology.",
+  "feedback_target": "alpha_relaxation",
+  "randomize_feedback_order": false,
+  "metadata": {
+    "validation": "occipital alpha (O1, O2, P7, P8) during eyes-closed should exceed eyes-open by at least 30%",
+    "reference": "Berger effect — alpha suppression on eye opening is the oldest replicated EEG finding"
+  },
+  "phases": [
+    {
+      "key": "baseline",
+      "title": "Eyes open",
+      "instruction": "Look at the fixation marker. Keep your eyes open and minimize movement.",
+      "duration": 60.0,
+      "condition": "low",
+      "feedback": false,
+      "task": "none",
+      "sham": false
+    },
+    {
+      "key": "feedback_1",
+      "title": "Eyes closed",
+      "instruction": "Close your eyes and relax. Do not fall asleep.",
+      "duration": 60.0,
+      "condition": "low",
+      "feedback": false,
+      "task": "none",
+      "sham": false
+    },
+    {
+      "key": "rest",
+      "title": "Eyes open",
+      "instruction": "Open your eyes again and fixate the marker.",
+      "duration": 30.0,
+      "condition": "low",
+      "feedback": false,
+      "task": "none",
+      "sham": false
+    }
+  ]
+}

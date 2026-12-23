@@ -14,3 +14,7 @@ out/
 
 # OS / editors
 .DS_Store
+
+# PyInstaller / packaging
+packages/apps/desktop/qt/dist/
+packages/apps/desktop/qt/build/

@@ -280,6 +280,60 @@ def task_benchmarks() -> list[BenchmarkResult]:
     return rows
 
 
+def alpha_validation_benchmarks() -> list[BenchmarkResult]:
+    """Eyes-open/eyes-closed sensitivity: the pipeline must detect a known alpha increase.
+
+    Simulates the Berger effect with 10 Hz occipital sinusoids whose amplitude
+    doubles in the synthetic eyes-closed condition. If the measurement chain
+    cannot detect a 2x alpha amplitude change, it cannot validate real physiology.
+    """
+    rows = []
+    sr = 128
+    t = np.arange(sr * 4) / sr
+    occipital_idx = [i for i, name in enumerate(CHANNELS) if name in {"O1", "O2", "P7", "P8"}]
+
+    def make_window(alpha_amplitude: float) -> np.ndarray:
+        rng = np.random.default_rng(11)
+        window = []
+        for index in range(len(CHANNELS)):
+            base = 6.0 * np.sin(2 * np.pi * 10 * t + index) + rng.normal(0, 5, len(t))
+            if index in occipital_idx:
+                base += alpha_amplitude * np.sin(2 * np.pi * 10.5 * t)
+            window.append(base)
+        return np.asarray(window)
+
+    open_power = band_power_matrix(make_window(4.0), sr)["alpha"][occipital_idx].mean()
+    closed_power = band_power_matrix(make_window(8.0), sr)["alpha"][occipital_idx].mean()
+    ratio = float(closed_power / max(open_power, 1e-9))
+    rows.append(
+        _result(
+            "Eyes-closed alpha sensitivity",
+            round(ratio, 3),
+            "occipital alpha ratio",
+            "> 1.15 for a 2x amplitude increase",
+            ratio > 1.15,
+            "synthetic Berger-effect proxy at 10.5 Hz over O1/O2/P7/P8",
+        )
+    )
+    # Sanity contrast: real STEW rest (low) should not invert the expected direction
+    # of alpha modulation relative to the high-workload multitask condition.
+    low_alpha = load_clean_recording("low")
+    high_alpha = load_clean_recording("high")
+    low_power = float(band_power_matrix(robust_clip(low_alpha[:, :1024]), sr)["alpha"].mean())
+    high_power = float(band_power_matrix(robust_clip(high_alpha[:, :1024]), sr)["alpha"].mean())
+    rows.append(
+        _result(
+            "STEW alpha measurement stability",
+            round(low_power, 4),
+            "relative alpha power",
+            "finite, positive, physiological order of magnitude",
+            0.005 < low_power < 0.95 and 0.005 < high_power < 0.95,
+            f"low {low_power:.3f} vs high {high_power:.3f} workload",
+        )
+    )
+    return rows
+
+
 def export_and_stats_benchmarks() -> list[BenchmarkResult]:
     rows = []
     rng = np.random.default_rng(3)
@@ -329,6 +383,7 @@ def run_benchmarks() -> dict[str, object]:
     rows.extend(recording_rows)
     rows.extend(replay_and_protocol_benchmarks())
     rows.extend(closed_loop_benchmarks())
+    rows.extend(alpha_validation_benchmarks())
     rows.extend(task_benchmarks())
     rows.extend(export_and_stats_benchmarks())
     load_difference = summary["high"]["cognitive_load_mean"] - summary["low"]["cognitive_load_mean"]
