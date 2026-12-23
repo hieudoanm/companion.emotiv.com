@@ -15,6 +15,33 @@ from pathlib import Path
 
 VIDEOS_DIR = Path(__file__).parents[2] / "videos"
 
+# Canonical flow ordering — videos are numbered in this order so the directory
+# reads as a walkthrough of the application rather than an alphabetical list.
+# Unknown test names sort after these, alphabetically.
+VIDEO_ORDER = [
+    "test_qml_scene_loads_without_errors",
+    "test_start_stop_restart_flow",
+    "test_full_experiment_completes_and_reviews",
+    "test_brain_and_spectrogram_images_update",
+    "test_cpt_responses_register_as_events",
+    "test_sham_phase_replays_reward_trajectory",
+    "test_export_produces_all_artifacts",
+    "test_participant_registration_end_to_end",
+    "test_load_experiment_from_disk",
+    "test_cortex_connect_without_credentials_fails_cleanly",
+    "test_every_qml_file_parses",
+]
+
+
+def video_filename(test_name: str) -> str:
+    try:
+        index = VIDEO_ORDER.index(test_name)
+    except ValueError:
+        index = len(VIDEO_ORDER) + sorted(
+            n for n in [test_name] if n not in VIDEO_ORDER
+        ).index(test_name)
+    return f"{index + 1:02d}-{test_name}.mp4"
+
 
 class TestRecorder:
     def __init__(self, name: str) -> None:
@@ -41,7 +68,7 @@ class TestRecorder:
             self.cleanup()
             return None
         VIDEOS_DIR.mkdir(exist_ok=True)
-        out = VIDEOS_DIR / f"{self.name}.mp4"
+        out = VIDEOS_DIR / video_filename(self.name)
         subprocess.run(
             [
                 "ffmpeg", "-y",
