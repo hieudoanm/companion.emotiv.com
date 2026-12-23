@@ -81,7 +81,14 @@ class StudyRegistry:
     def record_session(self, participant_id: str, session_file: str) -> None:
         participant = self._participants.get(participant_id)
         if participant is None:
-            participant = self.create_participant(participant_id)
+            label = participant_id.removeprefix("P-")
+            created = self.create_participant(label)
+            if created.participant_id != participant_id:
+                # Preserve the exact identifier the researcher used.
+                self._participants.pop(created.participant_id)
+                created.participant_id = participant_id
+                self._participants[participant_id] = created
+            participant = created
         participant.sessions.append(session_file)
         self._save()
 

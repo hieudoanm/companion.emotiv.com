@@ -7,7 +7,7 @@ run:
 	uv run emotive-eeg-desktop
 
 test:
-	uv run pytest
+	uv run pytest --cov=emotive_eeg_desktop --cov-report=term-missing --cov-fail-under=80
 
 bench:
 	uv run python scripts/run_benchmarks.py

@@ -44,14 +44,9 @@ class RecordedEEG:
 
     def read(self) -> np.ndarray:
         count = self.config.chunk_size
-        end = self.position + count
-        if end <= len(self.data):
-            chunk = self.data[self.position : end]
-        else:
-            first = self.data[self.position :]
-            second = self.data[: end - len(self.data)]
-            chunk = np.concatenate([first, second], axis=0)
-        self.position = end % len(self.data)
+        indices = (self.position + np.arange(count)) % len(self.data)
+        chunk = self.data[indices]
+        self.position = int((self.position + count) % len(self.data))
         self.samples_read += count
         return np.asarray(chunk, dtype=np.float32)
 

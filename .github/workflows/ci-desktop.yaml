@@ -86,7 +86,7 @@ jobs:
         working-directory: packages/apps/desktop/qt
         env:
           QT_QPA_PLATFORM: offscreen
-        run: uv run pytest --cov=emotive_eeg_desktop --cov-report=term-missing
+        run: uv run pytest --cov=emotive_eeg_desktop --cov-report=term-missing --cov-fail-under=80
 
   package:
     name: Package Python wheel

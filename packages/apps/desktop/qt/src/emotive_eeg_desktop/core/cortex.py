@@ -285,8 +285,8 @@ class CortexClient:
                     {"cortexToken": self.auth_token, "session": self.session_id, "status": "close"},
                     timeout=3.0,
                 )
-            except CortexError:
-                pass
+            except Exception:
+                pass  # shutdown must tolerate a dead transport
         self.transport.close()
         self.state = CortexState.DISCONNECTED
 

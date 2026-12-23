@@ -26,6 +26,7 @@ packages = ["src/emotive_eeg_desktop"]
 [dependency-groups]
 dev = [
     "pytest==9.2.0",
+    "pytest-cov>=7.1.0",
     "pytest-qt==4.5.0",
     "ruff==0.17.8",
 ]
@@ -39,3 +40,12 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["src/emotive_eeg_desktop"]
+omit = []
+
+[tool.coverage.report]
+exclude_also = [
+    "if __name__ == .__main__.:",
+]
