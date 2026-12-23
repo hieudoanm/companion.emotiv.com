@@ -1,0 +1,146 @@
+{
+  "generated_at": "2026-12-23T15:21:35Z",
+  "duration_seconds": 0.101,
+  "passed": 14,
+  "total": 14,
+  "all_passed": true,
+  "results": [
+    {
+      "name": "Filter sub-band attenuation",
+      "value": 0.0017,
+      "unit": "amplitude ratio",
+      "target": "0.0\u20130.02",
+      "passed": true,
+      "details": "0.2 Hz test sinusoid"
+    },
+    {
+      "name": "Filter alpha pass-band retention",
+      "value": 1.0,
+      "unit": "amplitude ratio",
+      "target": "0.95\u20131.05",
+      "passed": true,
+      "details": "10.0 Hz test sinusoid"
+    },
+    {
+      "name": "Spectral alpha recovery",
+      "value": 1.0,
+      "unit": "relative power",
+      "target": "> 0.95",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "STEW low recording contract",
+      "value": "19200\u00d714",
+      "unit": "shape",
+      "target": "19200\u00d714 finite",
+      "passed": true,
+      "details": "150 seconds at 128 Hz"
+    },
+    {
+      "name": "STEW low artifact exposure",
+      "value": 0.0673,
+      "unit": "fraction",
+      "target": "measured",
+      "passed": true,
+      "details": "simple >150 \u00b5V any-channel criterion; not a rejection target"
+    },
+    {
+      "name": "STEW high recording contract",
+      "value": "19200\u00d714",
+      "unit": "shape",
+      "target": "19200\u00d714 finite",
+      "passed": true,
+      "details": "150 seconds at 128 Hz"
+    },
+    {
+      "name": "STEW high artifact exposure",
+      "value": 0.0683,
+      "unit": "fraction",
+      "target": "measured",
+      "passed": true,
+      "details": "simple >150 \u00b5V any-channel criterion; not a rejection target"
+    },
+    {
+      "name": "Replay chunk contract",
+      "value": [16, 14],
+      "unit": "samples\u00d7channels",
+      "target": "16\u00d714",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "Replay circular continuity",
+      "value": true,
+      "unit": "boolean",
+      "target": "true",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "Experiment phase machine",
+      "value": "baseline,feedback_1,rest,feedback_2,transfer",
+      "unit": "phase order",
+      "target": "baseline,feedback_1,rest,feedback_2,transfer",
+      "passed": true,
+      "details": "total duration 300 s"
+    },
+    {
+      "name": "Continuous-performance target rate",
+      "value": 0.161,
+      "unit": "fraction",
+      "target": "0.15\u20130.30",
+      "passed": true,
+      "details": "151 stimuli over 150 simulated seconds"
+    },
+    {
+      "name": "Continuous-performance miss accounting",
+      "value": true,
+      "unit": "boolean",
+      "target": "true without responses",
+      "passed": true,
+      "details": "24 misses / 24 targets"
+    },
+    {
+      "name": "STEW workload cognitive-load contrast",
+      "value": 21.19,
+      "unit": "points",
+      "target": "> 10",
+      "passed": true,
+      "details": "high-workload mean minus low-workload mean"
+    },
+    {
+      "name": "STEW workload attention contrast",
+      "value": 24.94,
+      "unit": "points",
+      "target": "> 10",
+      "passed": true,
+      "details": "low-workload mean minus high-workload mean"
+    }
+  ],
+  "band_metric_summary": {
+    "low": {
+      "cognitive_load_mean": 23.317808219178083,
+      "attention_mean": 78.08493150684932,
+      "delta_mean": 0.40815932432378416,
+      "theta_mean": 0.0873995490886459,
+      "alpha_mean": 0.22908738110889768,
+      "beta_mean": 0.1683046321893819,
+      "gamma_mean": 0.06622228689793311
+    },
+    "high": {
+      "cognitive_load_mean": 44.5082191780822,
+      "attention_mean": 53.14931506849315,
+      "delta_mean": 0.578858968529321,
+      "theta_mean": 0.12059305320927442,
+      "alpha_mean": 0.09191920212716663,
+      "beta_mean": 0.10833333428352526,
+      "gamma_mean": 0.033519766777216055
+    }
+  },
+  "limitations": [
+    "Prerecorded replay is not contingent neurofeedback.",
+    "Artifact handling is intentionally simple and does not replace manual/ICA cleaning.",
+    "Attention and flow indices are prototype composites, not validated clinical measures."
+  ]
+}

@@ -93,7 +93,7 @@ Rectangle {
                 Text { text: "Grant prototype"; color: theme.text; font.pixelSize: 12; font.weight: Font.DemiBold }
                 Text {
                     width: parent.width
-                    text: "Synthetic stream now · Emotiv Cortex/LSL next"
+                    text: "STEW real-data replay · Cortex/LSL hardware next"
                     color: theme.textMuted
                     font.pixelSize: 11
                     wrapMode: Text.WordWrap

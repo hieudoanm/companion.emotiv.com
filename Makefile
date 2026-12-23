@@ -1,7 +1,7 @@
 # emotive.eeg — EEG neurofeedback research prototype
 # Common tasks: make help
 
-.PHONY: help install desktop test-qt lint-qt fmt-qt landing test lint typecheck build ci clean
+.PHONY: help install desktop test-qt lint-qt fmt-qt bench-qt landing test lint typecheck build ci clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -18,6 +18,9 @@ test-qt: ## Run Qt app tests
 
 lint-qt: ## Lint Qt app (ruff)
 	cd packages/apps/desktop/qt && uv run ruff check .
+
+bench-qt: ## Run real-data validation benchmarks
+	cd packages/apps/desktop/qt && uv run python scripts/run_benchmarks.py
 
 fmt-qt: ## Format Qt app (ruff)
 	cd packages/apps/desktop/qt && uv run ruff format .
@@ -40,7 +43,7 @@ build: ## Build all JS/TS packages
 
 ci: ## Reproduce CI locally: lint + typecheck + test + build + ruff + pytest
 	pnpm lint && pnpm typecheck && pnpm test && pnpm build
-	$(MAKE) lint-qt test-qt
+	$(MAKE) lint-qt test-qt bench-qt
 
 clean: ## Remove build outputs
 	rm -rf packages/landing/out packages/landing/.next

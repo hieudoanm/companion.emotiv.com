@@ -13,6 +13,14 @@ ApplicationWindow {
     title: "Emotive EEG — Attention & Flow Neurofeedback"
     color: theme.bg
 
+    Shortcut {
+        sequence: "Space"
+        onActivated: {
+            if (session.taskActive)
+                session.respondTarget()
+        }
+    }
+
     function formatTime(totalSeconds) {
         var s = Math.floor(totalSeconds)
         var m = Math.floor(s / 60)
@@ -72,9 +80,9 @@ ApplicationWindow {
                         Layout.preferredWidth: 108
                         Layout.preferredHeight: 34
                         radius: 17
-                        color: session.running ? "#123423" : theme.surfaceAlt
+                        color: session.running ? "#123423" : session.completed ? "#2B2740" : theme.surfaceAlt
                         border.width: 1
-                        border.color: session.running ? "#22543A" : theme.border
+                        border.color: session.running ? "#22543A" : session.completed ? "#695FD0" : theme.border
                         Row {
                             anchors.centerIn: parent
                             spacing: 7
@@ -82,12 +90,12 @@ ApplicationWindow {
                                 width: 7
                                 height: 7
                                 radius: 4
-                                color: session.running ? theme.success : theme.textMuted
+                                color: session.running ? theme.success : session.completed ? theme.violet : theme.textMuted
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                             Text {
-                                text: session.running ? "Streaming" : "Paused"
-                                color: session.running ? "#B7F7CF" : theme.textSecondary
+                                text: session.running ? "Streaming" : session.completed ? "Complete" : "Paused"
+                                color: session.running ? "#B7F7CF" : session.completed ? "#D9D4FF" : theme.textSecondary
                                 font.pixelSize: 12
                                 font.weight: Font.Medium
                             }
@@ -104,8 +112,8 @@ ApplicationWindow {
                     ActionButton {
                         Layout.preferredWidth: 106
                         primary: !session.running
-                        text: session.running ? "Pause" : "Start demo"
-                        onClicked: session.running ? session.stop() : session.startDemo()
+                        text: session.completed ? "Complete" : session.running ? "Pause" : "Start experiment"
+                        onClicked: session.running ? session.stop() : session.startExperiment()
                     }
                     ActionButton {
                         Layout.preferredWidth: 80
@@ -137,14 +145,16 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         label: "Attention"
+                        masked: session.feedbackMasked
                         value: session.attention
-                        detail: "Frontal beta relative to alpha + theta"
+                        detail: session.baselineReady ? "Δ " + session.attentionDelta + "% vs baseline" : "Baseline calibration in progress"
                         meterColor: theme.cyan
                     }
                     MetricCard {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         label: "Flow"
+                        masked: session.feedbackMasked
                         value: session.flow
                         detail: "Relaxed focused-state composite"
                         meterColor: theme.violet
@@ -153,6 +163,7 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         label: "Cognitive load"
+                        masked: session.feedbackMasked
                         value: session.cognitiveLoad
                         detail: "Theta and gamma burden estimate"
                         meterColor: theme.warning
@@ -161,6 +172,7 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         label: "Relaxation"
+                        masked: session.feedbackMasked
                         value: session.relaxation
                         detail: "Alpha dominance across the scalp"
                         meterColor: theme.success
@@ -191,13 +203,57 @@ ApplicationWindow {
                                         font.weight: Font.DemiBold
                                     }
                                     Text {
-                                        text: "14 channels · normalized amplitude · 1.25 s visible window"
+                                        text: session.phaseTitle + " · " + session.phaseInstruction
                                         color: theme.textMuted
                                         font.pixelSize: 11
                                     }
                                 }
+                                Rectangle {
+                                    visible: session.taskActive
+                                    Layout.preferredWidth: 128
+                                    Layout.preferredHeight: 40
+                                    radius: 9
+                                    color: theme.surfaceAlt
+                                    border.width: 1
+                                    border.color: theme.accent
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 10
+                                        anchors.rightMargin: 10
+                                        spacing: 8
+                                        Text {
+                                            text: session.taskSymbol
+                                            color: theme.cyan
+                                            font.pixelSize: 22
+                                            font.weight: Font.Bold
+                                            Layout.preferredWidth: 22
+                                        }
+                                        Column {
+                                            Layout.fillWidth: true
+                                            spacing: 1
+                                            Text {
+                                                text: "Press SPACE on X"
+                                                color: theme.textSecondary
+                                                font.pixelSize: 10
+                                                font.weight: Font.Medium
+                                                elide: Text.ElideRight
+                                            }
+                                            Text {
+                                                text: session.taskSummary
+                                                color: theme.textMuted
+                                                font.pixelSize: 9
+                                                elide: Text.ElideRight
+                                            }
+                                        }
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: session.respondTarget()
+                                    }
+                                }
                                 Text {
-                                    text: "128 Hz"
+                                    text: Math.round(session.signalQuality) + "% quality"
                                     color: theme.cyan
                                     font.pixelSize: 11
                                     font.weight: Font.Medium
@@ -292,30 +348,48 @@ ApplicationWindow {
                             Column {
                                 Layout.fillWidth: true
                                 Text { text: "Study protocol"; color: theme.text; font.pixelSize: 14; font.weight: Font.DemiBold }
-                                Text { text: "Pilot feasibility design"; color: theme.textMuted; font.pixelSize: 11 }
+                                Text { text: win.formatTime(session.phaseRemaining) + " remaining · " + session.phaseTitle; color: theme.textMuted; font.pixelSize: 11; elide: Text.ElideRight }
                             }
                             Repeater {
-                                model: [
-                                    { n: "01", t: "Baseline", d: "2 min eyes-open resting EEG" },
-                                    { n: "02", t: "Calibration", d: "Person-specific attention bands" },
-                                    { n: "03", t: "Feedback", d: "Adaptive visual attention training" },
-                                    { n: "04", t: "Transfer", d: "No-feedback sustained-attention task" }
-                                ]
+                                model: session.phaseModel
                                 delegate: RowLayout {
                                     required property var modelData
                                     Layout.fillWidth: true
-                                    spacing: 10
+                                    Layout.preferredHeight: 19
+                                    spacing: 8
+                                    Rectangle {
+                                        width: 6
+                                        height: 6
+                                        radius: 3
+                                        color: modelData.status === "complete" ? theme.success : modelData.status === "active" ? theme.cyan : theme.textMuted
+                                        Layout.alignment: Qt.AlignVCenter
+                                    }
                                     Text {
                                         text: modelData.n
                                         color: theme.accent
-                                        font.pixelSize: 11
+                                        font.pixelSize: 10
                                         font.weight: Font.Bold
-                                        Layout.preferredWidth: 24
+                                        Layout.preferredWidth: 20
                                     }
-                                    Column {
+                                    Text {
+                                        text: modelData.title
+                                        color: modelData.status === "active" ? theme.cyan : theme.text
+                                        font.pixelSize: 11
+                                        font.weight: Font.Medium
                                         Layout.fillWidth: true
-                                        Text { text: modelData.t; color: theme.text; font.pixelSize: 12; font.weight: Font.Medium }
-                                        Text { text: modelData.d; color: theme.textMuted; font.pixelSize: 11; elide: Text.ElideRight }
+                                        elide: Text.ElideRight
+                                    }
+                                    Rectangle {
+                                        Layout.preferredWidth: 46
+                                        Layout.preferredHeight: 4
+                                        radius: 2
+                                        color: theme.line
+                                        Rectangle {
+                                            width: parent.width * modelData.progress
+                                            height: parent.height
+                                            radius: parent.radius
+                                            color: modelData.status === "complete" ? theme.success : theme.cyan
+                                        }
                                     }
                                 }
                             }
@@ -339,7 +413,7 @@ ApplicationWindow {
                     }
                     Item { Layout.fillWidth: true }
                     Text {
-                        text: "Synthetic source · Emotiv-ready architecture"
+                        text: "STEW real-data replay · Emotiv EPOC 128 Hz"
                         color: theme.textSecondary
                         font.pixelSize: 11
                     }

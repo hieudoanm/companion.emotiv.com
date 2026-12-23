@@ -22,6 +22,7 @@ cd packages/apps/desktop/qt
 uv sync --group dev
 uv run pytest
 uv run ruff check .
+uv run python scripts/run_benchmarks.py
 uv run emotive-eeg-desktop
 ```
 
@@ -42,7 +43,7 @@ uv run emotive-eeg-desktop
 ## Validation
 
 ```bash
-cd packages/apps/desktop/qt && uv run pytest && uv run ruff check .
+cd packages/apps/desktop/qt && uv run pytest && uv run ruff check . && uv run python scripts/run_benchmarks.py
 cd packages/landing && pnpm lint && pnpm typecheck && pnpm build
 make ci   # everything above from the root
 ```

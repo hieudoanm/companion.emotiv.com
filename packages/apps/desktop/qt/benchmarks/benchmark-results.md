@@ -1,0 +1,27 @@
+# Validation benchmark results
+
+Generated: `2026-12-23T15:21:35Z`  
+Passed: **14/14** in 0.101 s
+
+| Benchmark                              |                                                    Value |                                       Target | Result |
+| -------------------------------------- | -------------------------------------------------------: | -------------------------------------------: | ------ |
+| Filter sub-band attenuation            |                                   0.0017 amplitude ratio |                                     0.0–0.02 | PASS   |
+| Filter alpha pass-band retention       |                                      1.0 amplitude ratio |                                    0.95–1.05 | PASS   |
+| Spectral alpha recovery                |                                       1.0 relative power |                                       > 0.95 | PASS   |
+| STEW low recording contract            |                                           19200×14 shape |                              19200×14 finite | PASS   |
+| STEW low artifact exposure             |                                          0.0673 fraction |                                     measured | PASS   |
+| STEW high recording contract           |                                           19200×14 shape |                              19200×14 finite | PASS   |
+| STEW high artifact exposure            |                                          0.0683 fraction |                                     measured | PASS   |
+| Replay chunk contract                  |                                (16, 14) samples×channels |                                        16×14 | PASS   |
+| Replay circular continuity             |                                             True boolean |                                         true | PASS   |
+| Experiment phase machine               | baseline,feedback_1,rest,feedback_2,transfer phase order | baseline,feedback_1,rest,feedback_2,transfer | PASS   |
+| Continuous-performance target rate     |                                           0.161 fraction |                                    0.15–0.30 | PASS   |
+| Continuous-performance miss accounting |                                             True boolean |                       true without responses | PASS   |
+| STEW workload cognitive-load contrast  |                                             21.19 points |                                         > 10 | PASS   |
+| STEW workload attention contrast       |                                             24.94 points |                                         > 10 | PASS   |
+
+## Limitations
+
+- Prerecorded replay is not contingent neurofeedback.
+- Artifact handling is intentionally simple and does not replace manual/ICA cleaning.
+- Attention and flow indices are prototype composites, not validated clinical measures.

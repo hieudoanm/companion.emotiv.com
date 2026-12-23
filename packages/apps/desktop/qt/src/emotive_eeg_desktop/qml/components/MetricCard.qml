@@ -7,6 +7,7 @@ Rectangle {
     property real value: 0
     property string detail: ""
     property color meterColor: theme.accent
+    property bool masked: false
 
     radius: 13
     color: theme.surface
@@ -28,7 +29,7 @@ Rectangle {
             }
             Item { Layout.fillWidth: true }
             Text {
-                text: Math.round(root.value) + "%"
+                text: root.masked ? "—" : Math.round(root.value) + "%"
                 color: theme.text
                 font.pixelSize: 21
                 font.weight: Font.DemiBold
@@ -41,7 +42,7 @@ Rectangle {
             radius: 3
             color: theme.line
             Rectangle {
-                width: parent.width * Math.max(0, Math.min(100, root.value)) / 100
+                width: root.masked ? 0 : parent.width * Math.max(0, Math.min(100, root.value)) / 100
                 height: parent.height
                 radius: parent.radius
                 color: root.meterColor
@@ -50,7 +51,7 @@ Rectangle {
         }
 
         Text {
-            text: root.detail
+            text: root.masked ? "Feedback hidden during transfer" : root.detail
             color: theme.textMuted
             font.pixelSize: 11
             elide: Text.ElideRight

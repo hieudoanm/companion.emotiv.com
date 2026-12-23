@@ -21,10 +21,11 @@ makes them comparable across sessions and devices:
 Per-channel `channel_power = (beta+0.01)/(alpha+theta+0.02)` drives the
 cortical activation map — high values = engaged tissue.
 
-**Honesty note:** these are heuristics calibrated on synthetic data.
-The NeuroDiscovery pilot (experience sampling + self-report correlation)
-exists precisely to test whether they survive contact with real EEG —
-expect published effect sizes, not promises.
+**Honesty note:** these are heuristics now benchmarked on real Emotiv EPOC
+recordings, but they are not yet validated as measurements of subjective
+attention or flow. The NeuroDiscovery pilot (experience sampling +
+self-report correlation) exists precisely to test whether they survive
+live contingent use — expect published effect sizes, not promises.
 
 ## Montage rationale
 

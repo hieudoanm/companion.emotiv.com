@@ -1,4 +1,4 @@
-.PHONY: dev test lint format run
+.PHONY: dev test lint format run bench data
 
 dev:
 	uv sync --group dev
@@ -8,6 +8,12 @@ run:
 
 test:
 	uv run pytest
+
+bench:
+	uv run python scripts/run_benchmarks.py
+
+data:
+	uv run python scripts/prepare_stew_data.py --subject 12
 
 lint:
 	uv run ruff check .

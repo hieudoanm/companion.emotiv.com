@@ -26,7 +26,7 @@ const PIPELINE = [
   {
     icon: PiPulse,
     title: 'Acquire',
-    body: 'Emotiv EEG streams through Cortex or LSL into a hardware-independent acquisition layer. The current prototype uses a deterministic synthetic stream.'
+    body: 'Emotiv EEG streams through Cortex or LSL into a hardware-independent acquisition layer. The current prototype replays real Emotiv EPOC recordings from the CC-BY STEW dataset.'
   },
   {
     icon: PiChartLine,
@@ -183,16 +183,17 @@ const HomePage: NextPage = () => (
           </h2>
           <p className="text-base-content/65 mt-4 leading-relaxed">
             The repository already contains a PySide6/QML desktop prototype with
-            a Linear-inspired interface, simulated 14-channel EEG stream,
-            real-time metrics, signal traces, band-power plots, session history
-            and Python-rendered scalp/cortical visualization.
+            a Linear-inspired interface, real 14-channel Emotiv EPOC validation
+            recordings, a timed experiment protocol, real-time metrics, signal
+            traces, band-power plots, session history and Python-rendered
+            scalp/cortical visualization.
           </p>
           <div className="mt-6 space-y-3">
             {[
               'QtQuick interface with a hardware-independent acquisition boundary',
               'Explainable spectral metrics rather than opaque black-box scores',
-              'Synthetic mode for reproducible development without hardware',
-              'JSON session export for downstream analysis'
+              'Real-data replay plus controlled synthetic tests for reproducible development',
+              'Go/no-go attention task plus JSON/NPZ experiment export and validation benchmarks'
             ].map((item) => (
               <div key={item} className="flex gap-3">
                 <PiCheckCircle className="text-success mt-0.5 h-5 w-5 shrink-0" />

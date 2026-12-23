@@ -104,9 +104,20 @@ jobs:
       - name: Setup Python
         run: uv python install 3.13
 
+      - name: Run validation benchmarks
+        working-directory: packages/apps/desktop/qt
+        run: uv run python scripts/run_benchmarks.py
+
       - name: Build wheel and source distribution
         working-directory: packages/apps/desktop/qt
         run: uv build
+
+      - name: Upload benchmark results
+        uses: actions/upload-artifact@v7.0.0
+        with:
+          name: emotive-eeg-validation-benchmarks
+          path: packages/apps/desktop/qt/benchmarks/
+          if-no-files-found: error
 
       - name: Upload Python distribution
         uses: actions/upload-artifact@v7.0.0

@@ -68,7 +68,7 @@ def main() -> int:
     pump(app, 0.4)
     snap("01-ready.png")
 
-    session.startDemo()  # type: ignore[attr-defined]
+    session.startExperiment()  # type: ignore[attr-defined]
     pump(app, 1.5)
     snap("02-live-early.png")
 
@@ -79,7 +79,7 @@ def main() -> int:
     pump(app, 0.4)
     snap("04-paused.png")
 
-    session.startDemo()  # type: ignore[attr-defined]
+    session.startExperiment()  # type: ignore[attr-defined]
     pump(app, 2.0)
     snap("05-resumed.png")
 

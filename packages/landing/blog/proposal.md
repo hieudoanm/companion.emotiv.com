@@ -12,7 +12,7 @@ description: 'NeuroDiscovery Grant 2027 proposal — wearable EEG neurofeedback 
 
 ## Abstract
 
-We propose to extend **Emotive EEG**, an open-source desktop neurofeedback prototype, into a validated ambulatory measurement tool for attention and flow states. The system streams 14-channel EEG from an Emotiv EPOC X, computes interpretable band-power indices (attention, flow, cognitive load, relaxation) in real time, and renders them in a non-intrusive desktop interface designed for use during actual work — not in a lab. The grant request covers the EPOC X hardware and Emotiv software/SDK access needed to replace our current synthetic data source with live recordings and to run a pilot study correlating EEG-derived indices with self-report flow measures.
+We propose to extend **Emotive EEG**, an open-source desktop neurofeedback prototype, into a validated ambulatory measurement tool for attention and flow states. The system streams 14-channel EEG from an Emotiv EPOC X, computes interpretable band-power indices (attention, flow, cognitive load, relaxation) in real time, and renders them in a non-intrusive desktop interface designed for use during actual work — not in a lab. The grant request covers the EPOC X hardware and Emotiv software/SDK access needed to replace our current prerecorded validation data with live recordings and to run a pilot study correlating EEG-derived indices with self-report flow measures.
 
 ## Background and significance
 
@@ -20,11 +20,11 @@ Flow — deep, effortless engagement — is among the most studied and least rel
 
 The barrier has been ecological validity. Laboratory-grade EEG is tethered, expensive, and induces "lab effects" that distort the very states researchers want to observe. Consumer dry-electrode headsets invert this trade-off: lower channel counts and signal fidelity, but wearable for hours during real work, meetings, and daily routines. The EPOC X's 14-electrode montage (AF3/F7/F3/FC5 through FC6/F4/F8/AF4) covers the prefrontal and sensorimotor regions most relevant to attention and cognitive-load estimation.
 
-Our prototype already demonstrates the full signal path: a 128 Hz acquisition layer (currently synthetic, architected for Cortex/LSL), band-power decomposition into delta/theta/alpha/beta/gamma, and four real-time indices mapped to established EEG heuristics. What it lacks is real hardware validation — precisely what this grant provides.
+Our prototype already demonstrates the full signal path: a 128 Hz acquisition layer (currently real-data replay, architected for Cortex/LSL), causal filtering, band-power decomposition into delta/theta/alpha/beta/gamma, and four real-time indices mapped to established EEG heuristics. What it lacks is live hardware validation and contingent feedback — precisely what this grant provides.
 
 ## Objectives and methods
 
-**Objective 1 — Live acquisition.** Integrate the EPOC X via the Cortex API or Lab Streaming Layer into `core/stream.py`, replacing the simulator behind the existing abstraction. Deliverable: a working end-to-end pipeline from headset to metrics, published as open source.
+**Objective 1 — Live acquisition.** Integrate the EPOC X via the Cortex API or Lab Streaming Layer into `core/stream.py`, replacing prerecorded replay behind the existing abstraction. Deliverable: a working end-to-end pipeline from headset to metrics, published as open source.
 
 **Objective 2 — Metric validation.** Run a within-subjects pilot (n ≈ 12–20) in which participants perform knowledge-work tasks under three conditions: flow-inducing (matched challenge–skill), overloaded (time pressure + interruptions), and relaxed (low-demand reading). We will collect continuous EEG alongside periodic experience-sampling prompts (short flow/focus ratings on a 1–7 scale). Analysis will test whether our composite indices — particularly the attention and flow scores — discriminate between conditions and correlate with self-report.
 
@@ -40,7 +40,7 @@ Our prototype already demonstrates the full signal path: a 128 Hz acquisition la
 
 ## Personnel and facilities
 
-The project is a solo research-and-engineering effort by the applicant, with the Qt desktop app already built and tested (synthetic stream, metrics, signal visualization, and cortical activation maps). Development uses Python/PySide6, NumPy/SciPy-style DSP, and standard experimental-design methods. No wet-lab facilities are required; data collection occurs in ordinary work environments by design.
+The project is a solo research-and-engineering effort by the applicant, with the Qt desktop app already built and validated on real Emotiv EPOC recordings (timed experiment protocol, continuous-performance task, metrics, signal visualization, benchmarks, and cortical activation maps). Development uses Python/PySide6, NumPy/SciPy-style DSP, and standard experimental-design methods. No wet-lab facilities are required; data collection occurs in ordinary work environments by design.
 
 ## Budget and timeline
 

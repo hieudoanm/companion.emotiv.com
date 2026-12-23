@@ -1,0 +1,18 @@
+{
+  "subject": 12,
+  "license": "CC BY 4.0",
+  "recordings": {
+    "low": {
+      "file": "stew_sub12_low.npz",
+      "samples": 19200,
+      "seconds": 150.0,
+      "source_windows": [19602, 297]
+    },
+    "high": {
+      "file": "stew_sub12_high.npz",
+      "samples": 19200,
+      "seconds": 150.0,
+      "source_windows": [0, 297]
+    }
+  }
+}

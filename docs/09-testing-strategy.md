@@ -4,8 +4,9 @@
 
 ```bash
 cd packages/apps/desktop/qt
-uv run pytest          # 6 tests, headless
+uv run pytest          # headless unit/integration tests
 uv run ruff check .
+uv run python scripts/run_benchmarks.py
 uv run ruff format --check .
 ```
 
@@ -17,8 +18,13 @@ uv run ruff format --check .
   band ranges, relative-power normalization, short-window zeroing, and
   index sanity (relaxation high on alpha-dominant input, attention high on
   beta-dominant input).
-- **`test_app.py`** — controller/session smoke tests under offscreen Qt:
-  start/stop/reset, property exposure, status strings.
+- **`test_app.py`** — controller/session smoke tests under offscreen Qt.
+- **`test_replay.py`** — bundled STEW recording contract, condition switching,
+  causal filtering, and robust artifact clipping.
+- **`test_experiment.py`** — phase-machine order/duration and the reproducible
+  validation benchmark suite.
+- **`test_session_experiment.py`** — baseline transitions, real-data source
+  switching, and JSON/NPZ export integrity.
 
 Rules:
 
@@ -45,6 +51,6 @@ pnpm --filter @emotive-eeg/landing build    # static export → out/
 ## Repo-level
 
 - `make ci` runs the full local gate (turbo lint/typecheck/test/build +
-  ruff + pytest).
+  ruff + pytest + validation benchmarks).
 - Git hooks: lint-staged (prettier) on commit, commitlint on commit-msg.
 - CI workflow mirrors `make ci` plus the GitHub Pages deploy on master.

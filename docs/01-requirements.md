@@ -2,17 +2,17 @@
 
 ## Functional requirements
 
-| ID   | Requirement                                                                                                                                    |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| FR-1 | Stream 14 channels (EPOC-X-style montage: AF3/F7/F3/FC5/T7/P7/O1/O2/P8/T8/FC6/F4/F8/AF4) at 128 Hz in 16-sample chunks                         |
-| FR-2 | Provide a deterministic synthetic source so the app runs without hardware                                                                      |
-| FR-3 | Provide an LSL acquisition backend (`pylsl` optional extra) that binds the first EEG stream                                                    |
-| FR-4 | Compute relative band power for delta (1–4), theta (4–8), alpha (8–13), beta (13–30), gamma (30–45) Hz                                         |
-| FR-5 | Derive four 0–100 indices: attention, flow, cognitive load, relaxation — each a documented formula over band power                             |
-| FR-6 | Render live multi-channel traces, per-band bars, attention/flow history, and a cortical activation map (Matplotlib → PNG → QML image provider) |
-| FR-7 | Support start/stop/reset of a session with elapsed time; never block the GUI thread on acquisition or rendering                                |
-| FR-8 | Landing site: static export, proposal + blog (Markdown in `packages/landing/blog/`), GitHub Pages deploy                                       |
-| FR-9 | Install paths: `install-local.sh` (uv tool / source run) and `install.sh` (curl → tarball → local install)                                     |
+| ID   | Requirement                                                                                                                                         |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR-1 | Stream 14 channels (EPOC-X-style montage: AF3/F7/F3/FC5/T7/P7/O1/O2/P8/T8/FC6/F4/F8/AF4) at 128 Hz in 16-sample chunks                              |
+| FR-2 | Provide deterministic real-data replay and synthetic test sources so the app runs without hardware                                                  |
+| FR-3 | Provide an LSL acquisition backend (`pylsl` optional extra) that binds the first EEG stream                                                         |
+| FR-4 | Compute relative band power for delta (1–4), theta (4–8), alpha (8–13), beta (13–30), gamma (30–45) Hz                                              |
+| FR-5 | Derive four 0–100 indices: attention, flow, cognitive load, relaxation — each a documented formula over band power                                  |
+| FR-6 | Render live multi-channel traces, per-band bars, attention/flow history, and a cortical activation map (Matplotlib → PNG → QML image provider)      |
+| FR-7 | Run a timed baseline/feedback/rest/transfer experiment with a continuous-performance task, event markers, baseline calibration, and JSON/NPZ export |
+| FR-8 | Landing site: static export, proposal + blog (Markdown in `packages/landing/blog/`), GitHub Pages deploy                                            |
+| FR-9 | Install paths: `install-local.sh` (uv tool / source run) and `install.sh` (curl → tarball → local install)                                          |
 
 ## Non-functional requirements
 
@@ -20,7 +20,7 @@
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | NFR-1 | GUI stays responsive at 128 Hz × 14 ch — acquisition on a worker path, metrics on bounded windows, brain render off the paint path |
 | NFR-2 | Metrics are pure functions of a window + sampling rate — unit-testable without Qt or hardware                                      |
-| NFR-3 | Deterministic synthetic source (fixed seed) for reproducible tests and demos                                                       |
+| NFR-3 | Deterministic bundled recordings and fixed-seed synthetic source for reproducible tests, benchmarks, and demos                     |
 | NFR-4 | No network access required at runtime; LSL resolves on localhost only                                                              |
 | NFR-5 | Landing must build as a fully static export (`output: "export"`) — no API routes, no server runtime                                |
 | NFR-6 | Everything runs from `uv sync` / `pnpm install` — no system-level Python or Node setup beyond uv and Node 26                       |

@@ -6,9 +6,9 @@ emotive.eeg is a real-time EEG neurofeedback prototype that estimates
 attention, flow, cognitive load, and relaxation from a 14-channel EEG stream
 and presents them in an interface usable during actual work — not in a lab.
 It is being built as an **Emotiv NeuroDiscovery Grant 2027** project: the
-current synthetic-data pipeline proves the full signal path end to end, and
-the grant provides the EPOC X hardware plus Cortex/LSL access needed to
-replace the simulator with live recordings.
+current real-data replay pipeline proves the full signal path end to end,
+and the grant provides the EPOC X hardware plus Cortex/LSL access needed to
+replace prerecorded validation data with live, contingent recordings.
 
 The thesis: consumer dry-electrode EEG trades channel count and signal
 fidelity for **ecological validity** — hours of wearable recording during
@@ -21,9 +21,9 @@ lacks in precision it makes up in context.
    (`core.metrics`), and UI (QML/controllers) are strictly separated. Every
    index is a documented, explainable function of relative band power — no
    opaque model claims.
-2. **Works without hardware.** The deterministic synthetic source means the
-   app, tests, and demos run anywhere. Hardware is an acquisition backend,
-   not a dependency.
+2. **Works without hardware.** Bundled CC-BY Emotiv EPOC recordings plus a
+   deterministic synthetic test source mean the app, tests, benchmarks, and
+   demos run anywhere. Hardware is an acquisition backend, not a dependency.
 3. **Designed for wear-time, not demos.** The UI must stay legible and
    calm during 60+ minute sessions: high-contrast traces, no motion
    gimmicks, no blocking work on the GUI thread.
@@ -47,11 +47,10 @@ lacks in precision it makes up in context.
 
 **In scope:** PySide6/QML desktop app (signal traces, band-power bars,
 session trends, cortical activation map); pluggable acquisition
-(synthetic → LSL → Cortex); four explainable metric indices; static-export
+(real-data replay → LSL → Cortex); four explainable metric indices; static-export
 landing site with project docs and blog; uv/pnpm install scripts.
 
 **Out of scope (for now):** clinical claims or diagnosis, multi-user/cloud
-sync, mobile, real-time artifact rejection beyond what band-power
-normalization provides, and any trained ML model — the grant pilot
+sync, mobile, advanced artifact rejection beyond the current causal filtering and robust clipping, and any trained ML model — the grant pilot
 (n ≈ 12–20, experience sampling) exists to _validate_ the heuristic
 indices, not to replace them yet.

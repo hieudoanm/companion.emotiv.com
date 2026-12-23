@@ -17,12 +17,12 @@ export const STUDY_PHASES = [
   {
     step: '03',
     title: 'Neurofeedback',
-    body: 'Present low-latency visual feedback while participants complete sustained-attention and deep-work tasks.'
+    body: 'Present low-latency visual feedback during two sustained-attention blocks separated by a short rest period.'
   },
   {
     step: '04',
     title: 'Transfer',
-    body: 'Measure performance and EEG during a no-feedback task to test whether regulation generalizes beyond the training loop.'
+    body: 'Measure 30 seconds of no-feedback transfer EEG to test whether regulation generalizes beyond the training loop.'
   }
 ] as const;
 
