@@ -113,14 +113,14 @@ jobs:
         run: uv build
 
       - name: Upload benchmark results
-        uses: actions/upload-artifact@v7.0.0
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: emotive-eeg-validation-benchmarks
           path: packages/apps/desktop/qt/benchmarks/
           if-no-files-found: error
 
       - name: Upload Python distribution
-        uses: actions/upload-artifact@v7.0.0
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: emotive-eeg-desktop-dist
           path: packages/apps/desktop/qt/dist/
@@ -163,7 +163,7 @@ jobs:
         run: uv run python scripts/screenshot.py
 
       - name: Upload desktop screenshots
-        uses: actions/upload-artifact@v7.0.0
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: emotive-eeg-desktop-screenshots
           path: packages/apps/desktop/qt/screenshots/*.png
