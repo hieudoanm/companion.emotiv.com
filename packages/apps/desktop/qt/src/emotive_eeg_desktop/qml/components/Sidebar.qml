@@ -1,0 +1,104 @@
+import QtQuick
+import QtQuick.Layouts
+
+Rectangle {
+    Layout.fillHeight: true
+    Layout.preferredWidth: 218
+    color: theme.sidebarBg
+    border.width: 0
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 14
+        spacing: 4
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.bottomMargin: 18
+            spacing: 10
+            Rectangle {
+                width: 29
+                height: 29
+                radius: 8
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: theme.accent }
+                    GradientStop { position: 1; color: theme.cyan }
+                }
+                Text {
+                    anchors.centerIn: parent
+                    text: "E"
+                    color: "white"
+                    font.pixelSize: 14
+                    font.weight: Font.Bold
+                }
+            }
+            Column {
+                Layout.fillWidth: true
+                spacing: 1
+                Text { text: "Emotive EEG"; color: theme.text; font.pixelSize: 14; font.weight: Font.DemiBold }
+                Text { text: "Neurofeedback"; color: theme.textMuted; font.pixelSize: 11 }
+            }
+        }
+
+        Repeater {
+            model: [
+                { label: "Live session", active: true },
+                { label: "Protocol", active: false },
+                { label: "Recordings", active: false },
+                { label: "Analysis", active: false },
+                { label: "Settings", active: false }
+            ]
+            delegate: Rectangle {
+                required property var modelData
+                Layout.fillWidth: true
+                Layout.preferredHeight: 34
+                radius: 8
+                color: modelData.active ? theme.accentSoft : (navArea.containsMouse ? theme.hover : "transparent")
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
+                    Rectangle {
+                        width: 6
+                        height: 6
+                        radius: 3
+                        color: modelData.active ? theme.cyan : theme.textMuted
+                    }
+                    Text {
+                        text: modelData.label
+                        color: modelData.active ? theme.text : theme.textSecondary
+                        font.pixelSize: 13
+                        font.weight: modelData.active ? Font.Medium : Font.Normal
+                    }
+                }
+                MouseArea { id: navArea; anchors.fill: parent; hoverEnabled: true }
+            }
+        }
+
+        Item { Layout.fillHeight: true }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 76
+            radius: 12
+            color: theme.surfaceAlt
+            border.width: 1
+            border.color: theme.border
+            Column {
+                anchors.fill: parent
+                anchors.margins: 12
+                spacing: 4
+                Text { text: "Grant prototype"; color: theme.text; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Text {
+                    width: parent.width
+                    text: "Synthetic stream now · Emotiv Cortex/LSL next"
+                    color: theme.textMuted
+                    font.pixelSize: 11
+                    wrapMode: Text.WordWrap
+                }
+            }
+        }
+    }
+}
