@@ -54,7 +54,7 @@ jobs:
         run: pnpm --filter @emotive-eeg/landing typecheck
 
       - name: Unit tests
-        run: pnpm --filter @emotive-eeg/landing test
+        run: pnpm --filter @emotive-eeg/landing test:coverage
 
       - name: Format check
         run: pnpm --filter @emotive-eeg/landing exec prettier --check .

@@ -8,7 +8,7 @@ describe('proposal content', () => {
       'Baseline',
       'Calibration',
       'Neurofeedback',
-      'Transfer'
+      'Transfer',
     ]);
   });
 
