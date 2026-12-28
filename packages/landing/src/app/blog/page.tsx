@@ -7,7 +7,7 @@ import { getPosts } from '@/lib/posts';
 export const metadata: Metadata = {
   title: 'Blog — Emotive EEG',
   description:
-    'Notes on EEG neurofeedback, attention and flow research, and the Emotiv NeuroDiscovery Grant.'
+    'Notes on EEG neurofeedback, attention and flow research, and the Emotiv NeuroDiscovery Grant.',
 };
 
 const BlogIndexPage: FC = () => {
@@ -30,14 +30,12 @@ const BlogIndexPage: FC = () => {
               <li key={post.slug}>
                 <Link
                   href={`/blog/${post.slug}`}
-                  className="group border-base-content/10 hover:border-primary/40 bg-base-200/50 block rounded-box border p-6 transition-colors"
-                >
+                  className="group border-base-content/10 hover:border-primary/40 bg-base-200/50 rounded-box block border p-6 transition-colors">
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                     {post.date && (
                       <time
                         dateTime={post.date}
-                        className="text-base-content/50"
-                      >
+                        className="text-base-content/50">
                         {post.date}
                       </time>
                     )}

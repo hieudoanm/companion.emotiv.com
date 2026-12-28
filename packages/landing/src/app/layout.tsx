@@ -17,7 +17,7 @@ const NAV_LINKS = [
   { label: 'Proposal', href: '/#proposal' },
   { label: 'Method', href: '/#method' },
   { label: 'Roadmap', href: '/#roadmap' },
-  { label: 'Blog', href: '/blog' }
+  { label: 'Blog', href: '/blog' },
 ];
 
 export const metadata: Metadata = {
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     'flow',
     'brain computer interface',
     'Qt',
-    'Python'
+    'Python',
   ],
   openGraph: {
     siteName: 'Emotive EEG',
@@ -42,9 +42,9 @@ export const metadata: Metadata = {
     description:
       'Real-time EEG neurofeedback and visualization for attention and flow regulation.',
     url: 'https://hieudoanm.github.io/emotive.eeg/',
-    images: ['/og.png']
+    images: ['/og.png'],
   },
-  twitter: { card: 'summary_large_image', images: ['/og.png'] }
+  twitter: { card: 'summary_large_image', images: ['/og.png'] },
 };
 
 interface RootLayoutProps {
@@ -56,8 +56,7 @@ const RootLayout: FC<RootLayoutProps> = ({ children }) => (
     lang="en"
     data-theme="emotive-eeg-dark"
     suppressHydrationWarning
-    className={`scroll-smooth antialiased motion-reduce:scroll-auto ${inter.className}`}
-  >
+    className={`scroll-smooth antialiased motion-reduce:scroll-auto ${inter.className}`}>
     <body className="bg-base-100 text-base-content m-0 leading-relaxed">
       <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       <Navbar

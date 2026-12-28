@@ -15,14 +15,14 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({
-  params
+  params,
 }: PostPageProps): Promise<Metadata> {
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) return {};
   return {
     title: `${post.title} — Emotive EEG`,
-    description: post.description
+    description: post.description,
   };
 }
 
@@ -36,8 +36,7 @@ const PostPage: FC<PostPageProps> = async ({ params }) => {
       <div className="mx-auto w-full max-w-3xl px-5">
         <Link
           href="/blog"
-          className="text-base-content/60 hover:text-primary inline-flex items-center gap-1.5 text-sm font-semibold transition-colors"
-        >
+          className="text-base-content/60 hover:text-primary inline-flex items-center gap-1.5 text-sm font-semibold transition-colors">
           <PiArrowLeft className="h-4 w-4" />
           All posts
         </Link>

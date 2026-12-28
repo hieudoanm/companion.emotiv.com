@@ -24,8 +24,7 @@ const ThemeToggle: FC<{ className?: string }> = ({ className }) => (
     onClick={toggleTheme}
     aria-label="Toggle dark mode"
     title="Toggle dark mode"
-    className={className ?? 'btn btn-ghost btn-sm btn-square'}
-  >
+    className={className ?? 'btn btn-ghost btn-sm btn-square'}>
     <PiMoon className="theme-icon-moon h-4 w-4" />
     <PiSun className="theme-icon-sun h-4 w-4" />
   </button>
