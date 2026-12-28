@@ -22,11 +22,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
-
-      - name: Setup uv
-        uses: astral-sh/setup-uv@v10.4.2
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          enable-cache: true
+          install: 'uv'
 
       - name: Setup Python
         run: uv python install 3.13
@@ -86,11 +85,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
-
-      - name: Setup uv
-        uses: astral-sh/setup-uv@v10.4.2
-        with:
-          enable-cache: true
 
       - name: Setup Python
         run: uv python install 3.13
