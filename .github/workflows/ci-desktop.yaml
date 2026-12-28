@@ -26,11 +26,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
-
-      - name: Setup uv
-        uses: astral-sh/setup-uv@v10.4.2
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          enable-cache: true
+          install: 'uv'
 
       - name: Setup Python
         run: uv python install 3.13
@@ -69,11 +68,6 @@ jobs:
             libxkbcommon-x11-0 \
             libxcb-cursor0
 
-      - name: Setup uv
-        uses: astral-sh/setup-uv@v10.4.2
-        with:
-          enable-cache: true
-
       - name: Install dependencies
         working-directory: packages/apps/desktop/qt
         run: uv sync --group dev
@@ -82,7 +76,9 @@ jobs:
         working-directory: packages/apps/desktop/qt
         env:
           QT_QPA_PLATFORM: offscreen
-        run: uv run pytest --cov=emotive_eeg_desktop --cov-report=term-missing --cov-fail-under=80
+        run:
+          uv run pytest --cov=emotive_eeg_desktop --cov-report=term-missing
+          --cov-fail-under=80
 
       - name: Upload e2e test videos
         if: ${{ !cancelled() }}
@@ -99,11 +95,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
-
-      - name: Setup uv
-        uses: astral-sh/setup-uv@v10.4.2
-        with:
-          enable-cache: true
 
       - name: Setup Python
         run: uv python install 3.13
@@ -147,11 +138,6 @@ jobs:
             libgl1 \
             libxkbcommon-x11-0 \
             libxcb-cursor0
-
-      - name: Setup uv
-        uses: astral-sh/setup-uv@v10.4.2
-        with:
-          enable-cache: true
 
       - name: Setup Python
         run: uv python install 3.13
