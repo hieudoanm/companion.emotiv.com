@@ -11,19 +11,19 @@ install: ## Install JS workspace deps (also installs husky hooks)
 	pnpm install
 
 desktop: ## Install + run the Qt desktop app (uv)
-	cd packages/apps/desktop/qt && uv sync --group dev && uv run emotive-eeg-desktop
+	cd packages/apps/cross/qt && uv sync --group dev && uv run emotive-eeg-desktop
 
 test-qt: ## Run Qt app tests
-	cd packages/apps/desktop/qt && uv run pytest
+	cd packages/apps/cross/qt && uv run pytest
 
 lint-qt: ## Lint Qt app (ruff)
-	cd packages/apps/desktop/qt && uv run ruff check .
+	cd packages/apps/cross/qt && uv run ruff check .
 
 bench-qt: ## Run real-data validation benchmarks
-	cd packages/apps/desktop/qt && uv run python scripts/run_benchmarks.py
+	cd packages/apps/cross/qt && uv run python scripts/run_benchmarks.py
 
 fmt-qt: ## Format Qt app (ruff)
-	cd packages/apps/desktop/qt && uv run ruff format .
+	cd packages/apps/cross/qt && uv run ruff format .
 
 landing: ## Build the landing site (Next.js static export) → packages/landing/out
 	pnpm --filter @emotive-eeg/landing build

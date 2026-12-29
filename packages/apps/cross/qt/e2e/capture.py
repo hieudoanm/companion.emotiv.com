@@ -4,7 +4,7 @@ Renders offscreen (QT_QPA_PLATFORM=offscreen) and grabs each window state into
 ``e2e/screenshots/<theme>/NN-name.png``. All data is synthetic — the app's
 test stream generates the EEG signal; no hardware or real recordings involved.
 
-Run from ``packages/apps/desktop/qt``:
+Run from ``packages/apps/cross/qt``:
 
     uv run python e2e/capture.py
 """

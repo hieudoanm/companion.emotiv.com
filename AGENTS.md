@@ -1,14 +1,19 @@
 # AGENTS.md — emotive.eeg
 
-Prototype for real-time EEG neurofeedback and visualization for attention and flow regulation — an Emotiv NeuroDiscovery Grant project.
+Prototype for real-time EEG neurofeedback and visualization for attention and
+flow regulation — an Emotiv NeuroDiscovery Grant project.
 
 ## Structure
 
-- `packages/apps/desktop/qt` — PySide6 + QtQuick/QML desktop application (uv-managed Python project).
-- `packages/landing` — Next.js static-export landing site + `/blog` (Markdown posts in `packages/landing/blog/`).
-- `assets/` — branding pipeline: canonical SVGs → PNG/ICO → `packages/landing/public/`.
+- `packages/apps/cross/qt` — PySide6 + QtQuick/QML desktop application
+  (uv-managed Python project).
+- `packages/landing` — Next.js static-export landing site + `/blog` (Markdown
+  posts in `packages/landing/blog/`).
+- `assets/` — branding pipeline: canonical SVGs → PNG/ICO →
+  `packages/landing/public/`.
 - `docs/` — numbered design series (00–13), indexed by `docs/README.md`.
-- `scripts/` — `install.sh` (curl installer) / `install-local.sh` (uv tool install / source run).
+- `scripts/` — `install.sh` (curl installer) / `install-local.sh` (uv tool
+  install / source run).
 
 ## Commands
 
@@ -18,7 +23,7 @@ pnpm dev              # turbo dev — landing on :3000
 pnpm lint && pnpm typecheck && pnpm test && pnpm build   # turbo, all packages
 make help             # shortcuts: desktop, test-qt, lint-qt, landing, ci, clean
 
-cd packages/apps/desktop/qt
+cd packages/apps/cross/qt
 uv sync --group dev
 uv run pytest
 uv run ruff check .
@@ -43,7 +48,7 @@ uv run emotive-eeg-desktop
 ## Validation
 
 ```bash
-cd packages/apps/desktop/qt && uv run pytest && uv run ruff check . && uv run python scripts/run_benchmarks.py
+cd packages/apps/cross/qt && uv run pytest && uv run ruff check . && uv run python scripts/run_benchmarks.py
 cd packages/landing && pnpm lint && pnpm typecheck && pnpm build
 make ci   # everything above from the root
 ```

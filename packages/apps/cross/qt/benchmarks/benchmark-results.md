@@ -34,5 +34,7 @@ Passed: **25/25** in 0.1 s
 ## Limitations
 
 - Prerecorded replay is not contingent neurofeedback.
-- Artifact handling is intentionally simple and does not replace manual/ICA cleaning.
-- Attention and flow indices are prototype composites, not validated clinical measures.
+- Artifact handling is intentionally simple and does not replace manual/ICA
+  cleaning.
+- Attention and flow indices are prototype composites, not validated clinical
+  measures.

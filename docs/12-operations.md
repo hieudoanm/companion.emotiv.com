@@ -3,7 +3,7 @@
 ## Running the app
 
 ```bash
-cd packages/apps/desktop/qt
+cd packages/apps/cross/qt
 uv sync --group dev
 uv run emotive-eeg-desktop          # real-data replay by default
 uv run pytest                       # headless tests
@@ -22,9 +22,9 @@ self-contained).
 | `LSLStream`       | `pylsl` installed + an EEG app streaming `type=EEG` (e.g. Emotiv Cortex → LSL, or `labstreaminglayer` examples)                   | status shows connect/error; empty chunks are skipped, never plotted as zeros                          |
 | `CortexStream`    | EMOTIV Launcher running locally + `EMOTIV_CLIENT_ID`/`EMOTIV_CLIENT_SECRET` env vars; approve access in launcher on first connect | Settings page shows Cortex state machine (connecting/waiting_access/no_headset/ready/streaming/error) |
 
-`LSLStream.__init__` raises `RuntimeError` with an install hint when
-`pylsl` is missing or no EEG stream resolves within 3 s — the controller
-surfaces this as the status string rather than crashing.
+`LSLStream.__init__` raises `RuntimeError` with an install hint when `pylsl` is
+missing or no EEG stream resolves within 3 s — the controller surfaces this as
+the status string rather than crashing.
 
 ## Session workflow
 
@@ -38,7 +38,8 @@ surfaces this as the status string rather than crashing.
 4. During task phases, press **Space** (or click the stimulus card) on targets;
    hits, misses, false alarms, and reaction times are exported with EEG events.
    Metric cards are masked in no-feedback phases.
-5. **Stop** pauses accumulation; **Reset** clears histories, events, and buffers.
+5. **Stop** pauses accumulation; **Reset** clears histories, events, and
+   buffers.
 6. At completion the **Analysis** page shows the statistical review: per-phase
    means, Δ vs baseline, Cohen's d, task performance, and insights.
 7. **Export** writes JSON metadata + statistics, compressed NPZ raw EEG, metrics
@@ -47,10 +48,10 @@ surfaces this as the status string rather than crashing.
 
 ## Sham-controlled designs
 
-Experiment JSON phases can set `"sham": true` (requires `"feedback": true`).
-The sham block replays the participant's own earlier contingent reward
-trajectory — the display is identical but non-contingent. Sham state is recorded
-in export events, never shown on screen. See `experiments/sham-controlled-pilot.json`.
+Experiment JSON phases can set `"sham": true` (requires `"feedback": true`). The
+sham block replays the participant's own earlier contingent reward trajectory —
+the display is identical but non-contingent. Sham state is recorded in export
+events, never shown on screen. See `experiments/sham-controlled-pilot.json`.
 
 ## Troubleshooting
 

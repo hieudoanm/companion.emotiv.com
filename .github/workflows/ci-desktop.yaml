@@ -7,11 +7,11 @@ on:
   push:
     branches: ['master']
     paths:
-      - 'packages/apps/desktop/qt/**'
+      - 'packages/apps/cross/qt/**'
       - '.github/workflows/ci-desktop.yaml'
   pull_request:
     paths:
-      - 'packages/apps/desktop/qt/**'
+      - 'packages/apps/cross/qt/**'
       - '.github/workflows/ci-desktop.yaml'
   workflow_dispatch:
 
@@ -35,15 +35,15 @@ jobs:
         run: uv python install 3.13
 
       - name: Install dependencies
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         run: uv sync --group dev
 
       - name: Ruff lint
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         run: uv run ruff check .
 
       - name: Ruff format check
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         run: uv run ruff format --check .
 
   test:
@@ -69,11 +69,11 @@ jobs:
             libxcb-cursor0
 
       - name: Install dependencies
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         run: uv sync --group dev
 
       - name: Run Qt tests offscreen
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         env:
           QT_QPA_PLATFORM: offscreen
         run:
@@ -85,7 +85,7 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: emotive-eeg-e2e-videos-${{ matrix.os }}
-          path: packages/apps/desktop/qt/videos/*.mp4
+          path: packages/apps/cross/qt/videos/*.mp4
           if-no-files-found: ignore
 
   package:
@@ -100,25 +100,25 @@ jobs:
         run: uv python install 3.13
 
       - name: Run validation benchmarks
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         run: uv run python scripts/run_benchmarks.py
 
       - name: Build wheel and source distribution
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         run: uv build
 
       - name: Upload benchmark results
         uses: actions/upload-artifact@v7.0.2
         with:
           name: emotive-eeg-validation-benchmarks
-          path: packages/apps/desktop/qt/benchmarks/
+          path: packages/apps/cross/qt/benchmarks/
           if-no-files-found: error
 
       - name: Upload Python distribution
         uses: actions/upload-artifact@v7.0.2
         with:
           name: emotive-eeg-desktop-dist
-          path: packages/apps/desktop/qt/dist/
+          path: packages/apps/cross/qt/dist/
           if-no-files-found: error
 
   screenshot-smoke:
@@ -143,11 +143,11 @@ jobs:
         run: uv python install 3.13
 
       - name: Install dependencies
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         run: uv sync --group dev
 
       - name: Capture application screenshots
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         env:
           QT_QPA_PLATFORM: offscreen
         run: uv run python scripts/screenshot.py
@@ -156,7 +156,7 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: emotive-eeg-desktop-screenshots
-          path: packages/apps/desktop/qt/screenshots/**/*.png
+          path: packages/apps/cross/qt/screenshots/**/*.png
           if-no-files-found: error
 
   bundles:

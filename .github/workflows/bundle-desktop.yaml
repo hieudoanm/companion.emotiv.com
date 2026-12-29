@@ -31,22 +31,22 @@ jobs:
         run: uv python install 3.13
 
       - name: Install dependencies
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         run: uv sync --group dev
 
       - name: Read package version
         id: version
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         run: |
           VERSION=$(uv run python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Build application bundle
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         run: uv run pyinstaller emotive-eeg-desktop.spec --clean --noconfirm
 
       - name: Smoke-test bundled app
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
@@ -61,7 +61,7 @@ jobs:
           echo "Bundled app stayed alive for 15s"
 
       - name: Create DMG
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         run: |
           mkdir -p dist/dmg-root
           cp -R "dist/Emotive EEG.app" dist/dmg-root/
@@ -76,7 +76,7 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: emotive-eeg-desktop-macos-dmg
-          path: packages/apps/desktop/qt/dist/*.dmg
+          path: packages/apps/cross/qt/dist/*.dmg
           if-no-files-found: error
 
   bundle-windows:
@@ -90,23 +90,23 @@ jobs:
         run: uv python install 3.13
 
       - name: Install dependencies
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         run: uv sync --group dev
 
       - name: Read package version
         id: version
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         shell: bash
         run: |
           VERSION=$(uv run python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Build application bundles
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         run: uv run pyinstaller emotive-eeg-desktop.spec --clean --noconfirm
 
       - name: Smoke-test portable executable
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         shell: pwsh
         run: |
           $env:QT_QPA_PLATFORM = "offscreen"
@@ -121,7 +121,7 @@ jobs:
           Write-Output "Portable executable stayed alive for 20s"
 
       - name: Rename portable executable
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         shell: pwsh
         run: |
           $version = "${{ steps.version.outputs.version }}"
@@ -134,7 +134,7 @@ jobs:
           wix extension add -g WixToolset.UI.wixext/5.0.2
 
       - name: Build MSI installer
-        working-directory: packages/apps/desktop/qt
+        working-directory: packages/apps/cross/qt
         shell: pwsh
         run: |
           $version = "${{ steps.version.outputs.version }}"
@@ -150,6 +150,6 @@ jobs:
         with:
           name: emotive-eeg-desktop-windows
           path: |
-            packages/apps/desktop/qt/dist/*.exe
-            packages/apps/desktop/qt/dist/*.msi
+            packages/apps/cross/qt/dist/*.exe
+            packages/apps/cross/qt/dist/*.msi
           if-no-files-found: error

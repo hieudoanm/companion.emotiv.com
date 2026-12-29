@@ -5,7 +5,7 @@ name: CI — Release
 #
 #   git tag v0.0.1 && git push origin v0.0.1
 #
-# The tag version must match the version in packages/apps/desktop/qt/pyproject.toml
+# The tag version must match the version in packages/apps/cross/qt/pyproject.toml
 # — the workflow fails fast otherwise, so release artifacts never carry a
 # version that disagrees with the package metadata.
 
@@ -35,7 +35,7 @@ jobs:
         id: check
         run: |
           TAG="${GITHUB_REF_NAME#v}"
-          PKG=$(python3 -c "import tomllib; print(tomllib.load(open('packages/apps/desktop/qt/pyproject.toml','rb'))['project']['version'])")
+          PKG=$(python3 -c "import tomllib; print(tomllib.load(open('packages/apps/cross/qt/pyproject.toml','rb'))['project']['version'])")
           echo "tag=$TAG package=$PKG"
           if [ "$TAG" != "$PKG" ]; then
             echo "::error::Tag v$TAG does not match pyproject version $PKG"

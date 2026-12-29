@@ -1,13 +1,12 @@
 # 02 — Features
 
-## Desktop app (`packages/apps/desktop/qt`)
+## Desktop app (`packages/apps/cross/qt`)
 
 ### Live signal view
 
 - 8 stacked channel traces scrolling in real time (QML `EegCanvas`), fed by
   `SessionController.channelSeries`.
-- 14-electrode EPOC-X montage ordering preserved end to end
-  (`AF3 … AF4`).
+- 14-electrode EPOC-X montage ordering preserved end to end (`AF3 … AF4`).
 
 ### Neurofeedback indices
 
@@ -20,8 +19,8 @@ Four 0–100 scores computed every window by `core.metrics.compute_metrics`:
 | Cognitive load | Mental effort / overload             | frontal theta share + gamma                                    |
 | Relaxation     | Alpha dominance                      | alpha/(alpha+beta+0.35·theta)                                  |
 
-Each `MetricCard` shows the current value; `LineChart`s show attention and
-flow history over the session.
+Each `MetricCard` shows the current value; `LineChart`s show attention and flow
+history over the session.
 
 ### Band breakdown
 
@@ -31,15 +30,14 @@ meaningful.
 
 ### Cortical activation map
 
-`core.viz.render_brain_png` rasterizes a scalp/cortical activation view
-from per-channel engagement power via Matplotlib; `BrainImageProvider`
-serves the PNG into QML. Regenerated on a throttled cadence, never per
-frame.
+`core.viz.render_brain_png` rasterizes a scalp/cortical activation view from
+per-channel engagement power via Matplotlib; `BrainImageProvider` serves the PNG
+into QML. Regenerated on a throttled cadence, never per frame.
 
 ### Session control
 
-Start (demo stream), stop, reset; elapsed timer; status line surfaces
-stream errors instead of freezing on stale data.
+Start (demo stream), stop, reset; elapsed timer; status line surfaces stream
+errors instead of freezing on stale data.
 
 ## Landing (`packages/landing`)
 
@@ -47,8 +45,8 @@ stream errors instead of freezing on stale data.
   features, method, roadmap, proposal summary, CTA.
 - `/blog` index + `/blog/[slug]` posts rendered from
   `packages/landing/blog/*.md` (optional frontmatter, reading time).
-- Monochrome daisyUI themes (`emotive-eeg-dark` default,
-  `emotive-eeg-light`), fully rounded controls, flat depth.
+- Monochrome daisyUI themes (`emotive-eeg-dark` default, `emotive-eeg-light`),
+  fully rounded controls, flat depth.
 
 ## Acquisition backends
 
@@ -60,8 +58,8 @@ stream errors instead of freezing on stale data.
 
 ## Edge interactions
 
-- App launched with a file path / headless CI: `QT_QPA_PLATFORM=offscreen`
-  keeps tests headless (set in `tests/conftest.py`).
-- LSL requested but `pylsl` missing → `RuntimeError` with install hint,
-  surfaced as app status — never a crash.
+- App launched with a file path / headless CI: `QT_QPA_PLATFORM=offscreen` keeps
+  tests headless (set in `tests/conftest.py`).
+- LSL requested but `pylsl` missing → `RuntimeError` with install hint, surfaced
+  as app status — never a crash.
 - Blog file under 50 words → skipped by the index (placeholder guard).

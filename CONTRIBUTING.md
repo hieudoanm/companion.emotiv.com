@@ -1,15 +1,15 @@
 # Contributing to emotive.eeg
 
 Thanks for contributing to emotive.eeg — a real-time EEG neurofeedback and
-visualization prototype for attention and flow regulation, built as an
-Emotiv NeuroDiscovery Grant project.
+visualization prototype for attention and flow regulation, built as an Emotiv
+NeuroDiscovery Grant project.
 
 ## Repository layout
 
-- `packages/apps/desktop/qt` — PySide6/QtQuick desktop app. EEG acquisition
-  (`core/stream.py`), band-power metrics (`core/metrics.py`), and the QML UI
-  are kept strictly separate; the acquisition layer is isolated so a Cortex
-  or LSL source can replace the simulator.
+- `packages/apps/cross/qt` — PySide6/QtQuick desktop app. EEG acquisition
+  (`core/stream.py`), band-power metrics (`core/metrics.py`), and the QML UI are
+  kept strictly separate; the acquisition layer is isolated so a Cortex or LSL
+  source can replace the simulator.
 - `packages/landing` — Next.js static-export site (project proposal + blog)
   deployed to GitHub Pages at `https://hieudoanm.github.io/emotive.eeg/`.
 - `packages/landing/blog/` — Markdown posts rendered by the `/blog` routes.
@@ -30,7 +30,7 @@ Emotiv NeuroDiscovery Grant project.
 
 ```bash
 # Desktop app (Python, uv)
-cd packages/apps/desktop/qt
+cd packages/apps/cross/qt
 uv sync --group dev
 uv run pytest
 uv run ruff check .
@@ -51,6 +51,6 @@ Conventional Commits (`feat:`, `fix:`, `docs:`, …).
 
 ## Validation
 
-- `cd packages/apps/desktop/qt && uv run pytest && uv run ruff check .`
+- `cd packages/apps/cross/qt && uv run pytest && uv run ruff check .`
 - `cd packages/landing && pnpm lint && pnpm typecheck && pnpm build`
 - `make ci` runs everything above from the root.

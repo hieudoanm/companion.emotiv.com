@@ -6,7 +6,7 @@ import {
   MILESTONES,
   PROJECT_TITLE,
   STUDY_PHASES,
-  SUCCESS_METRICS
+  SUCCESS_METRICS,
 } from '@/lib/proposal';
 import {
   PiBrain,
@@ -15,34 +15,34 @@ import {
   PiDesktop,
   PiFlask,
   PiPulse,
-  PiTarget
+  PiTarget,
 } from 'react-icons/pi';
 
 const APPLY_URL = 'https://forms.gle/cqL9cz4ZiiXoM4KR6';
 const DESKTOP_URL =
-  'https://github.com/hieudoanm/emotive.eeg/tree/master/packages/apps/desktop/qt';
+  'https://github.com/hieudoanm/emotive.eeg/tree/master/packages/apps/cross/qt';
 
 const PIPELINE = [
   {
     icon: PiPulse,
     title: 'Acquire',
-    body: 'Emotiv EEG streams through Cortex or LSL into a hardware-independent acquisition layer. The current prototype replays real Emotiv EPOC recordings from the CC-BY STEW dataset.'
+    body: 'Emotiv EEG streams through Cortex or LSL into a hardware-independent acquisition layer. The current prototype replays real Emotiv EPOC recordings from the CC-BY STEW dataset.',
   },
   {
     icon: PiChartLine,
     title: 'Estimate',
-    body: 'Sliding-window spectral analysis computes alpha, theta, beta and gamma power, then derives explainable attention, flow, load and relaxation indices.'
+    body: 'Sliding-window spectral analysis computes alpha, theta, beta and gamma power, then derives explainable attention, flow, load and relaxation indices.',
   },
   {
     icon: PiBrain,
     title: 'Visualize',
-    body: 'Python-rendered scalp and cortical activation views make the feedback state legible without claiming unsupported source localization.'
+    body: 'Python-rendered scalp and cortical activation views make the feedback state legible without claiming unsupported source localization.',
   },
   {
     icon: PiTarget,
     title: 'Regulate',
-    body: 'Adaptive visual feedback helps participants learn to sustain an optimal relaxed-focus state during attention-demanding work.'
-  }
+    body: 'Adaptive visual feedback helps participants learn to sustain an optimal relaxed-focus state during attention-demanding work.',
+  },
 ];
 
 const HomePage: NextPage = () => (
@@ -76,7 +76,7 @@ const HomePage: NextPage = () => (
             {[
               ['100 ms', 'target latency'],
               ['14 ch', 'Emotiv-style EEG'],
-              ['4 phases', 'pilot protocol']
+              ['4 phases', 'pilot protocol'],
             ].map(([value, label]) => (
               <div key={label}>
                 <dt className="text-base-content text-xl font-bold tabular-nums">
@@ -129,8 +129,7 @@ const HomePage: NextPage = () => (
             {STUDY_PHASES.map((phase) => (
               <article
                 key={phase.step}
-                className="card border-base-content/10 bg-base-100 border p-5"
-              >
+                className="card border-base-content/10 bg-base-100 border p-5">
                 <div className="text-primary font-mono text-xs font-bold">
                   {phase.step}
                 </div>
@@ -157,8 +156,7 @@ const HomePage: NextPage = () => (
           {PIPELINE.map((item) => (
             <article
               key={item.title}
-              className="card border-base-content/10 bg-base-100 border p-5"
-            >
+              className="card border-base-content/10 bg-base-100 border p-5">
               <div className="bg-primary/10 text-primary mb-4 flex h-10 w-10 items-center justify-center rounded-lg">
                 <item.icon className="h-5 w-5" />
               </div>
@@ -193,7 +191,7 @@ const HomePage: NextPage = () => (
               'QtQuick interface with a hardware-independent acquisition boundary',
               'Explainable spectral metrics rather than opaque black-box scores',
               'Real-data replay plus controlled synthetic tests for reproducible development',
-              'Go/no-go attention task plus JSON/NPZ experiment export and validation benchmarks'
+              'Go/no-go attention task plus JSON/NPZ experiment export and validation benchmarks',
             ].map((item) => (
               <div key={item} className="flex gap-3">
                 <PiCheckCircle className="text-success mt-0.5 h-5 w-5 shrink-0" />
@@ -205,8 +203,7 @@ const HomePage: NextPage = () => (
             href={DESKTOP_URL}
             target="_blank"
             rel="noreferrer"
-            className="btn btn-neutral mt-7"
-          >
+            className="btn btn-neutral mt-7">
             View desktop source
           </a>
         </div>
@@ -219,8 +216,7 @@ const HomePage: NextPage = () => (
             {MILESTONES.map((milestone, index) => (
               <div
                 key={milestone.title}
-                className="relative flex gap-5 pb-8 last:pb-0"
-              >
+                className="relative flex gap-5 pb-8 last:pb-0">
                 {index < MILESTONES.length - 1 && (
                   <div className="bg-base-content/10 absolute top-8 left-[15px] h-full w-px" />
                 )}
@@ -258,8 +254,7 @@ const HomePage: NextPage = () => (
           {SUCCESS_METRICS.map((metric) => (
             <div
               key={metric}
-              className="border-base-content/10 bg-base-100 flex gap-3 rounded-xl border p-4"
-            >
+              className="border-base-content/10 bg-base-100 flex gap-3 rounded-xl border p-4">
               <PiCheckCircle className="text-success mt-0.5 h-5 w-5 shrink-0" />
               <span className="text-base-content/72 text-sm leading-relaxed">
                 {metric}
@@ -287,8 +282,7 @@ const HomePage: NextPage = () => (
             href={APPLY_URL}
             target="_blank"
             rel="noreferrer"
-            className="btn btn-primary btn-lg"
-          >
+            className="btn btn-primary btn-lg">
             Open grant application
           </a>
           <a href="#demo" className="btn btn-ghost btn-lg">

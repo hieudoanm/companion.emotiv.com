@@ -16,8 +16,8 @@ out/
 .DS_Store
 
 # PyInstaller / packaging
-packages/apps/desktop/qt/dist/
-packages/apps/desktop/qt/build/
+packages/apps/cross/qt/dist/
+packages/apps/cross/qt/build/
 
 # Node / pnpm / Turborepo / Next.js
 dist/
