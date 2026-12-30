@@ -1,6 +1,6 @@
-# Contributing to emotive.eeg
+# Contributing to open.emotiv
 
-Thanks for contributing to emotive.eeg — a real-time EEG neurofeedback and
+Thanks for contributing to open.emotiv — a real-time EEG neurofeedback and
 visualization prototype for attention and flow regulation, built as an Emotiv
 NeuroDiscovery Grant project.
 
@@ -11,7 +11,7 @@ NeuroDiscovery Grant project.
   kept strictly separate; the acquisition layer is isolated so a Cortex or LSL
   source can replace the simulator.
 - `packages/landing` — Next.js static-export site (project proposal + blog)
-  deployed to GitHub Pages at `https://hieudoanm.github.io/emotive.eeg/`.
+  deployed to GitHub Pages at `https://hieudoanm.github.io/open.emotiv/`.
 - `packages/landing/blog/` — Markdown posts rendered by the `/blog` routes.
 - `assets/` — branding masters.
 - `docs/` — project documentation.
@@ -34,11 +34,11 @@ cd packages/apps/cross/qt
 uv sync --group dev
 uv run pytest
 uv run ruff check .
-uv run emotive-eeg-desktop
+uv run open-emotiv
 
 # Landing (pnpm workspace + turbo, from repo root)
 pnpm install
-pnpm --filter @emotive-eeg/landing dev
+pnpm --filter @open-emotiv/landing dev
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
 
