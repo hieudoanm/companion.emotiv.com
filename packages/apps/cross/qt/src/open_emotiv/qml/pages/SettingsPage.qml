@@ -199,10 +199,42 @@ RowLayout {
                         spacing: 7
                         ActionButton {
                             Layout.preferredWidth: 64
-                            text: session.lslOutletStatus === "streaming" ? "LSL on" : "LSL"
-                            onClicked: session.lslOutletStatus === "streaming" ? session.disableLSLOutlets() : session.enableLSLOutlets()
+                            text: session.mobileCompanionActive ? "Mobile on" : "Mobile"
+                            onClicked: session.mobileCompanionActive ? session.disableMobileCompanion() : session.enableMobileCompanion()
                         }
-                        Text { text: "outlets: " + session.lslOutletStatus; color: theme.textMuted; font.pixelSize: 10; Layout.fillWidth: true; elide: Text.ElideRight }
+                        Text { text: session.mobileCompanionActive ? "LAN viewer live" : "phone/tablet companion off"; color: theme.textMuted; font.pixelSize: 10; Layout.fillWidth: true; elide: Text.ElideRight }
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: mobileCol.implicitHeight + 20
+                visible: session.mobileCompanionActive
+                radius: 10
+                color: theme.surfaceAlt
+                border.width: 1
+                border.color: theme.accent
+                Column {
+                    id: mobileCol
+                    anchors.fill: parent
+                    anchors.margins: 10
+                    spacing: 6
+                    Text { text: "Mobile companion — pairing URL"; color: theme.text; font.pixelSize: 12; font.weight: Font.DemiBold }
+                    Text {
+                        width: parent.width
+                        text: session.mobileCompanionUrl
+                        color: theme.accent
+                        font.pixelSize: 11
+                        wrapMode: Text.WrapAnywhere
+                        font.family: "monospace"
+                    }
+                    Text {
+                        width: parent.width
+                        text: "Open this URL on a phone or tablet sharing the network. The token in the link pairs the device; data never leaves the LAN. Tap the link, then bookmark or add to home screen."
+                        color: theme.textMuted
+                        font.pixelSize: 10
+                        wrapMode: Text.WordWrap
                     }
                 }
             }

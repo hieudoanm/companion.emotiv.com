@@ -39,6 +39,7 @@ from open_emotiv.core.feedback import (
 from open_emotiv.core.insights import generate_session_insights
 from open_emotiv.core.lsl_outlet import LSLEegOutlet, LSLMetricsOutlet
 from open_emotiv.core.metrics import MetricsSnapshot, compute_metrics
+from open_emotiv.core.mobile import MOBILE_PAGE
 from open_emotiv.core.osc import OscBridge
 from open_emotiv.core.preprocessing import RealtimeBandpass, robust_clip
 from open_emotiv.core.replay import ConditionReplay
@@ -85,6 +86,8 @@ class SessionController(QObject):
         self.feedback = FeedbackController(FeedbackConfig(target=target))
         self._artifact_report = ArtifactReport()
         self._api_command_queue: queue.Queue[tuple[str, dict]] = queue.Queue()
+        self._mobile_token: str | None = None
+        self._mobile_url = ""
         self.api_server = None
         self.osc = OscBridge.from_environment()
         self._lsl_eeg_outlet: LSLEegOutlet | None = None
@@ -720,6 +723,7 @@ class SessionController(QObject):
             host=host,
             port=port,
             token=token,
+            mobile_page=MOBILE_PAGE,
         )
         self.api_server.start()
         self._status = f"Local API listening on {self.api_server.url}"
@@ -742,6 +746,49 @@ class SessionController(QObject):
             self.api_server = None
             self._status = "Local API disabled"
             self.stateChanged.emit()
+
+    @Slot(result=bool)
+    def enableMobileCompanion(self) -> bool:
+        """Pair phones/tablets over the LAN: token-guarded API + web viewer.
+
+        The bind moves from loopback to all interfaces so LAN devices can
+        connect; loopback access keeps working. A random bearer token guards
+        every data endpoint — the static viewer page carries no data.
+        """
+        import secrets
+
+        from open_emotiv.core.mobile import lan_ip
+
+        token = secrets.token_urlsafe(24)
+        try:
+            self.start_api(host="0.0.0.0", token=token)
+        except (OSError, ValueError) as exc:
+            self._status = f"Mobile companion failed: {exc}"
+            self.stateChanged.emit()
+            return False
+        self._mobile_token = token
+        self._mobile_url = f"http://{lan_ip()}:{self.api_server.port}/#token={token}"
+        self._status = "Mobile companion live — open the pairing URL on your phone"
+        self.stateChanged.emit()
+        return True
+
+    @Slot()
+    def disableMobileCompanion(self) -> None:
+        self._mobile_token = None
+        self._mobile_url = ""
+        if self.api_server is not None:
+            self.api_server.stop()
+            self.api_server = None
+        self._status = "Mobile companion disabled"
+        self.stateChanged.emit()
+
+    @Property(str, notify=stateChanged)
+    def mobileCompanionUrl(self) -> str:
+        return self._mobile_url
+
+    @Property(bool, notify=stateChanged)
+    def mobileCompanionActive(self) -> bool:
+        return self._mobile_token is not None
 
     @Slot(str, int)
     def configureOsc(self, host: str, port: int) -> None:

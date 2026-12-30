@@ -120,6 +120,11 @@ export const COMPARISON = [
     open: 'Neural data never leaves the machine by default; no telemetry, no training on user data',
   },
   {
+    area: 'Mobile',
+    emotiv: 'PRO Mobile/Tablet apps, cloud-account pairing',
+    open: 'Zero-install web companion served over the LAN: live metrics, indices, band power, marker drops, URL-token pairing — no app store, no account',
+  },
+  {
     area: 'Validation and support',
     emotiv:
       'Vendor-validated proprietary models, commercial support, admin console',

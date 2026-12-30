@@ -55,8 +55,6 @@ def controller(monkeypatch, tmp_path):
     renders = []
     import open_emotiv.controllers.session as session_mod
 
-    real = session_mod.render_brain_png
-
     def spy(*args, **kwargs):
         renders.append(kwargs)
         return b""

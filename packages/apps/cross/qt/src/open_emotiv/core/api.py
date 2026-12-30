@@ -37,6 +37,7 @@ class OpenEmotivApiServer:
         host: str = "127.0.0.1",
         port: int = 8765,
         token: str | None = None,
+        mobile_page: str | None = None,
     ) -> None:
         if host not in {"127.0.0.1", "localhost", "::1"} and not token:
             raise ValueError("a bearer token is required for non-loopback API binds")
@@ -47,6 +48,7 @@ class OpenEmotivApiServer:
         self.annotations_provider = annotations_provider
         self.host = host
         self.token = token
+        self.mobile_page = mobile_page
         api = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -85,11 +87,27 @@ class OpenEmotivApiServer:
                 api.command_queue.put((action, payload))
                 self._send(202, {"ok": True, "queued": action})
 
+            def _send_html(self, html: str) -> None:
+                body = html.encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+
             def do_GET(self):  # noqa: N802 - stdlib API
+                parsed = urlparse(self.path)
+                # The mobile companion page is static and carries no data — it is
+                # served unauthenticated so the browser can load it before the
+                # pairing token (carried in the URL fragment, never sent to the
+                # server) authorizes the data endpoints.
+                if parsed.path in {"/", "/mobile"} and api.mobile_page is not None:
+                    self._send_html(api.mobile_page)
+                    return
                 if not self._authorized():
                     self._send(401, {"ok": False, "error": "unauthorized"})
                     return
-                parsed = urlparse(self.path)
                 try:
                     if parsed.path == "/health":
                         self._send(200, {"ok": True, "service": "open.emotiv"})
