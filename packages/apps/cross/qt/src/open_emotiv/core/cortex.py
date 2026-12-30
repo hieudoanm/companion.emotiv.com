@@ -113,6 +113,7 @@ class CortexClient:
         self.stream_id = ""
         self._next_id = 1
         self._eeg_queue: queue.Queue[dict] = queue.Queue(maxsize=512)
+        self._motion_queue: queue.Queue[dict] = queue.Queue(maxsize=512)
         self._listener: threading.Thread | None = None
         self._stop = threading.Event()
         self.contact_quality: dict[str, float] = {}
@@ -144,6 +145,11 @@ class CortexClient:
         if "sid" in message and "eeg" in message:
             try:
                 self._eeg_queue.put_nowait(message)
+            except queue.Full:
+                pass
+        elif "sid" in message and "mot" in message:
+            try:
+                self._motion_queue.put_nowait(message)
             except queue.Full:
                 pass
         elif "sid" in message and "dev" in message:
@@ -224,7 +230,7 @@ class CortexClient:
             {
                 "cortexToken": self.auth_token,
                 "session": self.session_id,
-                "streams": ["eeg", "dev"],
+                "streams": ["eeg", "dev", "mot"],
             },
         )
         streams = result.get("success", [])
@@ -274,6 +280,25 @@ class CortexClient:
             values = message.get("eeg", [])
             # Cortex EPOC frames carry metadata columns after the channel values.
             rows.append([float(v) for v in values[: len(CHANNELS)]])
+        return rows
+
+    def read_motion_rows(self, max_rows: int = 64) -> list[dict]:
+        """Drain buffered IMU rows: `{time, values}` per headset motion frame.
+
+        Column ordering is firmware-specific (typically accelerometer x/y/z
+        followed by gyroscope x/y/z plus a counter or magnetometer block), so
+        rows are exported as raw numeric vectors with per-row Cortex timestamps.
+        Headsets without an IMU simply never produce rows.
+        """
+        rows: list[dict] = []
+        while len(rows) < max_rows:
+            try:
+                message = self._motion_queue.get_nowait()
+            except queue.Empty:
+                break
+            values = [float(v) for v in message.get("mot", []) if isinstance(v, int | float)]
+            if values:
+                rows.append({"time": float(message.get("time", 0.0)), "values": values})
         return rows
 
     def stop(self) -> None:
@@ -340,6 +365,9 @@ class CortexStream:
             else:
                 chunk.extend([[0.0] * len(CHANNELS)] * count)
         return np.asarray(chunk, dtype=np.float32)
+
+    def read_motion_rows(self) -> list[dict]:
+        return self.client.read_motion_rows()
 
     def close(self) -> None:
         self.client.stop()

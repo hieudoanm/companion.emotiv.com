@@ -38,6 +38,15 @@ QT_QPA_PLATFORM=offscreen uv run python scripts/screenshot.py
   rendering.
 - `core/export.py` — CSV metrics, BIDS-like events/channels TSV, minimal EDF
   writer.
+- `core/epochs.py` — epoching/segmentation and ERP analysis: zero-phase
+  band-pass prefilter, baseline correction, consumer-noise-aware rejection
+  (widespread-or-severe rule), canonical N100/P200/N200/P300 measurement.
+- `core/annotations.py` — post-session annotation store (sidecar JSON) with
+  segment pairing; annotations join events for epoching and export.
+- `core/pipeline.py` + `core/report.py` — local batch processing over session
+  exports and self-contained HTML reports; `open-emotiv-report` CLI.
+- Cortex motion (IMU) capture: the client subscribes to the `mot` stream; rows
+  export as `-motion.csv` alongside EEG.
 - `core/preprocessing.py` — causal band-pass filtering, artifact clipping,
   quality estimation.
 - `core/benchmarks.py` — reproducible validation benchmarks.

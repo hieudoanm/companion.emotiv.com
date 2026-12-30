@@ -16,9 +16,11 @@ from pathlib import Path
 import numpy as np
 from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 
+from open_emotiv.core.annotations import AnnotationStore
 from open_emotiv.core.artifacts import ArtifactReport, detect_artifacts
 from open_emotiv.core.cloud import LocalCloudStore
 from open_emotiv.core.cortex import CortexError, CortexStream
+from open_emotiv.core.epochs import compute_erps, extract_epochs, render_erp_png, summarize_erps
 from open_emotiv.core.experiment import ExperimentSpec, default_spec
 from open_emotiv.core.export import (
     write_channels_tsv,
@@ -110,12 +112,15 @@ class SessionController(QObject):
         self._events: list[dict[str, object]] = []
         self._metric_rows: list[dict[str, object]] = []
         self._raw_chunks: list[np.ndarray] = []
+        self._motion_rows: list[dict] = []
+        self.annotations = AnnotationStore()
         self._quality = 100.0
         self._task_active = False
         self.task = create_task("cpt")
         self._sham_memory: list[float] = []
         self._review: dict = {}
         self._insights: dict = {}
+        self._erp_rows: list[dict] = []
         self._review_png = b""
         self._reward = 0.0
         self._feedback_gated = False
@@ -351,6 +356,46 @@ class SessionController(QObject):
         self.studyChanged.emit()
         self.stateChanged.emit()
 
+    # -- annotations ---------------------------------------------------------------
+
+    @Property(list, notify=stateChanged)
+    def annotationModel(self) -> list[dict[str, object]]:
+        return [
+            {
+                "index": index,
+                "time": annotation.time,
+                "label": annotation.label,
+                "kind": annotation.kind,
+                "duration": annotation.duration,
+            }
+            for index, annotation in enumerate(self.annotations.items())
+        ]
+
+    @Slot(str)
+    def addMarker(self, label: str) -> None:
+        """Drop a time-locked annotation at the current point in the session."""
+        self.addAnnotationAt(self._stream_time, label, "marker")
+
+    @Slot(float, str, str)
+    def addAnnotationAt(self, when: float, label: str, kind: str = "note") -> None:
+        try:
+            self.annotations.add(when, label, kind)
+        except ValueError as exc:
+            self._status = f"Annotation rejected: {exc}"
+            self.stateChanged.emit()
+            return
+        self._status = f"Annotation '{label.strip()}' at {when:.1f} s"
+        self.stateChanged.emit()
+
+    @Slot(int)
+    def removeAnnotation(self, index: int) -> None:
+        try:
+            removed = self.annotations.remove(index)
+        except IndexError:
+            return
+        self._status = f"Removed annotation '{removed.label}'"
+        self.stateChanged.emit()
+
     # -- experiment design ---------------------------------------------------------
 
     @Slot(str, result=bool)
@@ -429,6 +474,7 @@ class SessionController(QObject):
             self.api_metrics,
             self.api_events,
             self._api_command_queue,
+            annotations_provider=lambda: self.annotationModel,
             host=host,
             port=port,
             token=token,
@@ -500,6 +546,15 @@ class SessionController(QObject):
                 self.startExperiment()
             elif action == "session/stop":
                 self.stop()
+            elif action == "annotation":
+                when = float(payload.get("time", self._stream_time))
+                self.addAnnotationAt(
+                    when,
+                    str(payload.get("label", "api annotation")),
+                    str(payload.get("kind", "note")),
+                )
+            elif action == "annotation/remove":
+                self.removeAnnotation(int(payload.get("index", -1)))
             elif action == "marker":
                 self._events.append(
                     {
@@ -670,8 +725,12 @@ class SessionController(QObject):
             sampling_rate=np.array(self.config.sampling_rate, dtype=np.int32),
             channels=np.array(CHANNELS),
         )
+        events = list(self._events)
+        if len(self.annotations):
+            events = events + self.annotations.to_events()
+            self.annotations.save(f"{stem}-annotations.json")
         write_metrics_csv(f"{stem}-metrics.csv", self._metric_rows)
-        write_events_tsv(f"{stem}-events.tsv", self._events)
+        write_events_tsv(f"{stem}-events.tsv", events)
         write_channels_tsv(f"{stem}-channels.tsv")
         write_dataset_description(out_dir / "dataset_description.json")
         edf_file = ""
@@ -680,14 +739,35 @@ class SessionController(QObject):
             edf_file = f"{stem.name}.edf"
         except ValueError:
             pass
-        statistics = session_statistics(self._metric_rows, self._events)
+        motion_file = ""
+        if self._motion_rows:
+            width = max(len(row["values"]) for row in self._motion_rows)
+            motion_rows = []
+            for row in self._motion_rows:
+                values = list(row["values"]) + [""] * (width - len(row["values"]))
+                columns = {f"m{index}": value for index, value in enumerate(values)}
+                motion_rows.append({"time": row["time"], **columns})
+            write_metrics_csv(f"{stem}-motion.csv", motion_rows)
+            motion_file = f"{stem.name}-motion.csv"
+
+        erp_rows, erp_png = self._compute_erp_analysis()
+        erp_file = ""
+        erp_png_file = ""
+        if erp_rows:
+            write_metrics_csv(f"{stem}-erp.csv", erp_rows)
+            erp_file = f"{stem.name}-erp.csv"
+        if erp_png:
+            Path(f"{stem}-erp.png").write_bytes(erp_png)
+            erp_png_file = f"{stem.name}-erp.png"
+
+        statistics = session_statistics(self._metric_rows, events)
         insights = self._insights or generate_session_insights(
-            self._metric_rows, self._events, self.task.summary() if self.task else {}
+            self._metric_rows, events, self.task.summary() if self.task else {}
         )
         review = compute_review(
-            self._metric_rows, self._events, self.task.summary() if self.task else {}
+            self._metric_rows, events, self.task.summary() if self.task else {}
         )
-        review_png = render_review_png(self._metric_rows, self._events, dark=self._figure_dark())
+        review_png = render_review_png(self._metric_rows, events, dark=self._figure_dark())
         if review_png:
             Path(f"{stem}-review.png").write_bytes(review_png)
         payload = {
@@ -705,7 +785,7 @@ class SessionController(QObject):
                 "license": None if self.source_kind == "cortex" else "CC BY 4.0",
                 "contingent_feedback": self.source_kind == "cortex",
             },
-            "events": self._events,
+            "events": events,
             "timing": self.timing_statistics(),
             "baseline": self._baseline,
             "feedback": {
@@ -720,6 +800,12 @@ class SessionController(QObject):
             "metrics": self._metric_rows,
             "arrays_file": f"{stem.name}.npz",
             "edf_file": edf_file,
+            "motion_file": motion_file,
+            "motion_samples": len(self._motion_rows),
+            "erp_file": erp_file,
+            "erp_png_file": erp_png_file,
+            "erp_summary": erp_rows,
+            "annotations": len(self.annotations),
             "export_formats": ["json", "npz", "csv", "tsv", "edf", "png"],
         }
         path = Path(f"{stem}.json")
@@ -734,11 +820,26 @@ class SessionController(QObject):
         ]
         if edf_file:
             exported.append(Path(f"{stem}.edf"))
+        if motion_file:
+            exported.append(Path(f"{stem}-motion.csv"))
+        if erp_file:
+            exported.append(Path(f"{stem}-erp.csv"))
+        if erp_png_file:
+            exported.append(Path(f"{stem}-erp.png"))
+        if len(self.annotations):
+            exported.append(Path(f"{stem}-annotations.json"))
         self._last_export_files = [candidate for candidate in exported if candidate.is_file()]
         self._last_export_session_id = stem.name
         if self.participant_id:
             self.registry.record_session(self.participant_id, path.name)
             self.studyChanged.emit()
+        try:
+            from open_emotiv.core.report import write_report
+
+            report_path = write_report(path)
+            self._last_export_files.append(report_path)
+        except (OSError, ValueError, KeyError):
+            pass  # the report is a convenience artefact, never a reason to fail export
         self._status = f"Exported experiment to {path}"
         self.stateChanged.emit()
         return str(path)
@@ -761,6 +862,31 @@ class SessionController(QObject):
         self._status = f"Published session to open cloud folder: {published['path']}"
         self.stateChanged.emit()
         return str(published["path"])
+
+    def _compute_erp_analysis(self) -> tuple[list[dict], bytes]:
+        """In-memory ERP analysis over the current raw recording and events."""
+        if not self._raw_chunks:
+            return [], b""
+        raw = np.concatenate(self._raw_chunks, axis=0)
+        events = list(self._events)
+        if len(self.annotations):
+            events = events + self.annotations.to_events()
+        epochable = [
+            event
+            for event in events
+            if event.get("type") in {"stimulus_started", "marker", "annotation"}
+            or event.get("value")
+            or event.get("label")
+        ]
+        if not raw.size or not epochable:
+            return [], b""
+        epoch_set = extract_epochs(raw, self.config.sampling_rate, epochable, channels=CHANNELS)
+        if epoch_set.epochs.size == 0:
+            return [], b""
+        erps = compute_erps(epoch_set, self.config.sampling_rate)
+        rows = summarize_erps(erps)
+        png = render_erp_png(erps, epoch_set.times, CHANNELS, dark=self._figure_dark())
+        return rows, png
 
     # -- review / analysis -----------------------------------------------------
 
@@ -820,6 +946,18 @@ class SessionController(QObject):
     @Property(str, notify=reviewUpdated)
     def insightMethod(self) -> str:
         return str(self._insights.get("method", ""))
+
+    @Property(bool, notify=reviewUpdated)
+    def erpReady(self) -> bool:
+        return bool(self._erp_rows)
+
+    @Property(int, notify=reviewUpdated)
+    def erpVersion(self) -> int:
+        return len(self._erp_rows)
+
+    @Property(list, notify=reviewUpdated)
+    def erpModel(self) -> list[dict[str, object]]:
+        return list(self._erp_rows)
 
     @Property(list, notify=reviewUpdated)
     def reviewInsights(self) -> list[str]:
@@ -926,6 +1064,9 @@ class SessionController(QObject):
         )
         if self._review_png:
             self.provider.update_review_png(self._review_png)
+        self._erp_rows, erp_png = self._compute_erp_analysis()
+        if erp_png:
+            self.provider.update_erp_png(erp_png)
         self.reviewUpdated.emit()
         self._status = "Experiment complete — review the analysis or export"
         self.stateChanged.emit()
@@ -947,6 +1088,8 @@ class SessionController(QObject):
         self._update_phase(at_time=self._stream_time + dt)
         raw_chunk = self._read_source()
         self._raw_chunks.append(raw_chunk.copy())
+        if self.source_kind == "cortex" and self.cortex_stream is not None:
+            self._motion_rows.extend(self.cortex_stream.read_motion_rows())
         chunk = self.filter.process(raw_chunk)
         self.buffer.append(chunk)
         if self._lsl_eeg_outlet is not None:

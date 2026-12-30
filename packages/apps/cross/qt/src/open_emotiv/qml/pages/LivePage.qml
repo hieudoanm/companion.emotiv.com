@@ -115,6 +115,68 @@ ColumnLayout {
         }
     }
 
+    // Manual event markers — the EmotivPRO-style "annotate while recording" workflow.
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.preferredHeight: 40
+        radius: 10
+        color: theme.surface
+        border.width: 1
+        border.color: theme.border
+        visible: session.running
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            spacing: 10
+
+            Text {
+                text: "Marker"
+                color: theme.textSecondary
+                font.pixelSize: 11
+                font.weight: Font.Medium
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 26
+                radius: 7
+                color: theme.surfaceAlt
+                border.width: 1
+                border.color: markerInput.activeFocus ? theme.accent : theme.line
+                TextInput {
+                    id: markerInput
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    verticalAlignment: TextInput.AlignVCenter
+                    color: theme.text
+                    font.pixelSize: 11
+                    clip: true
+                    Keys.onReturnPressed: markerButton.clicked()
+                    Keys.onEnterPressed: markerButton.clicked()
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: !markerInput.text
+                        text: "Label the moment — eyes closed, artifact, event…"
+                        color: theme.textMuted
+                        font.pixelSize: 11
+                    }
+                }
+            }
+            ActionButton {
+                id: markerButton
+                Layout.preferredWidth: 106
+                text: "Drop marker"
+                onClicked: {
+                    var label = markerInput.text.trim()
+                    session.addMarker(label.length ? label : "manual marker")
+                    markerInput.text = ""
+                }
+            }
+        }
+    }
+
     RowLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true

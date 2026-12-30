@@ -33,6 +33,7 @@ class OpenEmotivApiServer:
         metrics_provider: JsonProvider,
         events_provider: EventsProvider,
         command_queue: queue.Queue | None = None,
+        annotations_provider: Callable[[], list[dict]] | None = None,
         host: str = "127.0.0.1",
         port: int = 8765,
         token: str | None = None,
@@ -43,6 +44,7 @@ class OpenEmotivApiServer:
         self.metrics_provider = metrics_provider
         self.events_provider = events_provider
         self.command_queue = command_queue
+        self.annotations_provider = annotations_provider
         self.host = host
         self.token = token
         api = self
@@ -99,6 +101,13 @@ class OpenEmotivApiServer:
                         raw_limit = parse_qs(parsed.query).get("limit", ["100"])[0]
                         limit = max(1, min(1000, int(raw_limit)))
                         self._send(200, {"ok": True, "events": api.events_provider(limit)})
+                    elif parsed.path == "/v1/annotations":
+                        if api.annotations_provider is None:
+                            self._send(503, {"ok": False, "error": "annotations unavailable"})
+                        else:
+                            self._send(
+                                200, {"ok": True, "annotations": api.annotations_provider()}
+                            )
                     else:
                         self._send(404, {"ok": False, "error": "not found"})
                 except Exception as exc:  # defensive boundary for embedders
@@ -116,10 +125,28 @@ class OpenEmotivApiServer:
                         self._command("session/start", payload)
                     elif urlparse(self.path).path == "/v1/session/stop":
                         self._command("session/stop", payload)
+                    elif urlparse(self.path).path == "/v1/annotations":
+                        self._command("annotation", payload)
                     else:
                         self._send(404, {"ok": False, "error": "not found"})
                 except (ValueError, json.JSONDecodeError) as exc:
                     self._send(400, {"ok": False, "error": str(exc)})
+
+            def do_DELETE(self):  # noqa: N802 - stdlib API
+                if not self._authorized():
+                    self._send(401, {"ok": False, "error": "unauthorized"})
+                    return
+                parsed = urlparse(self.path)
+                if parsed.path.startswith("/v1/annotations/"):
+                    index_text = parsed.path.rsplit("/", 1)[-1]
+                    if not index_text.isdigit():
+                        self._send(
+                            400, {"ok": False, "error": "annotation index must be an integer"}
+                        )
+                        return
+                    self._command("annotation/remove", {"index": int(index_text)})
+                else:
+                    self._send(404, {"ok": False, "error": "not found"})
 
         self._server = _HTTPServer((host, port), Handler)
         self._thread: threading.Thread | None = None

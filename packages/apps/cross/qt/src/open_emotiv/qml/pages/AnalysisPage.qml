@@ -40,6 +40,7 @@ RowLayout {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                Layout.preferredHeight: 3
                 radius: 10
                 color: theme.figureBg
                 border.width: 1
@@ -69,7 +70,32 @@ RowLayout {
                             reviewImage.source = ""
                             reviewImage.source = "image://brain/review?rev=" + session.reviewVersion + "-" + Date.now()
                         }
+                        if (session.erpReady) {
+                            erpImage.source = ""
+                            erpImage.source = "image://brain/erp?rev=" + session.erpVersion + "-" + Date.now()
+                        }
                     }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.preferredHeight: 2
+                radius: 10
+                color: theme.figureBg
+                border.width: 1
+                border.color: theme.line
+                clip: true
+                visible: session.erpReady
+
+                Image {
+                    id: erpImage
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectFit
+                    cache: false
+                    asynchronous: false
+                    source: session.erpReady ? "image://brain/erp?rev=" + session.erpVersion : ""
                 }
             }
         }
@@ -125,6 +151,57 @@ RowLayout {
                 font.pixelSize: 11
             }
 
+            Column {
+                Layout.fillWidth: true
+                spacing: 4
+                visible: session.erpModel.length > 0
+                Text { text: "Event-related potentials"; color: theme.text; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Text { text: "Baseline-corrected epochs · type · window · peak channel · amplitude · latency"; color: theme.textMuted; font.pixelSize: 9 }
+                Repeater {
+                    model: session.erpModel
+                    delegate: RowLayout {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        spacing: 6
+                        Text { text: modelData.event_type; color: theme.text; font.pixelSize: 10; Layout.preferredWidth: 118; elide: Text.ElideRight }
+                        Text { text: modelData.window; color: theme.cyan; font.pixelSize: 10; Layout.preferredWidth: 40 }
+                        Text { text: modelData.peak_channel; color: theme.textSecondary; font.pixelSize: 10; Layout.preferredWidth: 34 }
+                        Text { text: modelData.peak_amplitude_uv.toFixed(1) + " µV"; color: theme.text; font.pixelSize: 10; Layout.preferredWidth: 62; horizontalAlignment: Text.AlignRight }
+                        Text { text: modelData.peak_latency_ms.toFixed(0) + " ms · n=" + modelData.epochs; color: theme.textMuted; font.pixelSize: 10; Layout.fillWidth: true; horizontalAlignment: Text.AlignRight }
+                    }
+                }
+            }
+
+            Rectangle { Layout.fillWidth: true; height: 1; color: theme.line; visible: session.erpModel.length > 0 }
+
+            Column {
+                Layout.fillWidth: true
+                spacing: 4
+                visible: session.annotationModel.length > 0
+                Text { text: "Annotations"; color: theme.text; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Repeater {
+                    model: session.annotationModel
+                    delegate: RowLayout {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        spacing: 6
+                        Text { text: modelData.time.toFixed(1) + " s"; color: theme.cyan; font.pixelSize: 10; Layout.preferredWidth: 52 }
+                        Text { text: modelData.kind; color: theme.textMuted; font.pixelSize: 10; Layout.preferredWidth: 66; elide: Text.ElideRight }
+                        Text { text: modelData.label; color: theme.text; font.pixelSize: 10; Layout.fillWidth: true; elide: Text.ElideRight }
+                        Text {
+                            text: "✕"
+                            color: theme.textMuted
+                            font.pixelSize: 10
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: session.removeAnnotation(modelData.index)
+                            }
+                        }
+                    }
+                }
+            }
+
             Rectangle { Layout.fillWidth: true; height: 1; color: theme.line; visible: session.reviewInsights.length > 0 }
 
             Column {
@@ -176,7 +253,7 @@ RowLayout {
             Text {
                 width: parent.width
                 Layout.fillWidth: true
-                text: "Heuristics and effect sizes are descriptive single-session statistics — not clinical or vendor-validated measurements. Export includes CSV, BIDS-like TSV, EDF, NPZ, and JSON."
+                text: "Heuristics, effect sizes, and ERP measurements are descriptive single-session statistics — not clinical or vendor-validated measurements. Export includes CSV, BIDS-like TSV, EDF, NPZ, JSON, ERP analysis, and a self-contained HTML report."
                 color: theme.textMuted
                 font.pixelSize: 9
                 wrapMode: Text.WordWrap

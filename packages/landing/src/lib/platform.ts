@@ -68,13 +68,19 @@ export const COMPARISON = [
   {
     area: 'Recording and export',
     emotiv: 'EmotivPRO raw EEG recording, viewing, and export',
-    open: 'Live Cortex recording, replay, markers, quality monitoring, CSV/NPZ/EDF/BIDS-like export — unmetered',
+    open: 'Live Cortex recording, replay, markers, annotations, motion capture, quality monitoring, CSV/NPZ/EDF/BIDS-like export — unmetered',
   },
   {
     area: 'Experiments',
     emotiv:
       'Emotiv Studio experiment builder; requires consent to cloud brain-data processing',
     open: 'Versioned local JSON protocols, CPT/n-back/oddball tasks, sham arms, participant registry — fully offline',
+  },
+  {
+    area: 'Analysis',
+    emotiv:
+      'Post-session annotation and segmentation; cloud processing pipelines with generated reports',
+    open: 'Post-session annotations, epoching/ERP analysis with artifact rejection, local batch pipeline, self-contained HTML reports — no upload',
   },
   {
     area: 'AI insights',

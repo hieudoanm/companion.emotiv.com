@@ -18,6 +18,7 @@ lsl = ["pylsl==1.20.1"]
 
 [project.scripts]
 open-emotiv = "open_emotiv.__main__:main"
+open-emotiv-report = "open_emotiv.core.report:main"
 
 [build-system]
 requires = ["hatchling"]

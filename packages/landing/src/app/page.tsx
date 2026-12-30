@@ -28,12 +28,12 @@ const CAPABILITIES = [
   {
     icon: PiWaveform,
     title: 'Record raw EEG',
-    body: 'Live Emotiv Cortex acquisition, hardware-free EPOC replay, event markers, signal-quality monitoring, and CSV/NPZ/EDF/BIDS-like exports.',
+    body: 'Live Emotiv Cortex acquisition, hardware-free EPOC replay, live/post-session markers, motion capture, and CSV/NPZ/EDF/BIDS-like exports.',
   },
   {
     icon: PiFlask,
     title: 'Design experiments',
-    body: 'Versioned JSON protocols with phases, tasks, feedback arms, sham conditions, pseudonymous participants, and reproducible session review.',
+    body: 'Versioned JSON protocols with phases, tasks, feedback arms, sham conditions, pseudonymous participants, and ERP analysis of every task event.',
   },
   {
     icon: PiChartLine,
