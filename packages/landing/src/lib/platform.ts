@@ -50,3 +50,78 @@ export const SUCCESS_METRICS = [
   'Portable open exports that analysis tools can consume without vendor lock-in',
   'A reusable open-source EEG workstation and interoperability layer',
 ] as const;
+
+export const COMPARISON_UPDATED = 'December 2026';
+
+export const COMPARISON = [
+  {
+    area: 'Cost',
+    emotiv:
+      '$49/month per headset billed yearly ($588/year Individual); Lab from $588/year; Enterprise $1,068/year; non-refundable',
+    open: 'Free — MIT license, no account, no tokens, no subscription',
+  },
+  {
+    area: 'License',
+    emotiv: 'Proprietary EULA; closed source',
+    open: 'MIT open source — inspect, fork, and modify every layer',
+  },
+  {
+    area: 'Recording and export',
+    emotiv: 'EmotivPRO raw EEG recording, viewing, and export',
+    open: 'Live Cortex recording, replay, markers, quality monitoring, CSV/NPZ/EDF/BIDS-like export — unmetered',
+  },
+  {
+    area: 'Experiments',
+    emotiv:
+      'Emotiv Studio experiment builder; requires consent to cloud brain-data processing',
+    open: 'Versioned local JSON protocols, CPT/n-back/oddball tasks, sham arms, participant registry — fully offline',
+  },
+  {
+    area: 'AI insights',
+    emotiv:
+      'EmotivIQ proprietary cloud models, metered in tokens; with consent, user data trains Emotiv models',
+    open: 'Transparent local heuristics with method and confidence exported — unmetered, but not vendor-validated',
+  },
+  {
+    area: '3D visualization',
+    emotiv: 'BrainViz real-time 3D brain activity',
+    open: 'Sensor-informed 3D scalp-activity prototype — no source-localization claims',
+  },
+  {
+    area: 'Cloud',
+    emotiv: 'Hosted Emotiv Cloud storage and sync',
+    open: 'Content-hashed local archive; replicate through Syncthing, Dropbox, iCloud, or lab storage you control',
+  },
+  {
+    area: 'API',
+    emotiv: 'Cloud API, metered in tokens',
+    open: 'Loopback JSON API for status, metrics, events, session control, and markers — unlimited',
+  },
+  {
+    area: 'BCI-OSC',
+    emotiv: 'Included',
+    open: 'Pure-Python OSC UDP output for metrics and mental-command events',
+  },
+  {
+    area: 'LSL',
+    emotiv: 'Included',
+    open: 'LSL input plus optional EEG and metric outlets (pylsl extra)',
+  },
+  {
+    area: 'Data privacy',
+    emotiv:
+      'Studio and EmotivIQ features require cloud processing; contributed data may train proprietary models',
+    open: 'Neural data never leaves the machine by default; no telemetry, no training on user data',
+  },
+  {
+    area: 'Validation and support',
+    emotiv:
+      'Vendor-validated proprietary models, commercial support, admin console',
+    open: 'Community software without warranty; research-honest indices labelled as unvalidated heuristics',
+  },
+  {
+    area: 'Hardware',
+    emotiv: 'Emotiv headsets',
+    open: 'Emotiv headsets through Cortex, any LSL EEG source, plus bundled hardware-free replay',
+  },
+] as const;

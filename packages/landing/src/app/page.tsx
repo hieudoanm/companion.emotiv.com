@@ -1,6 +1,7 @@
 import type { NextPage } from 'next';
 import DemoVisual from '@/components/demo-visual';
 import SectionHead from '@/components/molecules/SectionHead';
+import { COMPARISON, COMPARISON_UPDATED } from '@/lib/platform';
 import {
   PiBrain,
   PiBroadcast,
@@ -271,6 +272,47 @@ const HomePage: NextPage = () => (
             </p>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section id="compare" className="border-base-content/10 border-t py-20">
+      <div className="mx-auto w-full max-w-6xl px-5">
+        <SectionHead
+          title="open.emotiv vs Emotiv One"
+          description={`An honest feature comparison against the commercial Emotiv One subscription, accessed ${COMPARISON_UPDATED}. Emotiv One is priced per headset, billed yearly, and EmotivIQ/model/API analysis is metered in tokens.`}
+        />
+        <div className="border-base-content/10 bg-base-100 overflow-x-auto rounded-xl border">
+          <table className="table-sm md:table-md table">
+            <thead>
+              <tr>
+                <th className="w-32">Area</th>
+                <th>Emotiv One</th>
+                <th>open.emotiv</th>
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARISON.map((row) => (
+                <tr key={row.area}>
+                  <th className="text-base-content align-top font-semibold whitespace-normal">
+                    {row.area}
+                  </th>
+                  <td className="text-base-content/60 align-top whitespace-normal">
+                    {row.emotiv}
+                  </td>
+                  <td className="text-base-content/80 align-top whitespace-normal">
+                    {row.open}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-base-content/50 mt-5 max-w-3xl text-sm leading-relaxed">
+          open.emotiv does not replicate Emotiv&apos;s validated proprietary
+          models, managed cloud infrastructure, warranty, or commercial support.
+          It trades those for inspectability, privacy, permanence, and zero
+          cost.
+        </p>
       </div>
     </section>
 

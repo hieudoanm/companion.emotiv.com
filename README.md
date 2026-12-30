@@ -27,6 +27,33 @@ The honest distinction: open.emotiv provides an inspectable research and
 interoperability foundation, not a managed commercial service, proprietary cloud
 model, warranty, or medical device.
 
+## open.emotiv vs Emotiv One
+
+Feature comparison against the commercial
+[Emotiv One](https://www.emotiv.com/emotiv-one) subscription (accessed December
+2026; Emotiv One is priced per headset, billed yearly, and EmotivIQ/model/API
+analysis is metered in tokens):
+
+| Area                   | Emotiv One                                                                                                             | open.emotiv                                                                                                |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Cost                   | $49/month per headset billed yearly ($588/year Individual); Lab from $588/year; Enterprise $1,068/year; non-refundable | Free — MIT license, no account, no tokens, no subscription                                                 |
+| License                | Proprietary EULA; closed source                                                                                        | MIT open source — inspect, fork, and modify every layer                                                    |
+| Recording and export   | EmotivPRO raw EEG recording, viewing, and export                                                                       | Live Cortex recording, replay, markers, quality monitoring, CSV/NPZ/EDF/BIDS-like export — unmetered       |
+| Experiments            | Emotiv Studio experiment builder; requires consent to cloud brain-data processing                                      | Versioned local JSON protocols, CPT/n-back/oddball tasks, sham arms, participant registry — fully offline  |
+| AI insights            | EmotivIQ proprietary cloud models, metered in tokens; with consent, user data trains Emotiv models                     | Transparent local heuristics with method and confidence exported — unmetered, but **not vendor-validated** |
+| 3D visualization       | BrainViz real-time 3D brain activity                                                                                   | Sensor-informed 3D scalp-activity prototype — no source-localization claims                                |
+| Cloud                  | Hosted Emotiv Cloud storage and sync                                                                                   | Content-hashed local archive; replicate through Syncthing, Dropbox, iCloud, or lab storage you control     |
+| API                    | Cloud API, metered in tokens                                                                                           | Loopback JSON API for status, metrics, events, session control, and markers — unlimited                    |
+| BCI-OSC                | Included                                                                                                               | Pure-Python OSC UDP output for metrics and mental-command events                                           |
+| LSL                    | Included                                                                                                               | LSL input plus optional EEG and metric outlets (`pylsl` extra)                                             |
+| Data privacy           | Studio and EmotivIQ features require cloud processing; contributed data may train proprietary models                   | Neural data never leaves the machine by default; no telemetry, no training on user data                    |
+| Validation and support | Vendor-validated proprietary models, commercial support, admin console                                                 | Community software without warranty; research-honest indices labelled as unvalidated heuristics            |
+| Hardware               | Emotiv headsets                                                                                                        | Emotiv headsets through Cortex, any LSL EEG source, plus bundled hardware-free replay                      |
+
+open.emotiv does not replicate Emotiv's validated proprietary models, managed
+cloud infrastructure, warranty, or commercial support. It trades those for
+inspectability, privacy, permanence, and zero cost.
+
 ## Desktop quick start
 
 ```bash
