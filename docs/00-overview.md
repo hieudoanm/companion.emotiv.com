@@ -2,55 +2,62 @@
 
 ## Vision
 
-emotive.eeg is a real-time EEG neurofeedback prototype that estimates
-attention, flow, cognitive load, and relaxation from a 14-channel EEG stream
-and presents them in an interface usable during actual work — not in a lab.
-It is being built as an **Emotiv NeuroDiscovery Grant 2027** project: the
-current real-data replay pipeline proves the full signal path end to end,
-and the grant provides the EPOC X hardware plus Cortex/LSL access needed to
-replace prerecorded validation data with live, contingent recordings.
+open.emotiv is a free and open-source EEG workstation for people who need to
+record, inspect, experiment with, and integrate brain data without surrendering
+control of that data to a subscription platform. It is inspired by the major
+capability areas of Emotiv One — raw recording, experiment execution, insight
+generation, 3D visualization, cloud synchronization, APIs, BCI-OSC, and Lab
+Streaming Layer — but implements them as inspectable local-first open source.
 
-The thesis: consumer dry-electrode EEG trades channel count and signal
-fidelity for **ecological validity** — hours of wearable recording during
-real work, meetings, and days, which laboratory rigs cannot provide. What it
-lacks in precision it makes up in context.
+The project is intentionally explicit about scope. It interoperates with Emotiv
+hardware through the Cortex API and LSL, but it is independent community
+software: not affiliated with Emotiv, not a copy of proprietary models, and not
+a medical or clinically validated product.
 
 ## Product principles
 
-1. **Honest signal path.** Acquisition (`core.stream`), metrics
-   (`core.metrics`), and UI (QML/controllers) are strictly separated. Every
-   index is a documented, explainable function of relative band power — no
-   opaque model claims.
-2. **Works without hardware.** Bundled CC-BY Emotiv EPOC recordings plus a
-   deterministic synthetic test source mean the app, tests, benchmarks, and
-   demos run anywhere. Hardware is an acquisition backend, not a dependency.
-3. **Designed for wear-time, not demos.** The UI must stay legible and
-   calm during 60+ minute sessions: high-contrast traces, no motion
-   gimmicks, no blocking work on the GUI thread.
-4. **Open by default.** MIT-licensed, plain-Markdown docs and blog, the
-   acquisition boundary published so other NeuroDiscovery researchers can
-   reuse the pipeline.
-5. **No silent failure.** If the stream stalls, the LSL inlet is missing, or
-   a metric window is too short, the UI says so — it never shows a
-   plausible-looking frozen number.
+1. **Local-first.** Recording, review, analysis, export, API, OSC, and portable
+   storage work without a cloud account. Users choose whether the archive is
+   replicated through Syncthing, Dropbox, iCloud, a lab server, or nothing.
+2. **Honest signal path.** Acquisition (`core.stream`/`core.cortex`), metrics
+   (`core.metrics`), visualization (`core.viz`), experiment logic, and UI are
+   separate. Every metric is documented as a function of exported spectral
+   features.
+3. **Works without hardware.** Bundled CC-BY Emotiv EPOC recordings and a
+   deterministic synthetic source make development and tests reproducible.
+   Replay is validation data, not contingent feedback.
+4. **Interoperate, do not lock in.** EDF, BIDS-like TSV, CSV, NPZ, JSON,
+   localhost HTTP JSON, OSC, and LSL are preferred over proprietary silos.
+5. **No silent failure.** Missing streams, artifacts, short metric windows, API
+   failures, and non-contingent replay are surfaced plainly.
+
+## Platform scope
+
+| Area          | open.emotiv scope                                                                                         |
+| ------------- | --------------------------------------------------------------------------------------------------------- |
+| Recording     | Raw EEG acquisition through Cortex or replay, event markers, real-time traces, quality/artifact telemetry |
+| Experiments   | Versioned JSON protocols, phases, feedback/sham arms, CPT/n-back/oddball tasks, participant registry      |
+| Insights      | Transparent local heuristic summaries and statistical review; no opaque cloud inference                   |
+| Visualization | Multichannel EEG, band power, spectrogram, sensor-informed 3D scalp topography                            |
+| Storage       | Open export formats plus a content-hashed user-controlled archive                                         |
+| API           | Loopback JSON API for status, metrics, events, markers, and queued session control                        |
+| BCI-OSC       | Standard OSC UDP metric and command output                                                                |
+| LSL           | EEG input boundary plus optional EEG/metric outlets                                                       |
+
+## Out of scope
+
+- Clinical diagnosis, medical claims, or therapeutic efficacy claims.
+- Proprietary EmotivIQ models, managed cloud infrastructure, or commercial
+  support.
+- Inverse source localization claims from scalp-sensor visualizations.
+- Uploading or training on neural data without an explicit user-controlled
+  backend.
 
 ## Target users
 
-| Persona                       | Need                                              | Pain today                                                            |
-| ----------------------------- | ------------------------------------------------- | --------------------------------------------------------------------- |
-| EEG/BCC researcher            | Validate consumer-EEG indices against self-report | Lab rigs are tethered; consumer headsets have no open metric pipeline |
-| Quantified-self user          | See attention/flow during real work               | Consumer apps show raw power or vendor-locked scores                  |
-| Neurofeedback clinician       | Explore state estimation before clinical claims   | Clinical qEEG is expensive and lab-bound                              |
-| Grant reviewer / collaborator | Reproduce and extend the pipeline                 | Most prototypes are closed or synthetic-only demos                    |
-
-## Scope
-
-**In scope:** PySide6/QML desktop app (signal traces, band-power bars,
-session trends, cortical activation map); pluggable acquisition
-(real-data replay → LSL → Cortex); four explainable metric indices; static-export
-landing site with project docs and blog; uv/pnpm install scripts.
-
-**Out of scope (for now):** clinical claims or diagnosis, multi-user/cloud
-sync, mobile, advanced artifact rejection beyond the current causal filtering and robust clipping, and any trained ML model — the grant pilot
-(n ≈ 12–20, experience sampling) exists to _validate_ the heuristic
-indices, not to replace them yet.
+| Persona               | Need                                                        | Pain today                                                                       |
+| --------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| EEG/BCI researcher    | Reproducible consumer-EEG acquisition and export            | Vendor tools and analysis pipelines are often disconnected or subscription-bound |
+| Open-source developer | Local APIs, OSC, and LSL for creative/research applications | Hardware SDKs rarely provide a complete open workstation                         |
+| UX/product researcher | Experiment execution and interpretable session summaries    | Cloud-centric tools can be hard to inspect or deploy offline                     |
+| Quantified-self user  | Control over personal neural data                           | Consumer apps commonly require accounts and opaque scores                        |

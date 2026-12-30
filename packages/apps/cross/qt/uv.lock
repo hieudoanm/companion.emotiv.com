@@ -107,45 +107,6 @@ wheels = [
 ]
 
 [[package]]
-name = "emotive-eeg-desktop"
-version = "0.0.1"
-source = { editable = "." }
-dependencies = [
-    { name = "matplotlib" },
-    { name = "numpy" },
-    { name = "pyside6" },
-    { name = "scipy" },
-    { name = "websocket-client" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pyinstaller" },
-    { name = "pytest" },
-    { name = "pytest-cov" },
-    { name = "pytest-qt" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "matplotlib", specifier = "==3.11.2" },
-    { name = "numpy", specifier = "==2.6.0" },
-    { name = "pyside6", specifier = "==6.12.1" },
-    { name = "scipy", specifier = "==1.18.1" },
-    { name = "websocket-client", specifier = "==1.9.2" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pyinstaller", specifier = "==6.22.3" },
-    { name = "pytest", specifier = "==9.2.0" },
-    { name = "pytest-cov", specifier = "==7.1.0" },
-    { name = "pytest-qt", specifier = "==4.5.0" },
-    { name = "ruff", specifier = "==0.17.8" },
-]
-
-[[package]]
 name = "fonttools"
 version = "4.69.1"
 source = { registry = "https://pypi.org/simple" }
@@ -301,6 +262,52 @@ wheels = [
 ]
 
 [[package]]
+name = "open-emotiv"
+version = "0.0.1"
+source = { editable = "." }
+dependencies = [
+    { name = "matplotlib" },
+    { name = "numpy" },
+    { name = "pyside6" },
+    { name = "scipy" },
+    { name = "websocket-client" },
+]
+
+[package.optional-dependencies]
+lsl = [
+    { name = "pylsl" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pyinstaller" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "pytest-qt" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "matplotlib", specifier = "==3.11.2" },
+    { name = "numpy", specifier = "==2.6.0" },
+    { name = "pylsl", marker = "extra == 'lsl'", specifier = "==1.20.1" },
+    { name = "pyside6", specifier = "==6.12.1" },
+    { name = "scipy", specifier = "==1.18.1" },
+    { name = "websocket-client", specifier = "==1.9.2" },
+]
+provides-extras = ["lsl"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pyinstaller", specifier = "==6.22.3" },
+    { name = "pytest", specifier = "==9.2.0" },
+    { name = "pytest-cov", specifier = "==7.1.0" },
+    { name = "pytest-qt", specifier = "==4.5.0" },
+    { name = "ruff", specifier = "==0.17.8" },
+]
+
+[[package]]
 name = "packaging"
 version = "26.4"
 source = { registry = "https://pypi.org/simple" }
@@ -403,6 +410,22 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/3f/e8/6b548b5b5a43e830406ba8bbcaffaa15e1488d4ea5f5abd774db96976d0b/pyinstaller_hooks_contrib-2026.11.tar.gz", hash = "sha256:f7e95f6fccc8a7120464fb3cd2bcaad8e89009665290cedb1e72231fc0314de8", size = 184537, upload-time = "2026-12-07T23:34:25.794Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/7d/4b/999373355238e75063445b3ac917c03047a4e9ced0e9d470180553a0c250/pyinstaller_hooks_contrib-2026.11-py3-none-any.whl", hash = "sha256:20709535dc4e30d19b1767097ce622f40e12c3112b88d084a1289d01f1183f1b", size = 469359, upload-time = "2026-12-07T23:34:24.213Z" },
+]
+
+[[package]]
+name = "pylsl"
+version = "1.20.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/7a/68/3470e7e65cb4b4d0c01ffddf77be82c574cc96f42af07c0bb59e50ff5607/pylsl-1.20.1.tar.gz", hash = "sha256:ab73a9ca7d2fd87a7b24c70dc90f952a0d6a76076929c8441bf09d4b81c5d604", size = 49429, upload-time = "2026-12-06T21:50:03.732Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/68/24/9e7e602d847bb70d9709f23822a31cf4ea1df7eaa357dc21d9c6c7121351/pylsl-1.20.1-py3-none-any.whl", hash = "sha256:b287e64e63521f6e2d416e9cea31352a69bf8e6b4b70a8e6de7232ab33a451cd", size = 52736, upload-time = "2026-12-06T21:49:58.658Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/f6/00cd836cdffb1b83edb3772c9d5652210d28a1f82dba4ee00ec5fb0e93ba/pylsl-1.20.1-py3-none-macosx_11_0_universal2.whl", hash = "sha256:7ba8843d04346dbce628ada464a9255bf0d1b581c264be941128a9c418000005", size = 799841, upload-time = "2026-12-06T21:49:59.5Z" },
+    { url = "https://files.pythonhosted.org/packages/42/0e/440830fb01a85bc78953d2fd3d1690a5d379c84df77d56964d889a90514b/pylsl-1.20.1-py3-none-manylinux_2_35_x86_64.whl", hash = "sha256:7e7a8c0b4afe8b747910da17c759f5087953db188447930dfb44ddece5282951", size = 1390221, upload-time = "2026-12-06T21:50:00.614Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/e4/89845a48fa9b9c8a9d914a536fb805c136d767781b5ad4a199a7b2feefa2/pylsl-1.20.1-py3-none-win32.whl", hash = "sha256:107a3c5d8636e92f10b1f9321cac0f1b3968bd6c48f953b67e200934dd6e3423", size = 318024, upload-time = "2026-12-06T21:50:01.884Z" },
+    { url = "https://files.pythonhosted.org/packages/f4/a1/4798a49b623cb269f745749d5ff12d014d7754437fba3894971d76ed9e74/pylsl-1.20.1-py3-none-win_amd64.whl", hash = "sha256:47208fb4202c5e505e6c0d2c9106f3f8699b3db83311afc4e0db9f8be72a7e49", size = 352556, upload-time = "2026-12-06T21:50:02.804Z" },
 ]
 
 [[package]]

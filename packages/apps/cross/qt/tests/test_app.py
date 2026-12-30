@@ -1,7 +1,7 @@
 """Application shell smoke tests."""
 
-from emotive_eeg_desktop.app import BrainImageProvider, build_engine
-from emotive_eeg_desktop.controllers.session import SessionController
+from open_emotiv.app import BrainImageProvider, build_engine
+from open_emotiv.controllers.session import SessionController
 
 
 def test_qml_shell_loads(qapp):

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from emotive_eeg_desktop.core.stream import CHANNELS, FRONTAL, OCCIPITAL
+from open_emotiv.core.stream import CHANNELS, FRONTAL, OCCIPITAL
 
 BANDS = {
     "delta": (1.0, 4.0),

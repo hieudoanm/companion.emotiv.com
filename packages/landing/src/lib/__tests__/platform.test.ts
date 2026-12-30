@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { MILESTONES, STUDY_PHASES, SUCCESS_METRICS } from '../proposal';
+import { MILESTONES, STUDY_PHASES, SUCCESS_METRICS } from '../platform';
 
-describe('proposal content', () => {
+describe('platform content', () => {
   it('defines a complete four-phase pilot protocol', () => {
     expect(STUDY_PHASES).toHaveLength(4);
     expect(STUDY_PHASES.map((phase) => phase.title)).toEqual([

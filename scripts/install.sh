@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# Install emotive.eeg via curl: downloads the source and builds it locally.
+# Install open.emotiv via curl: downloads the source and builds it locally.
 #
-#   curl -fsSL https://raw.githubusercontent.com/hieudoanm/emotive.eeg/master/scripts/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/hieudoanm/open.emotiv/master/scripts/install.sh | sh
 #
 # Options (environment variables):
-#   EMOTIVE_EEG_REF    git ref to install (default: master; use a tag or SHA)
-#   EMOTIVE_EEG_REPO   repository URL (default: https://github.com/hieudoanm/emotive.eeg)
-#   EMOTIVE_EEG_MODE   install-local.sh mode (default: desktop; also dev,
+#   OPENEMOTIV_REF    git ref to install (default: master; use a tag or SHA)
+#   OPENEMOTIV_REPO   repository URL (default: https://github.com/hieudoanm/open.emotiv)
+#   OPENEMOTIV_MODE   install-local.sh mode (default: desktop; also dev,
 #                      landing)
 #
 # Requires curl, tar and uv (https://docs.astral.sh/uv/).
 set -euo pipefail
 
-REPO="${EMOTIVE_EEG_REPO:-https://github.com/hieudoanm/emotive.eeg}"
-REF="${EMOTIVE_EEG_REF:-master}"
-MODE="${EMOTIVE_EEG_MODE:-desktop}"
+REPO="${OPENEMOTIV_REPO:-https://github.com/hieudoanm/open.emotiv}"
+REF="${OPENEMOTIV_REF:-master}"
+MODE="${OPENEMOTIV_MODE:-desktop}"
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }

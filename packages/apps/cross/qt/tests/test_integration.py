@@ -3,23 +3,23 @@
 import json
 from pathlib import Path
 
-from emotive_eeg_desktop.app import BrainImageProvider
-from emotive_eeg_desktop.controllers.session import SessionController
-from emotive_eeg_desktop.core.experiment import ExperimentPhase, ExperimentSpec
+from open_emotiv.app import BrainImageProvider
+from open_emotiv.controllers.session import SessionController
+from open_emotiv.core.experiment import ExperimentPhase, ExperimentSpec
 
 
 def make_controller(monkeypatch, tmp_path):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setattr(
-        "emotive_eeg_desktop.controllers.session.render_brain_png", lambda *_a, **_k: b""
+        "open_emotiv.controllers.session.render_brain_png", lambda *_a, **_k: b""
     )
     monkeypatch.setattr(
-        "emotive_eeg_desktop.controllers.session.render_review_png", lambda *_a, **_k: b""
+        "open_emotiv.controllers.session.render_review_png", lambda *_a, **_k: b""
     )
     monkeypatch.setattr(
-        "emotive_eeg_desktop.controllers.session.StudyRegistry",
+        "open_emotiv.controllers.session.StudyRegistry",
         lambda: __import__(
-            "emotive_eeg_desktop.core.study", fromlist=["StudyRegistry"]
+            "open_emotiv.core.study", fromlist=["StudyRegistry"]
         ).StudyRegistry(tmp_path / "study"),
     )
     return SessionController(BrainImageProvider())

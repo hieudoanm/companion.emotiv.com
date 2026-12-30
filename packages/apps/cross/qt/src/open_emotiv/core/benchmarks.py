@@ -9,17 +9,17 @@ from pathlib import Path
 
 import numpy as np
 
-from emotive_eeg_desktop.core.artifacts import detect_artifacts
-from emotive_eeg_desktop.core.experiment import PROTOCOL, TOTAL_DURATION, phase_at
-from emotive_eeg_desktop.core.export import write_edf
-from emotive_eeg_desktop.core.feedback import FeedbackController
-from emotive_eeg_desktop.core.metrics import band_power_matrix, compute_metrics
-from emotive_eeg_desktop.core.preprocessing import RealtimeBandpass, artifact_fraction, robust_clip
-from emotive_eeg_desktop.core.replay import bundled_recording
-from emotive_eeg_desktop.core.stats import cohens_d, correlation
-from emotive_eeg_desktop.core.stream import CHANNELS, StreamConfig
-from emotive_eeg_desktop.core.task import SustainedAttentionTask
-from emotive_eeg_desktop.core.tasks import NBackTask, OddballTask
+from open_emotiv.core.artifacts import detect_artifacts
+from open_emotiv.core.experiment import PROTOCOL, TOTAL_DURATION, phase_at
+from open_emotiv.core.export import write_edf
+from open_emotiv.core.feedback import FeedbackController
+from open_emotiv.core.metrics import band_power_matrix, compute_metrics
+from open_emotiv.core.preprocessing import RealtimeBandpass, artifact_fraction, robust_clip
+from open_emotiv.core.replay import bundled_recording
+from open_emotiv.core.stats import cohens_d, correlation
+from open_emotiv.core.stream import CHANNELS, StreamConfig
+from open_emotiv.core.task import SustainedAttentionTask
+from open_emotiv.core.tasks import NBackTask, OddballTask
 
 
 @dataclass(frozen=True)

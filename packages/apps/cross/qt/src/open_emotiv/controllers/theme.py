@@ -79,7 +79,7 @@ PALETTES = {"dark": DARK, "light": LIGHT}
 
 
 def settings_path() -> Path:
-    return Path.home() / "Documents" / "emotive-eeg" / "settings.json"
+    return Path.home() / "Documents" / "open-emotiv" / "settings.json"
 
 
 def load_mode() -> str:

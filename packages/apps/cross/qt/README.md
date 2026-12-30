@@ -1,7 +1,8 @@
-# Emotive EEG Desktop
+# OpenEmotiv Desktop
 
-A modern PySide6/QtQuick desktop prototype for real-time EEG neurofeedback and
-visualization for attention and flow regulation.
+A PySide6/QtQuick open EEG workstation for recording, experiment execution,
+local analysis, 3D visualization, and interoperability with Emotiv-compatible
+hardware and open research tools.
 
 ## Features
 
@@ -37,6 +38,21 @@ visualization for attention and flow regulation.
 - Default 5-minute protocol: baseline, two feedback blocks, rest, no-feedback
   transfer with masked metrics
 
+### Open platform integrations
+
+- **Localhost JSON API** (`core/api.py`) — status, latest metrics, events,
+  session control, and external markers; loopback by default with optional
+  bearer-token protection for explicit non-loopback binds
+- **BCI-OSC output** (`core/osc.py`) — dependency-free Open Sound Control UDP
+  encoding for performance metrics and mental-command events
+- **LSL outlets** (`core/lsl_outlet.py`) — optional EEG and metric streams for
+  EEGLAB, MATLAB, PsychoPy, and synchronized lab hardware (`--extra lsl`)
+- **User-controlled cloud** (`core/cloud.py`) — content-hashed portable session
+  archive that can replicate through Syncthing, Dropbox, iCloud, or lab storage
+- **Transparent local insights** (`core/insights.py`) — Studio-style attention,
+  engagement, interest, excitement, stress, and relaxation heuristics with the
+  method and confidence included in every export
+
 ### Analysis and interoperability
 
 - Post-session review: phase-shaded trajectories, per-phase statistics, Cohen's
@@ -49,7 +65,7 @@ visualization for attention and flow regulation.
 - **Time-frequency spectrogram** — scrolling frontal/posterior STFT heatmaps
   over the trailing 30 s (`core/spectrogram.py`); alpha modulation, EMG
   contamination and dropouts are visible at a glance
-- Python-rendered cortical/scalp activation visualization
+- Python-rendered sensor-informed 3D scalp/topographic visualization
 - **Acquisition timing instrumentation** — per-chunk cadence jitter and
   wall-clock/stream drift statistics embedded in every export
 - Dark Linear-inspired interface built in QML with Live/Analysis/Settings pages
@@ -61,7 +77,7 @@ visualization for attention and flow regulation.
 
 ```bash
 uv sync --group dev
-uv run emotive-eeg-desktop
+uv run open-emotiv
 ```
 
 The application defaults to real-data replay. Prerecorded data are not
@@ -88,8 +104,8 @@ Benchmark outputs are written to `benchmarks/benchmark-results.json` and
 
 Bundled recordings are adapted extracts from the STEW: Simultaneous Task EEG
 Workload Dataset, recorded with a 14-channel Emotiv EPOC at 128 Hz. See
-`src/emotive_eeg_desktop/data/README.md` for citation, license, and
-reconstruction details.
+`src/open_emotiv/data/README.md` for citation, license, and reconstruction
+details.
 
 ## Hardware validation
 
@@ -103,13 +119,12 @@ sensitivity to a synthetic 2x alpha amplitude increase.
 ## Installable bundles
 
 ```bash
-make bundle   # PyInstaller -> dist/Emotive EEG.app (macOS) or platform equivalent
+make bundle   # PyInstaller -> dist/OpenEmotiv.app (macOS) or platform equivalent
 ```
 
-The spec (`emotive-eeg-desktop.spec`) bundles the QML scene, the bundled STEW
-replay recordings, and the shipped experiment designs. Windows/Linux builds use
-the same spec on their respective platforms — PyInstaller does not
-cross-compile.
+The spec (`open-emotiv.spec`) bundles the QML scene, the bundled STEW replay
+recordings, and the shipped experiment designs. Windows/Linux builds use the
+same spec on their respective platforms — PyInstaller does not cross-compile.
 
 Regenerate them with:
 

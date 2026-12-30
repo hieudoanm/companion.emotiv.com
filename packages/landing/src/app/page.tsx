@@ -2,47 +2,98 @@ import type { NextPage } from 'next';
 import DemoVisual from '@/components/demo-visual';
 import SectionHead from '@/components/molecules/SectionHead';
 import {
-  GRANT_DEADLINE,
-  MILESTONES,
-  PROJECT_TITLE,
-  STUDY_PHASES,
-  SUCCESS_METRICS,
-} from '@/lib/proposal';
-import {
   PiBrain,
+  PiBroadcast,
   PiChartLine,
   PiCheckCircle,
+  PiCloud,
+  PiDatabase,
   PiDesktop,
+  PiExport,
   PiFlask,
+  PiGraph,
+  PiPlugsConnected,
   PiPulse,
-  PiTarget,
+  PiShieldCheck,
+  PiSlidersHorizontal,
+  PiWaveform,
 } from 'react-icons/pi';
 
-const APPLY_URL = 'https://forms.gle/cqL9cz4ZiiXoM4KR6';
+const GITHUB_URL = 'https://github.com/hieudoanm/open.emotiv';
 const DESKTOP_URL =
-  'https://github.com/hieudoanm/emotive.eeg/tree/master/packages/apps/cross/qt';
+  'https://github.com/hieudoanm/open.emotiv/tree/master/packages/apps/cross/qt';
+
+const CAPABILITIES = [
+  {
+    icon: PiWaveform,
+    title: 'Record raw EEG',
+    body: 'Live Emotiv Cortex acquisition, hardware-free EPOC replay, event markers, signal-quality monitoring, and CSV/NPZ/EDF/BIDS-like exports.',
+  },
+  {
+    icon: PiFlask,
+    title: 'Design experiments',
+    body: 'Versioned JSON protocols with phases, tasks, feedback arms, sham conditions, pseudonymous participants, and reproducible session review.',
+  },
+  {
+    icon: PiChartLine,
+    title: 'Inspect insights',
+    body: 'Transparent attention, engagement, stress, relaxation, interest, and excitement heuristics — computed locally with the method exported.',
+  },
+  {
+    icon: PiBrain,
+    title: 'Visualize in 3D',
+    body: 'Real-time sensor-informed 3D scalp activity, multichannel traces, band power, and time-frequency spectrograms without source-localization claims.',
+  },
+  {
+    icon: PiCloud,
+    title: 'Own the cloud',
+    body: 'A content-hashed local session archive that can replicate through Syncthing, Dropbox, iCloud, or a lab file server — no account required.',
+  },
+  {
+    icon: PiPlugsConnected,
+    title: 'Automate by API',
+    body: 'A localhost JSON API exposes status, metrics, events, session control, and external markers for research automation and custom clients.',
+  },
+  {
+    icon: PiBroadcast,
+    title: 'Stream over OSC',
+    body: 'Pure-Python Open Sound Control output sends performance metrics and mental-command events to creative-coding and music software.',
+  },
+  {
+    icon: PiGraph,
+    title: 'Interop with LSL',
+    body: 'Lab Streaming Layer input and optional EEG/metric outlets connect OpenEmotiv to EEGLAB, MATLAB, PsychoPy, and lab hardware.',
+  },
+];
 
 const PIPELINE = [
   {
     icon: PiPulse,
     title: 'Acquire',
-    body: 'Emotiv EEG streams through Cortex or LSL into a hardware-independent acquisition layer. The current prototype replays real Emotiv EPOC recordings from the CC-BY STEW dataset.',
+    body: 'Cortex, LSL, real-data replay, and synthetic sources share one acquisition contract, so the rest of the platform is hardware-independent.',
   },
   {
-    icon: PiChartLine,
-    title: 'Estimate',
-    body: 'Sliding-window spectral analysis computes alpha, theta, beta and gamma power, then derives explainable attention, flow, load and relaxation indices.',
+    icon: PiSlidersHorizontal,
+    title: 'Process',
+    body: 'Causal filtering, artifact detection, spectral band power, explainable state indices, feedback control, and acquisition timing instrumentation.',
   },
   {
-    icon: PiBrain,
-    title: 'Visualize',
-    body: 'Python-rendered scalp and cortical activation views make the feedback state legible without claiming unsupported source localization.',
+    icon: PiDesktop,
+    title: 'Present',
+    body: 'A QtQuick desktop workstation with live monitoring, experiment control, post-session statistics, light/dark themes, and 3D visualization.',
   },
   {
-    icon: PiTarget,
-    title: 'Regulate',
-    body: 'Adaptive visual feedback helps participants learn to sustain an optimal relaxed-focus state during attention-demanding work.',
+    icon: PiExport,
+    title: 'Integrate',
+    body: 'Open exports, local API, OSC, LSL, and user-controlled replication keep data portable instead of locking it inside a subscription cloud.',
   },
+];
+
+const PRINCIPLES = [
+  'Local-first by default: recording, analysis, and storage work without a cloud account',
+  'Explainable indices over opaque scores: every heuristic is documented and exported',
+  'Open interoperability: standard files, localhost APIs, OSC, and Lab Streaming Layer',
+  'Research honesty: replay is labelled non-contingent and sensor visualizations are not source localization',
 ];
 
 const HomePage: NextPage = () => (
@@ -54,29 +105,35 @@ const HomePage: NextPage = () => (
         <div>
           <div className="border-primary/25 bg-primary/10 text-primary mb-6 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold">
             <span className="h-1.5 w-1.5 rounded-full bg-current" />
-            Emotiv NeuroDiscovery Grant prototype · due {GRANT_DEADLINE}
+            MIT-licensed · local-first · Emotiv-compatible
           </div>
           <h1 className="text-base-content m-0 max-w-2xl text-4xl leading-[1.05] font-bold tracking-[-0.04em] text-balance md:text-6xl">
-            Real-time neurofeedback for attention and flow
+            The open EEG workstation for Emotiv hardware
           </h1>
           <p className="text-base-content/62 mt-6 max-w-xl text-lg leading-relaxed md:text-xl">
-            A Python/Qt desktop application that turns consumer EEG into an
-            interpretable feedback loop — combining spectral estimation,
-            low-latency visualization and a compact pilot-study protocol.
+            open.emotiv is a free and open-source software platform inspired by
+            the Emotiv One feature set: record raw EEG, run experiments,
+            visualize brain activity, generate inspectable insights, and stream
+            data through open interfaces — without surrendering control of your
+            data.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#demo" className="btn btn-primary btn-lg">
-              Watch the quick demo
+            <a href="#platform" className="btn btn-primary btn-lg">
+              Explore the platform
             </a>
-            <a href="#proposal" className="btn btn-neutral btn-lg">
-              Read the proposal
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-neutral btn-lg">
+              View source
             </a>
           </div>
           <dl className="border-base-content/10 mt-10 grid max-w-xl grid-cols-3 gap-5 border-t pt-6">
             {[
-              ['100 ms', 'target latency'],
-              ['14 ch', 'Emotiv-style EEG'],
-              ['4 phases', 'pilot protocol'],
+              ['8', 'platform areas'],
+              ['0', 'cloud accounts'],
+              ['100%', 'local insights'],
             ].map(([value, label]) => (
               <div key={label}>
                 <dt className="text-base-content text-xl font-bold tabular-nums">
@@ -93,55 +150,26 @@ const HomePage: NextPage = () => (
       </div>
     </section>
 
-    <section id="proposal" className="border-base-content/10 border-t py-20">
+    <section id="platform" className="border-base-content/10 border-t py-20">
       <div className="mx-auto w-full max-w-6xl px-5">
         <SectionHead
-          title="A focused, feasible grant proposal"
-          description="The project is deliberately narrow: validate whether an interpretable consumer-EEG feedback loop can support attention regulation in realistic deep-work tasks."
+          title="One open platform, eight interoperable parts"
+          description="The project maps the major Emotiv One capability areas onto open implementations while staying explicit about what is validated and what remains a research prototype."
         />
-        <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
-          <article className="card border-base-content/10 bg-base-100 border p-7">
-            <div className="bg-primary/10 text-primary mb-5 flex h-11 w-11 items-center justify-center rounded-xl">
-              <PiFlask className="h-6 w-6" />
-            </div>
-            <h2 className="m-0 text-2xl font-bold tracking-tight">
-              Research question
-            </h2>
-            <p className="text-base-content/70 mt-4 text-base leading-relaxed">
-              Can individualized, real-time EEG feedback improve sustained
-              attention and perceived flow compared with sham feedback in a
-              short deep-work task?
-            </p>
-            <div className="border-base-content/10 mt-6 border-t pt-5">
-              <h3 className="m-0 text-sm font-semibold tracking-wide uppercase">
-                Hypothesis
-              </h3>
-              <p className="text-base-content/60 mt-2 text-sm leading-relaxed">
-                Participants receiving contingent feedback will show lower
-                frontal theta burden, higher stable beta engagement and better
-                sustained-attention performance than participants receiving
-                visually matched sham feedback.
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {CAPABILITIES.map((item) => (
+            <article
+              key={item.title}
+              className="card border-base-content/10 bg-base-100 border p-5">
+              <div className="bg-primary/10 text-primary mb-4 flex h-10 w-10 items-center justify-center rounded-lg">
+                <item.icon className="h-5 w-5" />
+              </div>
+              <h3 className="m-0 mb-2 text-lg font-semibold">{item.title}</h3>
+              <p className="text-base-content/60 m-0 text-sm leading-relaxed">
+                {item.body}
               </p>
-            </div>
-          </article>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            {STUDY_PHASES.map((phase) => (
-              <article
-                key={phase.step}
-                className="card border-base-content/10 bg-base-100 border p-5">
-                <div className="text-primary font-mono text-xs font-bold">
-                  {phase.step}
-                </div>
-                <h3 className="mt-3 mb-2 text-lg font-semibold">
-                  {phase.title}
-                </h3>
-                <p className="text-base-content/60 m-0 text-sm leading-relaxed">
-                  {phase.body}
-                </p>
-              </article>
-            ))}
-          </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>
@@ -149,8 +177,8 @@ const HomePage: NextPage = () => (
     <section id="method" className="border-base-content/10 border-t py-20">
       <div className="mx-auto w-full max-w-6xl px-5">
         <SectionHead
-          title="From EEG stream to regulation loop"
-          description="The architecture separates acquisition, signal processing, visualization and experiment logic so each part can be validated independently."
+          title="From EEG stream to open applications"
+          description="Acquisition, signal processing, presentation, and integration stay separate so researchers can replace or validate each layer independently."
         />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {PIPELINE.map((item) => (
@@ -177,21 +205,21 @@ const HomePage: NextPage = () => (
             <PiDesktop className="h-6 w-6" />
           </div>
           <h2 className="m-0 text-3xl font-bold tracking-tight">
-            Desktop prototype included
+            A working desktop application, not just a landing page
           </h2>
           <p className="text-base-content/65 mt-4 leading-relaxed">
-            The repository already contains a PySide6/QML desktop prototype with
-            a Linear-inspired interface, real 14-channel Emotiv EPOC validation
-            recordings, a timed experiment protocol, real-time metrics, signal
-            traces, band-power plots, session history and Python-rendered
-            scalp/cortical visualization.
+            The repository contains a PySide6/QML workstation with live Emotiv
+            Cortex hardware support, real 14-channel EPOC validation recordings,
+            closed-loop artifact-gated neurofeedback, sham-controlled experiment
+            designs, CPT/n-back/oddball tasks, participant management,
+            statistical review, and interoperable exports.
           </p>
           <div className="mt-6 space-y-3">
             {[
-              'QtQuick interface with a hardware-independent acquisition boundary',
-              'Explainable spectral metrics rather than opaque black-box scores',
-              'Real-data replay plus controlled synthetic tests for reproducible development',
-              'Go/no-go attention task plus JSON/NPZ experiment export and validation benchmarks',
+              'Live Cortex API client plus real-data replay for hardware-free development',
+              'Versioned experiment protocols and pseudonymous participant registry',
+              'BIDS-like TSV, EDF, NPZ, CSV, JSON, and review-image exports',
+              'End-to-end tests, benchmark recordings, screenshots, and validation data',
             ].map((item) => (
               <div key={item} className="flex gap-3">
                 <PiCheckCircle className="text-success mt-0.5 h-5 w-5 shrink-0" />
@@ -209,58 +237,39 @@ const HomePage: NextPage = () => (
         </div>
 
         <div id="roadmap" className="scroll-mt-24">
+          <div className="bg-primary/10 text-primary mb-5 flex h-11 w-11 items-center justify-center rounded-xl">
+            <PiShieldCheck className="h-6 w-6" />
+          </div>
           <h2 className="m-0 text-3xl font-bold tracking-tight">
-            Validation roadmap
+            Open does not mean overclaimed
           </h2>
-          <div className="mt-7 space-y-0">
-            {MILESTONES.map((milestone, index) => (
-              <div
-                key={milestone.title}
-                className="relative flex gap-5 pb-8 last:pb-0">
-                {index < MILESTONES.length - 1 && (
-                  <div className="bg-base-content/10 absolute top-8 left-[15px] h-full w-px" />
-                )}
-                <div className="bg-primary text-primary-content z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold">
-                  {index + 1}
-                </div>
-                <div>
-                  <div className="text-primary text-xs font-semibold tracking-wide uppercase">
-                    {milestone.quarter}
-                  </div>
-                  <h3 className="mt-1 mb-1.5 text-lg font-semibold">
-                    {milestone.title}
-                  </h3>
-                  <p className="text-base-content/60 m-0 text-sm leading-relaxed">
-                    {milestone.body}
-                  </p>
-                </div>
+          <p className="text-base-content/65 mt-4 leading-relaxed">
+            Emotiv One is a commercial product with validated cloud models,
+            support, and managed infrastructure. open.emotiv does not copy or
+            claim those proprietary capabilities. It provides an inspectable,
+            user-controlled foundation for recording, experiments,
+            visualization, interoperability, and local analysis.
+          </p>
+          <div className="mt-6 space-y-3">
+            {PRINCIPLES.map((item) => (
+              <div key={item} className="flex gap-3">
+                <PiCheckCircle className="text-success mt-0.5 h-5 w-5 shrink-0" />
+                <span className="text-base-content/70 text-sm">{item}</span>
               </div>
             ))}
           </div>
-        </div>
-      </div>
-    </section>
-
-    <section className="border-base-content/10 border-t py-20">
-      <div className="mx-auto w-full max-w-4xl px-5 text-center">
-        <h2 className="m-0 text-3xl font-bold tracking-tight">
-          Measurable outcomes
-        </h2>
-        <p className="text-base-content/60 mt-3 text-lg">
-          The pilot is designed around concrete engineering and behavioral
-          endpoints.
-        </p>
-        <div className="mt-9 grid gap-3 text-left sm:grid-cols-2">
-          {SUCCESS_METRICS.map((metric) => (
-            <div
-              key={metric}
-              className="border-base-content/10 bg-base-100 flex gap-3 rounded-xl border p-4">
-              <PiCheckCircle className="text-success mt-0.5 h-5 w-5 shrink-0" />
-              <span className="text-base-content/72 text-sm leading-relaxed">
-                {metric}
-              </span>
+          <div className="border-base-content/10 bg-base-100 mt-7 rounded-xl border p-5">
+            <div className="mb-3 flex items-center gap-2">
+              <PiDatabase className="text-primary h-5 w-5" />
+              <h3 className="m-0 text-lg font-semibold">Data ownership</h3>
             </div>
-          ))}
+            <p className="text-base-content/60 m-0 text-sm leading-relaxed">
+              Neural data remains on the user&apos;s machine unless they choose
+              a sync backend. The open cloud store is a portable folder with
+              content hashes and a JSON index — not a service that can train on
+              or lock in recordings.
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -268,27 +277,32 @@ const HomePage: NextPage = () => (
     <section className="bg-base-200 py-20">
       <div className="mx-auto w-full max-w-4xl px-5 text-center">
         <div className="text-primary mb-4 text-xs font-bold tracking-[0.18em] uppercase">
-          {PROJECT_TITLE}
+          open.emotiv
         </div>
         <h2 className="m-0 text-3xl font-bold tracking-tight text-balance md:text-4xl">
-          A small prototype with a clear path to evidence
+          Build neurotechnology you can inspect
         </h2>
         <p className="text-base-content/62 mx-auto mt-4 max-w-2xl text-lg">
-          The next step is hardware validation with Emotiv EEG, followed by a
-          compact sham-controlled feasibility study and an open-source release.
+          Use the workstation as it is, connect it to your lab stack, or fork
+          the acquisition and analysis layers into your own open BCI tools.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <a
-            href={APPLY_URL}
+            href={GITHUB_URL}
             target="_blank"
             rel="noreferrer"
             className="btn btn-primary btn-lg">
-            Open grant application
+            Star on GitHub
           </a>
           <a href="#demo" className="btn btn-ghost btn-lg">
             Back to demo
           </a>
         </div>
+        <p className="text-base-content/45 mx-auto mt-7 max-w-2xl text-xs leading-relaxed">
+          open.emotiv is an independent open-source project and is not
+          affiliated with, endorsed by, or a replacement warranty for Emotiv.
+          Emotiv product names belong to their respective owners.
+        </p>
       </div>
     </section>
   </main>

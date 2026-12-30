@@ -2,7 +2,7 @@
 
 import json
 
-from emotive_eeg_desktop.core.study import SelfReport, StudyRegistry
+from open_emotiv.core.study import SelfReport, StudyRegistry
 
 
 def test_create_and_list_participants(tmp_path):

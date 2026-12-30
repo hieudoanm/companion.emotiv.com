@@ -1,4 +1,4 @@
-# Emotive EEG Desktop
+# OpenEmotiv Desktop
 
 Real-time EEG neurofeedback and visualization for attention and flow regulation
 — a PySide6/QtQuick desktop application built as an Emotiv NeuroDiscovery Grant
@@ -33,9 +33,9 @@ architecture notes, and hardware setup.
 
 | Artifact                       | Platform              | Notes                                                               |
 | ------------------------------ | --------------------- | ------------------------------------------------------------------- |
-| `EmotiveEEG-*-macos.dmg`       | macOS (Apple Silicon) | Drag to Applications. Unsigned — right-click → Open on first launch |
-| `EmotiveEEG-*-windows-x64.exe` | Windows x64           | Portable single-file executable, no install required                |
-| `EmotiveEEG-*-windows-x64.msi` | Windows x64           | Per-machine installer with Start Menu shortcut                      |
+| `OpenEmotiv-*-macos.dmg`       | macOS (Apple Silicon) | Drag to Applications. Unsigned — right-click → Open on first launch |
+| `OpenEmotiv-*-windows-x64.exe` | Windows x64           | Portable single-file executable, no install required                |
+| `OpenEmotiv-*-windows-x64.msi` | Windows x64           | Per-machine installer with Start Menu shortcut                      |
 
 Bundles are built by CI on every push to `master` (as workflow artifacts) and
 attached to GitHub Releases on version tags. They are unsigned; Windows
@@ -44,7 +44,7 @@ SmartScreen and macOS Gatekeeper will warn on first launch.
 ### curl installer (builds from source)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hieudoanm/emotive.eeg/master/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/hieudoanm/open.emotiv/master/scripts/install.sh | sh
 ```
 
 ### From source
@@ -52,7 +52,7 @@ curl -fsSL https://raw.githubusercontent.com/hieudoanm/emotive.eeg/master/script
 ```bash
 cd packages/apps/cross/qt
 uv sync --group dev
-uv run emotive-eeg-desktop
+uv run open-emotiv
 ```
 
 The application starts in real-data replay mode. Prerecorded replay validates
@@ -66,7 +66,7 @@ live hardware (Settings → Live Emotiv hardware) for contingent feedback.
   `review`, `stats`, `export`, `spectrogram`, `cortex`)
 - `qt/experiments/` — shipped experiment designs (JSON)
 - `qt/packaging/windows/Product.wxs` — WiX v5 authoring for the MSI installer
-- `qt/emotive-eeg-desktop.spec` — PyInstaller spec shared by all platforms
+- `qt/open-emotiv.spec` — PyInstaller spec shared by all platforms
 - `qt/screenshots/{dark,light}/` — captured themed screenshot series
 - `qt/videos/` — numbered mp4 recordings of the e2e test flows
 

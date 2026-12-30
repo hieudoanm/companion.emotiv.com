@@ -1,6 +1,6 @@
 """Console entry point."""
 
-from emotive_eeg_desktop.app import run
+from open_emotiv.app import run
 
 
 def main() -> int:

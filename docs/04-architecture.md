@@ -3,15 +3,15 @@
 ## Repository layout
 
 ```text
-emotive.eeg/
+open.emotiv/
 ├── packages/
 │   ├── apps/cross/qt/     # PySide6 + QML desktop app (uv project)
-│   │   ├── src/emotive_eeg_desktop/
+│   │   ├── src/open_emotiv/
 │   │   │   ├── core/        # stream.py, metrics.py, viz.py — pure Python
 │   │   │   ├── controllers/ # session.py (QObject bridge), theme.py
 │   │   │   ├── qml/         # Main.qml + components/*
 │   │   │   ├── app.py       # QQmlApplicationEngine + BrainImageProvider
-│   │   │   └── __main__.py  # `emotive-eeg-desktop` entry point
+│   │   │   └── __main__.py  # `open-emotiv` entry point
 │   │   └── tests/           # pytest, offscreen Qt
 │   └── landing/             # Next.js 16 static export → GitHub Pages
 ├── assets/                  # branding SVG→PNG pipeline
@@ -56,6 +56,6 @@ QML views ──► SessionController (QObject) ──► core.metrics ──►
 ## Landing architecture
 
 Next.js App Router, `output: "export"`, Tailwind v4 + daisyUI themes
-(`emotive-eeg-dark` default). Blog posts are build-time Markdown → HTML via
+(`open-emotiv-dark` default). Blog posts are build-time Markdown → HTML via
 `marked` in `src/lib/posts.ts`; pages are prerendered at build time. No
 client-side data fetching — the site is fully static.

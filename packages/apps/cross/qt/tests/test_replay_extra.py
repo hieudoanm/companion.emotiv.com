@@ -3,12 +3,12 @@
 import numpy as np
 import pytest
 
-from emotive_eeg_desktop.core.replay import (
+from open_emotiv.core.replay import (
     ConditionReplay,
     RecordedEEG,
     bundled_recording,
 )
-from emotive_eeg_desktop.core.stream import CHANNELS, StreamConfig
+from open_emotiv.core.stream import CHANNELS, StreamConfig
 
 
 def test_recorded_eeg_rejects_wrong_shape():

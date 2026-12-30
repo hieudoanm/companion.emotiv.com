@@ -6,14 +6,14 @@ import json
 import numpy as np
 import pytest
 
-from emotive_eeg_desktop.core.export import (
+from open_emotiv.core.export import (
     write_channels_tsv,
     write_dataset_description,
     write_edf,
     write_events_tsv,
     write_metrics_csv,
 )
-from emotive_eeg_desktop.core.stream import CHANNELS
+from open_emotiv.core.stream import CHANNELS
 
 
 def test_metrics_csv_roundtrip(tmp_path):

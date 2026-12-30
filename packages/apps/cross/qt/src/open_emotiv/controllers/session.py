@@ -9,38 +9,43 @@ interoperable exports.
 from __future__ import annotations
 
 import json
+import queue
 import time
 from pathlib import Path
 
 import numpy as np
 from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 
-from emotive_eeg_desktop.core.artifacts import ArtifactReport, detect_artifacts
-from emotive_eeg_desktop.core.cortex import CortexError, CortexStream
-from emotive_eeg_desktop.core.experiment import ExperimentSpec, default_spec
-from emotive_eeg_desktop.core.export import (
+from open_emotiv.core.artifacts import ArtifactReport, detect_artifacts
+from open_emotiv.core.cloud import LocalCloudStore
+from open_emotiv.core.cortex import CortexError, CortexStream
+from open_emotiv.core.experiment import ExperimentSpec, default_spec
+from open_emotiv.core.export import (
     write_channels_tsv,
     write_dataset_description,
     write_edf,
     write_events_tsv,
     write_metrics_csv,
 )
-from emotive_eeg_desktop.core.feedback import (
+from open_emotiv.core.feedback import (
     FeedbackConfig,
     FeedbackController,
     FeedbackTarget,
     metric_for_target,
 )
-from emotive_eeg_desktop.core.metrics import MetricsSnapshot, compute_metrics
-from emotive_eeg_desktop.core.preprocessing import RealtimeBandpass, robust_clip
-from emotive_eeg_desktop.core.replay import ConditionReplay
-from emotive_eeg_desktop.core.review import compute_review, render_review_png
-from emotive_eeg_desktop.core.spectrogram import render_spectrogram_png
-from emotive_eeg_desktop.core.stats import session_statistics
-from emotive_eeg_desktop.core.stream import CHANNELS, RingBuffer, StreamConfig
-from emotive_eeg_desktop.core.study import StudyRegistry
-from emotive_eeg_desktop.core.tasks import create_task
-from emotive_eeg_desktop.core.viz import render_brain_png
+from open_emotiv.core.insights import generate_session_insights
+from open_emotiv.core.lsl_outlet import LSLEegOutlet, LSLMetricsOutlet
+from open_emotiv.core.metrics import MetricsSnapshot, compute_metrics
+from open_emotiv.core.osc import OscBridge
+from open_emotiv.core.preprocessing import RealtimeBandpass, robust_clip
+from open_emotiv.core.replay import ConditionReplay
+from open_emotiv.core.review import compute_review, render_review_png
+from open_emotiv.core.spectrogram import render_spectrogram_png
+from open_emotiv.core.stats import session_statistics
+from open_emotiv.core.stream import CHANNELS, RingBuffer, StreamConfig
+from open_emotiv.core.study import StudyRegistry
+from open_emotiv.core.tasks import create_task
+from open_emotiv.core.viz import render_brain_png
 
 MAX_HISTORY = 180
 
@@ -70,10 +75,22 @@ class SessionController(QObject):
         target = FeedbackTarget(self.spec.feedback_target)
         self.feedback = FeedbackController(FeedbackConfig(target=target))
         self._artifact_report = ArtifactReport()
+        self._api_command_queue: queue.Queue[tuple[str, dict]] = queue.Queue()
+        self.api_server = None
+        self.osc = OscBridge.from_environment()
+        self._lsl_eeg_outlet: LSLEegOutlet | None = None
+        self._lsl_metrics_outlet: LSLMetricsOutlet | None = None
+        self._lsl_status = "disabled"
+        self._last_export_files: list[Path] = []
+        self._last_export_session_id = ""
         self._init_state()
         self.timer = QTimer(self)
         self.timer.setInterval(round(self.config.chunk_size / self.config.sampling_rate * 1000))
         self.timer.timeout.connect(self._tick)
+        self.api_timer = QTimer(self)
+        self.api_timer.setInterval(100)
+        self.api_timer.timeout.connect(self._drain_api_commands)
+        self.api_timer.start()
 
     def _init_state(self) -> None:
         self._running = False
@@ -98,6 +115,7 @@ class SessionController(QObject):
         self.task = create_task("cpt")
         self._sham_memory: list[float] = []
         self._review: dict = {}
+        self._insights: dict = {}
         self._review_png = b""
         self._reward = 0.0
         self._feedback_gated = False
@@ -254,6 +272,26 @@ class SessionController(QObject):
     def cortexError(self) -> str:
         return self.cortex_error
 
+    @Property(bool, notify=stateChanged)
+    def oscEnabled(self) -> bool:
+        return self.osc.enabled
+
+    @Property(str, notify=stateChanged)
+    def oscTarget(self) -> str:
+        return self.osc.target
+
+    @Property(bool, notify=stateChanged)
+    def apiEnabled(self) -> bool:
+        return self.api_server is not None and self.api_server.running
+
+    @Property(int, notify=stateChanged)
+    def apiPort(self) -> int:
+        return self.api_server.port if self.api_server is not None else 0
+
+    @Property(str, notify=stateChanged)
+    def lslOutletStatus(self) -> str:
+        return self._lsl_status
+
     @Property(list, notify=metricsChanged)
     def bandPower(self) -> list[dict[str, object]]:
         order = ["delta", "theta", "alpha", "beta", "gamma"]
@@ -338,12 +376,140 @@ class SessionController(QObject):
 
     @Slot(result=str)
     def saveCurrentExperiment(self) -> str:
-        out = Path.home() / "Documents" / "emotive-eeg" / f"experiment-{int(time.time())}.json"
+        out = Path.home() / "Documents" / "open-emotiv" / f"experiment-{int(time.time())}.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         self.spec.save(out)
         self._status = f"Experiment design saved to {out}"
         self.stateChanged.emit()
         return str(out)
+
+    # -- open platform integrations ----------------------------------------------
+
+    def api_status(self) -> dict:
+        return {
+            "running": self._running,
+            "completed": self._completed,
+            "status": self._status,
+            "source": self.source_kind,
+            "experiment": self.spec.name,
+            "participant": self.participant_id or "anonymous",
+            "elapsed": round(self._stream_time, 3),
+            "phase": self._phase()[1].key,
+            "integrations": {
+                "osc": {"enabled": self.osc.enabled, "target": self.osc.target},
+                "lsl_outlet": self._lsl_status,
+                "api": self.apiEnabled,
+            },
+        }
+
+    def api_metrics(self) -> dict:
+        return {
+            "time": round(self._stream_time, 3),
+            "attention": self._snapshot.attention,
+            "flow": self._snapshot.flow,
+            "cognitive_load": self._snapshot.cognitive_load,
+            "relaxation": self._snapshot.relaxation,
+            "signal_quality": self._quality,
+            "artifact": self._artifact_report.artifact,
+            "reward": round(self._reward, 4),
+            "band_power": dict(self._snapshot.band_power),
+        }
+
+    def api_events(self, limit: int) -> list[dict]:
+        return list(self._events[-limit:])
+
+    def start_api(self, host: str = "127.0.0.1", port: int = 8765, token: str | None = None):
+        """Start the localhost API; returns the server for tests/embedders."""
+        from open_emotiv.core.api import OpenEmotivApiServer
+
+        if self.api_server is not None:
+            self.api_server.stop()
+        self.api_server = OpenEmotivApiServer(
+            self.api_status,
+            self.api_metrics,
+            self.api_events,
+            self._api_command_queue,
+            host=host,
+            port=port,
+            token=token,
+        )
+        self.api_server.start()
+        self._status = f"Local API listening on {self.api_server.url}"
+        self.stateChanged.emit()
+        return self.api_server
+
+    @Slot(result=int)
+    def enableLocalApi(self) -> int:
+        try:
+            return self.start_api().port
+        except OSError as exc:
+            self._status = f"API startup failed: {exc}"
+            self.stateChanged.emit()
+            return 0
+
+    @Slot()
+    def disableLocalApi(self) -> None:
+        if self.api_server is not None:
+            self.api_server.stop()
+            self.api_server = None
+            self._status = "Local API disabled"
+            self.stateChanged.emit()
+
+    @Slot(str, int)
+    def configureOsc(self, host: str, port: int) -> None:
+        self.osc.configure(host, port, enabled=True)
+        self._status = f"OSC metrics streaming to {self.osc.target}"
+        self.stateChanged.emit()
+
+    @Slot()
+    def disableOsc(self) -> None:
+        self.osc.enabled = False
+        self._status = "OSC streaming disabled"
+        self.stateChanged.emit()
+
+    @Slot(result=bool)
+    def enableLSLOutlets(self) -> bool:
+        try:
+            self._lsl_eeg_outlet = LSLEegOutlet(self.config.sampling_rate)
+            self._lsl_metrics_outlet = LSLMetricsOutlet()
+        except RuntimeError as exc:
+            self._lsl_status = "unavailable"
+            self._status = f"LSL outlets: {exc}"
+            self.stateChanged.emit()
+            return False
+        self._lsl_status = "streaming"
+        self._status = "LSL EEG and metric outlets streaming"
+        self.stateChanged.emit()
+        return True
+
+    @Slot()
+    def disableLSLOutlets(self) -> None:
+        self._lsl_eeg_outlet = None
+        self._lsl_metrics_outlet = None
+        self._lsl_status = "disabled"
+        self._status = "LSL outlets disabled"
+        self.stateChanged.emit()
+
+    def _drain_api_commands(self) -> None:
+        while True:
+            try:
+                action, payload = self._api_command_queue.get_nowait()
+            except queue.Empty:
+                return
+            if action == "session/start":
+                self.startExperiment()
+            elif action == "session/stop":
+                self.stop()
+            elif action == "marker":
+                self._events.append(
+                    {
+                        "time": round(self._stream_time, 3),
+                        "type": "marker",
+                        "phase": self._phase()[1].key,
+                        "label": str(payload.get("label", "external_marker")),
+                        "payload": payload,
+                    }
+                )
 
     # -- hardware ----------------------------------------------------------------
 
@@ -492,7 +658,7 @@ class SessionController(QObject):
 
     @Slot(result=str)
     def exportSession(self) -> str:
-        out_dir = Path.home() / "Documents" / "emotive-eeg"
+        out_dir = Path.home() / "Documents" / "open-emotiv"
         if self.participant_id:
             out_dir = out_dir / self.participant_id
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -515,6 +681,9 @@ class SessionController(QObject):
         except ValueError:
             pass
         statistics = session_statistics(self._metric_rows, self._events)
+        insights = self._insights or generate_session_insights(
+            self._metric_rows, self._events, self.task.summary() if self.task else {}
+        )
         review = compute_review(
             self._metric_rows, self._events, self.task.summary() if self.task else {}
         )
@@ -546,6 +715,7 @@ class SessionController(QObject):
             },
             "task": self.task.summary() if self.task else {},
             "statistics": statistics,
+            "insights": insights,
             "review": review,
             "metrics": self._metric_rows,
             "arrays_file": f"{stem.name}.npz",
@@ -554,12 +724,43 @@ class SessionController(QObject):
         }
         path = Path(f"{stem}.json")
         path.write_text(json.dumps(payload, indent=2))
+        exported = [
+            path,
+            Path(f"{stem}.npz"),
+            Path(f"{stem}-metrics.csv"),
+            Path(f"{stem}-events.tsv"),
+            Path(f"{stem}-channels.tsv"),
+            Path(f"{stem}-review.png"),
+        ]
+        if edf_file:
+            exported.append(Path(f"{stem}.edf"))
+        self._last_export_files = [candidate for candidate in exported if candidate.is_file()]
+        self._last_export_session_id = stem.name
         if self.participant_id:
             self.registry.record_session(self.participant_id, path.name)
             self.studyChanged.emit()
         self._status = f"Exported experiment to {path}"
         self.stateChanged.emit()
         return str(path)
+
+    @Slot(result=str)
+    def publishLastExport(self) -> str:
+        """Publish the most recent export into the user-controlled open cloud folder."""
+        if not self._last_export_files:
+            self._status = "Export a session before publishing"
+            self.stateChanged.emit()
+            return ""
+        try:
+            published = LocalCloudStore().publish(
+                self._last_export_files, session_id=self._last_export_session_id
+            )
+        except (OSError, ValueError) as exc:
+            self._status = f"Open cloud publish failed: {exc}"
+            self.stateChanged.emit()
+            return ""
+        self._status = f"Published session to open cloud folder: {published['path']}"
+        self.stateChanged.emit()
+        return str(published["path"])
 
     # -- review / analysis -----------------------------------------------------
 
@@ -595,6 +796,30 @@ class SessionController(QObject):
                 }
             )
         return rows
+
+    @Property(list, notify=reviewUpdated)
+    def insightModel(self) -> list[dict[str, object]]:
+        metrics = self._insights.get("performance_metrics", {})
+        labels = {
+            "attention": "Attention",
+            "engagement": "Engagement",
+            "interest": "Interest",
+            "excitement": "Excitement",
+            "stress": "Stress",
+            "relaxation": "Relaxation",
+        }
+        return [
+            {"key": key, "label": labels.get(key, key.title()), "value": value}
+            for key, value in metrics.items()
+        ]
+
+    @Property(list, notify=reviewUpdated)
+    def insightSummary(self) -> list[str]:
+        return list(self._insights.get("summary", []))
+
+    @Property(str, notify=reviewUpdated)
+    def insightMethod(self) -> str:
+        return str(self._insights.get("method", ""))
 
     @Property(list, notify=reviewUpdated)
     def reviewInsights(self) -> list[str]:
@@ -693,6 +918,9 @@ class SessionController(QObject):
         self._review = compute_review(
             self._metric_rows, self._events, self.task.summary() if self.task else {}
         )
+        self._insights = generate_session_insights(
+            self._metric_rows, self._events, self.task.summary() if self.task else {}
+        )
         self._review_png = render_review_png(
             self._metric_rows, self._events, dark=self._figure_dark()
         )
@@ -708,6 +936,7 @@ class SessionController(QObject):
     def _tick(self) -> None:
         if self._completed:
             return
+        self._drain_api_commands()
         now = time.monotonic()
         if self._session_wall_start is None:
             self._session_wall_start = now
@@ -720,6 +949,12 @@ class SessionController(QObject):
         self._raw_chunks.append(raw_chunk.copy())
         chunk = self.filter.process(raw_chunk)
         self.buffer.append(chunk)
+        if self._lsl_eeg_outlet is not None:
+            try:
+                self._lsl_eeg_outlet.push_chunk(chunk)
+            except Exception:
+                self._lsl_eeg_outlet = None
+                self._lsl_status = "error"
         self._stream_time += len(chunk) / self.config.sampling_rate
         window = self.buffer.window(self.config.sampling_rate * 4)
         self._artifact_report = detect_artifacts(window, self.config.sampling_rate)
@@ -745,6 +980,14 @@ class SessionController(QObject):
         )
         self._reward = fb_state.reward
         self._feedback_gated = fb_state.gated
+        try:
+            self.osc.send_metrics(self._snapshot, self._quality, self._reward)
+            if self._lsl_metrics_outlet is not None:
+                self._lsl_metrics_outlet.push(self._snapshot, self._quality, self._reward)
+        except Exception:
+            self._lsl_metrics_outlet = None
+            if self._lsl_status == "streaming":
+                self._lsl_status = "error"
         if phase.feedback and not phase.sham:
             self._sham_memory.append(fb_state.reward)
             if len(self._sham_memory) > 480:

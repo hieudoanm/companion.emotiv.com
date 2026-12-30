@@ -1,6 +1,6 @@
 """Local-first participant registry and session store.
 
-Data stays on the researcher's machine under ~/Documents/emotive-eeg/study.
+Data stays on the researcher's machine under ~/Documents/open-emotiv/study.
 Participant identifiers are pseudonymous labels, never personal data.
 """
 
@@ -15,7 +15,7 @@ from pathlib import Path
 
 def default_study_dir() -> Path:
     """Study root — resolved lazily so tests and embedders can redirect home."""
-    return Path.home() / "Documents" / "emotive-eeg" / "study"
+    return Path.home() / "Documents" / "open-emotiv" / "study"
 
 
 @dataclass

@@ -1,6 +1,6 @@
 """Sustained-attention task tests."""
 
-from emotive_eeg_desktop.core.task import SustainedAttentionTask
+from open_emotiv.core.task import SustainedAttentionTask
 
 
 def test_task_sequence_is_deterministic_and_balanced():

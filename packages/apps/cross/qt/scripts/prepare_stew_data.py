@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "src" / "emotive_eeg_desktop" / "data"
+OUT = ROOT / "src" / "open_emotiv" / "data"
 BASE = "https://huggingface.co/datasets/monster-monash/STEW/resolve/main"
 NPY_URL = f"{BASE}/STEW_X.npy"
 HEADER_BYTES = 128

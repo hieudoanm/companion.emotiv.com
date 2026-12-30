@@ -1,6 +1,6 @@
 """Statistical summary tests."""
 
-from emotive_eeg_desktop.core.stats import (
+from open_emotiv.core.stats import (
     baseline_contrasts,
     cohens_d,
     correlation,

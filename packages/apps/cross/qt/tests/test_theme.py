@@ -2,10 +2,10 @@
 
 import numpy as np
 
-from emotive_eeg_desktop.controllers.theme import DARK, LIGHT, PALETTES, Theme
-from emotive_eeg_desktop.core.review import render_review_png
-from emotive_eeg_desktop.core.spectrogram import render_spectrogram_png
-from emotive_eeg_desktop.core.viz import render_brain_png
+from open_emotiv.controllers.theme import DARK, LIGHT, PALETTES, Theme
+from open_emotiv.core.review import render_review_png
+from open_emotiv.core.spectrogram import render_spectrogram_png
+from open_emotiv.core.viz import render_brain_png
 
 
 def test_palettes_have_matching_keys():
@@ -70,14 +70,14 @@ def test_mode_persists_across_instances(monkeypatch, tmp_path):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     Theme().setMode("light")
     assert Theme().mode == "light"
-    assert (tmp_path / "Documents" / "emotive-eeg" / "settings.json").exists()
+    assert (tmp_path / "Documents" / "open-emotiv" / "settings.json").exists()
 
 
 def test_corrupt_settings_fall_back_to_dark(monkeypatch, tmp_path):
     from pathlib import Path
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    path = tmp_path / "Documents" / "emotive-eeg" / "settings.json"
+    path = tmp_path / "Documents" / "open-emotiv" / "settings.json"
     path.parent.mkdir(parents=True)
     path.write_text("not json")
     assert Theme().mode == "dark"

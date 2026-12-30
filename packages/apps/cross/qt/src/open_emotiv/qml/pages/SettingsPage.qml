@@ -161,6 +161,52 @@ RowLayout {
                 }
             }
 
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: integrationCol.implicitHeight + 20
+                radius: 10
+                color: theme.surfaceAlt
+                border.width: 1
+                border.color: theme.border
+                Column {
+                    id: integrationCol
+                    anchors.fill: parent
+                    anchors.margins: 10
+                    spacing: 7
+                    Text { text: "Open integrations"; color: theme.text; font.pixelSize: 12; font.weight: Font.DemiBold }
+                    RowLayout {
+                        width: parent.width
+                        spacing: 7
+                        ActionButton {
+                            Layout.preferredWidth: 64
+                            text: session.apiEnabled ? "API on" : "API"
+                            onClicked: session.apiEnabled ? session.disableLocalApi() : session.enableLocalApi()
+                        }
+                        Text { text: session.apiEnabled ? "localhost:" + session.apiPort : "local JSON API off"; color: theme.textMuted; font.pixelSize: 10; Layout.fillWidth: true; elide: Text.ElideRight }
+                    }
+                    RowLayout {
+                        width: parent.width
+                        spacing: 7
+                        ActionButton {
+                            Layout.preferredWidth: 64
+                            text: session.oscEnabled ? "OSC on" : "OSC"
+                            onClicked: session.oscEnabled ? session.disableOsc() : session.configureOsc("127.0.0.1", 57120)
+                        }
+                        Text { text: session.oscEnabled ? session.oscTarget : "OSC metrics off"; color: theme.textMuted; font.pixelSize: 10; Layout.fillWidth: true; elide: Text.ElideRight }
+                    }
+                    RowLayout {
+                        width: parent.width
+                        spacing: 7
+                        ActionButton {
+                            Layout.preferredWidth: 64
+                            text: session.lslOutletStatus === "streaming" ? "LSL on" : "LSL"
+                            onClicked: session.lslOutletStatus === "streaming" ? session.disableLSLOutlets() : session.enableLSLOutlets()
+                        }
+                        Text { text: "outlets: " + session.lslOutletStatus; color: theme.textMuted; font.pixelSize: 10; Layout.fillWidth: true; elide: Text.ElideRight }
+                    }
+                }
+            }
+
             Item { Layout.fillHeight: true }
 
             Text {

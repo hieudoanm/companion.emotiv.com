@@ -2,9 +2,9 @@
 
 import numpy as np
 
-from emotive_eeg_desktop.core.preprocessing import RealtimeBandpass, robust_clip
-from emotive_eeg_desktop.core.replay import ConditionReplay, bundled_recording
-from emotive_eeg_desktop.core.stream import CHANNELS, StreamConfig
+from open_emotiv.core.preprocessing import RealtimeBandpass, robust_clip
+from open_emotiv.core.replay import ConditionReplay, bundled_recording
+from open_emotiv.core.stream import CHANNELS, StreamConfig
 
 
 def test_bundled_stew_recording_contract():

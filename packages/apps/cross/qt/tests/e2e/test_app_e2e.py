@@ -14,7 +14,7 @@ import pytest
 from PySide6.QtCore import QUrl
 from PySide6.QtQml import QQmlComponent
 
-from emotive_eeg_desktop.app import build_engine
+from open_emotiv.app import build_engine
 
 from .recording import TestRecorder
 
@@ -78,7 +78,7 @@ class TestBoot:
     def test_every_qml_file_parses(self, qapp):
         from PySide6.QtQml import QQmlEngine
 
-        qml_dir = Path(__file__).parents[2] / "src" / "emotive_eeg_desktop" / "qml"
+        qml_dir = Path(__file__).parents[2] / "src" / "open_emotiv" / "qml"
         engine = QQmlEngine()
         failures = []
         for qml_file in sorted(qml_dir.rglob("*.qml")):
@@ -117,7 +117,7 @@ class TestLiveSessionFlow:
         assert not session.running
 
     def test_full_experiment_completes_and_reviews(self, app_session, qtbot):
-        from emotive_eeg_desktop.core.experiment import ExperimentPhase, ExperimentSpec
+        from open_emotiv.core.experiment import ExperimentPhase, ExperimentSpec
 
         _, _, session, tmp_path = app_session
         session.spec = ExperimentSpec(
@@ -138,7 +138,7 @@ class TestLiveSessionFlow:
         assert keys
 
     def test_export_produces_all_artifacts(self, app_session, qtbot):
-        from emotive_eeg_desktop.core.experiment import ExperimentPhase, ExperimentSpec
+        from open_emotiv.core.experiment import ExperimentPhase, ExperimentSpec
 
         _, _, session, tmp_path = app_session
         session.createParticipant("e2e-user")
@@ -151,7 +151,7 @@ class TestLiveSessionFlow:
         assert session.completed
         result = session.exportSession()
         assert "exported" in result.lower() or result
-        out_dir = tmp_path / "Documents" / "emotive-eeg" / "P-e2e-user"
+        out_dir = tmp_path / "Documents" / "open-emotiv" / "P-e2e-user"
         files = {p.name for p in out_dir.glob("*")}
         assert any(name.endswith(".json") and "neurofeedback" in name for name in files)
         assert any(name.endswith(".npz") for name in files)
@@ -186,7 +186,7 @@ class TestSettingsFlow:
         _, _, session, tmp_path = app_session
         session.createParticipant("alpha")
         assert session.participantId == "P-alpha"
-        registry = tmp_path / "Documents" / "emotive-eeg" / "study" / "participants.json"
+        registry = tmp_path / "Documents" / "open-emotiv" / "study" / "participants.json"
         assert registry.exists()
 
     def test_load_experiment_from_disk(self, app_session, qtbot):
@@ -213,7 +213,7 @@ class TestSettingsFlow:
 
 class TestTaskInteraction:
     def test_cpt_responses_register_as_events(self, app_session, qtbot):
-        from emotive_eeg_desktop.core.experiment import ExperimentPhase, ExperimentSpec
+        from open_emotiv.core.experiment import ExperimentPhase, ExperimentSpec
 
         _, _, session, _ = app_session
         session.spec = ExperimentSpec(
@@ -232,7 +232,7 @@ class TestTaskInteraction:
         assert session.running or session.completed
 
     def test_sham_phase_replays_reward_trajectory(self, app_session, qtbot):
-        from emotive_eeg_desktop.core.experiment import ExperimentPhase, ExperimentSpec
+        from open_emotiv.core.experiment import ExperimentPhase, ExperimentSpec
 
         _, _, session, _ = app_session
         session.spec = ExperimentSpec(
@@ -275,7 +275,7 @@ class TestThemeSwitching:
         engine, controllers, session, _ = app_session
         controllers_theme = controllers["theme"]
         controllers_theme.setMode("light")
-        from emotive_eeg_desktop.controllers.theme import load_mode
+        from open_emotiv.controllers.theme import load_mode
 
         assert load_mode() == "light"
         controllers_theme.setMode("dark")

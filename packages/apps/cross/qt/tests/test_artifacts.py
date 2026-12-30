@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from emotive_eeg_desktop.core.artifacts import channel_quality, detect_artifacts
-from emotive_eeg_desktop.core.stream import CHANNELS
+from open_emotiv.core.artifacts import channel_quality, detect_artifacts
+from open_emotiv.core.stream import CHANNELS
 
 FS = 128
 

@@ -37,10 +37,10 @@ Rules:
 ## Landing (`packages/landing`)
 
 ```bash
-pnpm --filter @emotive-eeg/landing lint
-pnpm --filter @emotive-eeg/landing typecheck
-pnpm --filter @emotive-eeg/landing test     # vitest
-pnpm --filter @emotive-eeg/landing build    # static export → out/
+pnpm --filter @open-emotiv/landing lint
+pnpm --filter @open-emotiv/landing typecheck
+pnpm --filter @open-emotiv/landing test     # vitest
+pnpm --filter @open-emotiv/landing build    # static export → out/
 ```
 
 - vitest covers `src/lib/posts.ts` (frontmatter parsing, slug/reading-time

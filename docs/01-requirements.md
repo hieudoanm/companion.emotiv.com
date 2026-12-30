@@ -11,8 +11,18 @@
 | FR-5 | Derive four 0–100 indices: attention, flow, cognitive load, relaxation — each a documented formula over band power                                  |
 | FR-6 | Render live multi-channel traces, per-band bars, attention/flow history, and a cortical activation map (Matplotlib → PNG → QML image provider)      |
 | FR-7 | Run a timed baseline/feedback/rest/transfer experiment with a continuous-performance task, event markers, baseline calibration, and JSON/NPZ export |
-| FR-8 | Landing site: static export, proposal + blog (Markdown in `packages/landing/blog/`), GitHub Pages deploy                                            |
+| FR-8 | Landing site: static export, open platform overview + blog (Markdown in `packages/landing/blog/`), GitHub Pages deploy                              |
 | FR-9 | Install paths: `install-local.sh` (uv tool / source run) and `install.sh` (curl → tarball → local install)                                          |
+
+## Open platform requirements
+
+| ID    | Requirement                                                                                     |
+| ----- | ----------------------------------------------------------------------------------------------- |
+| OPR-1 | Expose status, metrics, events, markers, and queued session control through a loopback JSON API |
+| OPR-2 | Emit performance metrics and command events through OSC without a proprietary bridge            |
+| OPR-3 | Provide optional LSL EEG and metric outlets in addition to the LSL input boundary               |
+| OPR-4 | Store published exports in a portable content-hashed archive controlled by the user             |
+| OPR-5 | Include transparent insight methods and confidence metadata in session exports                  |
 
 ## Non-functional requirements
 
@@ -29,7 +39,7 @@
 ## Constraints
 
 - PySide6/QtQuick only — no second GUI framework.
-- Band-power heuristics are _estimates_, not clinical measurements; the UI
-  and docs must not imply medical validity.
-- The acquisition boundary must stay swappable: adding Cortex SDK later
-  must not touch metrics or QML.
+- Band-power heuristics are _estimates_, not clinical measurements; the UI and
+  docs must not imply medical validity.
+- The acquisition boundary must stay swappable: adding another hardware or
+  network source must not touch metrics or QML.

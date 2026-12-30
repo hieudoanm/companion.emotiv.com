@@ -5,13 +5,13 @@ from pathlib import Path
 
 import numpy as np
 
-from emotive_eeg_desktop.app import BrainImageProvider
-from emotive_eeg_desktop.controllers.session import SessionController
+from open_emotiv.app import BrainImageProvider
+from open_emotiv.controllers.session import SessionController
 
 
 def test_experiment_transitions_and_baseline(qapp, monkeypatch):
     monkeypatch.setattr(
-        "emotive_eeg_desktop.controllers.session.render_brain_png", lambda *_args, **_k: b""
+        "open_emotiv.controllers.session.render_brain_png", lambda *_args, **_k: b""
     )
     ctl = SessionController(BrainImageProvider())
     ctl.startExperiment()

@@ -1,65 +1,61 @@
 # 02 — Features
 
-## Desktop app (`packages/apps/cross/qt`)
+## Desktop workstation
 
-### Live signal view
+### Recording and review
 
-- 8 stacked channel traces scrolling in real time (QML `EegCanvas`), fed by
-  `SessionController.channelSeries`.
-- 14-electrode EPOC-X montage ordering preserved end to end (`AF3 … AF4`).
+- Live Emotiv Cortex acquisition with contact/battery telemetry.
+- Hardware-free replay of bundled 14-channel EPOC recordings and deterministic
+  synthetic input.
+- Multichannel EEG traces, band-power bars, signal-quality and artifact flags.
+- Event/phase markers and acquisition cadence/jitter/drift instrumentation.
+- Export to JSON, NPZ, CSV, BIDS-like TSV, EDF, and review PNG.
 
-### Neurofeedback indices
+### Experiments
 
-Four 0–100 scores computed every window by `core.metrics.compute_metrics`:
+- Versioned JSON experiment designs with phases, feedback flags, task types,
+  conditions, and sham arms.
+- go/no-go CPT, 2-back working memory, and visual oddball tasks.
+- Pseudonymous participant registry and per-participant session grouping.
+- Baseline-normalized closed-loop feedback with adaptive thresholds and artifact
+  gating.
 
-| Index          | Meaning                              | Dominant inputs                                                |
-| -------------- | ------------------------------------ | -------------------------------------------------------------- |
-| Attention      | Engaged processing vs. idling        | frontal beta/(alpha+theta) ratio, sigmoid-scaled               |
-| Flow           | Deep-effortless-engagement composite | relaxed-focus term + occipital/frontal alpha modulation + beta |
-| Cognitive load | Mental effort / overload             | frontal theta share + gamma                                    |
-| Relaxation     | Alpha dominance                      | alpha/(alpha+beta+0.35·theta)                                  |
+### Visualization
 
-Each `MetricCard` shows the current value; `LineChart`s show attention and flow
-history over the session.
+- Sensor-informed 3D scalp topography rendered in real time.
+- Scrolling frontal/posterior time-frequency spectrograms.
+- Session trend and post-session phase-shaded statistical review.
+- Light and dark themes shared by QML and Python-rendered figures.
 
-### Band breakdown
+### Insights
 
-`BandBars` shows relative power per band (delta→gamma) as proportions of the
-window spectrum — always sums to ~1, making comparisons across sessions
-meaningful.
+- Attention, flow, cognitive load, and relaxation indices are computed from
+  documented relative band-power heuristics.
+- Export includes Studio-style attention, engagement, interest, excitement,
+  stress, and relaxation summaries, plus method and confidence metadata.
+- These are transparent research heuristics, not proprietary or clinical
+  performance metrics.
 
-### Cortical activation map
+## Open integration surface
 
-`core.viz.render_brain_png` rasterizes a scalp/cortical activation view from
-per-channel engagement power via Matplotlib; `BrainImageProvider` serves the PNG
-into QML. Regenerated on a throttled cadence, never per frame.
+- **JSON API** — loopback localhost endpoints for status, metrics, events,
+  markers, and queued session control.
+- **OSC** — metric and mental-command output for creative coding, music,
+  visuals, and custom BCI applications.
+- **LSL** — input boundary plus optional EEG and metric outlets for lab
+  synchronization.
+- **Portable cloud** — content-hashed local archive with optional replication
+  through user-controlled sync backends.
 
-### Session control
+## Landing site
 
-Start (demo stream), stop, reset; elapsed timer; status line surfaces stream
-errors instead of freezing on stale data.
+- Static-export Next.js site describing platform capabilities, architecture,
+  privacy posture, validation limits, and source links.
+- Markdown blog pipeline and monochrome light/dark themes.
 
-## Landing (`packages/landing`)
+## Non-goals and guardrails
 
-- Single-page proposal site: hero, live demo visual (canvas-simulated EEG),
-  features, method, roadmap, proposal summary, CTA.
-- `/blog` index + `/blog/[slug]` posts rendered from
-  `packages/landing/blog/*.md` (optional frontmatter, reading time).
-- Monochrome daisyUI themes (`emotive-eeg-dark` default, `emotive-eeg-light`),
-  fully rounded controls, flat depth.
-
-## Acquisition backends
-
-| Backend        | Status                   | Notes                                                             |
-| -------------- | ------------------------ | ----------------------------------------------------------------- |
-| `SyntheticEEG` | default                  | Deterministic seeded signal with plausible band structure         |
-| `LSLStream`    | optional (`pylsl` extra) | First resolved `type=EEG` LSL stream; Cortex exposes LSL natively |
-| Cortex SDK     | planned                  | Direct `cortex` package integration post-grant                    |
-
-## Edge interactions
-
-- App launched with a file path / headless CI: `QT_QPA_PLATFORM=offscreen` keeps
-  tests headless (set in `tests/conftest.py`).
-- LSL requested but `pylsl` missing → `RuntimeError` with install hint, surfaced
-  as app status — never a crash.
-- Blog file under 50 words → skipped by the index (placeholder guard).
+- No opaque cloud inference or account requirement.
+- No medical/diagnostic claims.
+- No representation of scalp topography as inverse source localization.
+- No description of prerecorded replay as contingent neurofeedback.

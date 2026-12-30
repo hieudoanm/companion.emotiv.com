@@ -1,6 +1,7 @@
-# Emotive EEG Desktop (Qt)
+# OpenEmotiv Desktop (Qt)
 
-PySide6 + QtQuick/QML desktop prototype for real-time EEG neurofeedback.
+PySide6 + QtQuick/QML open EEG workstation for recording, experiments,
+visualization, local insights, and API/OSC/LSL interoperability.
 
 ## Commands
 
@@ -9,7 +10,7 @@ uv sync --group dev
 uv run pytest
 uv run ruff check .
 uv run python scripts/run_benchmarks.py
-uv run emotive-eeg-desktop
+uv run open-emotiv
 QT_QPA_PLATFORM=offscreen uv run python scripts/screenshot.py
 ```
 
@@ -42,7 +43,12 @@ QT_QPA_PLATFORM=offscreen uv run python scripts/screenshot.py
 - `core/benchmarks.py` — reproducible validation benchmarks.
 - `core/metrics.py` — spectral band power and explainable
   attention/flow/load/relaxation indices.
-- `core/viz.py` — Python/matplotlib scalp and stylized cortical visualization.
+- `core/viz.py` — Python/matplotlib sensor-informed 3D scalp visualization.
+- `core/api.py` — loopback JSON API; commands are queued onto the GUI thread.
+- `core/osc.py` — dependency-free OSC UDP metric/command output.
+- `core/lsl_outlet.py` — optional LSL EEG/metric outlets (`pylsl` extra).
+- `core/cloud.py` — content-hashed local archive and user-controlled sync.
+- `core/insights.py` — transparent local session insight heuristics.
 - `controllers/session.py` — real-time session state exposed to QML.
 - `qml/` — Linear-inspired QtQuick interface (Live/Analysis/Settings pages);
   scientific logic must not move into QML.

@@ -58,13 +58,13 @@ jobs:
       - name: Download macOS artifact
         uses: actions/download-artifact@v8.0.2
         with:
-          name: emotive-eeg-desktop-macos-dmg
+          name: open-emotiv-macos-dmg
           path: artifacts
 
       - name: Download Windows artifacts
         uses: actions/download-artifact@v8.0.2
         with:
-          name: emotive-eeg-desktop-windows
+          name: open-emotiv-windows
           path: artifacts
 
       - name: Create release
@@ -73,18 +73,18 @@ jobs:
         run: |
           ls -la artifacts/
           cat > release-notes.md <<'NOTES'
-          ## Emotive EEG Desktop ${{ needs.verify.outputs.version }}
+          ## OpenEmotiv Desktop ${{ needs.verify.outputs.version }}
 
           | Artifact | Platform | Notes |
           |---|---|---|
-          | `EmotiveEEG-*-macos.dmg` | macOS (Apple Silicon) | Drag to Applications; unsigned — right-click, then Open on first launch |
-          | `EmotiveEEG-*-windows-x64.exe` | Windows x64 | Portable single-file executable, no install required |
-          | `EmotiveEEG-*-windows-x64.msi` | Windows x64 | Per-machine installer with Start Menu shortcut |
+          | `OpenEmotiv-*-macos.dmg` | macOS (Apple Silicon) | Drag to Applications; unsigned — right-click, then Open on first launch |
+          | `OpenEmotiv-*-windows-x64.exe` | Windows x64 | Portable single-file executable, no install required |
+          | `OpenEmotiv-*-windows-x64.msi` | Windows x64 | Per-machine installer with Start Menu shortcut |
 
           All bundles include the QML application, the bundled STEW validation
           recordings, and the shipped experiment designs. Artifacts are unsigned;
           see `packages/apps/desktop/README.md` for first-launch notes.
           NOTES
           gh release create "${GITHUB_REF_NAME}" artifacts/* \
-            --title "Emotive EEG Desktop ${GITHUB_REF_NAME}" \
+            --title "OpenEmotiv Desktop ${GITHUB_REF_NAME}" \
             --notes-file release-notes.md

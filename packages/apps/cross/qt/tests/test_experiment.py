@@ -1,7 +1,7 @@
 """Experiment protocol and benchmark validation tests."""
 
-from emotive_eeg_desktop.core.benchmarks import run_benchmarks
-from emotive_eeg_desktop.core.experiment import PROTOCOL, TOTAL_DURATION, phase_at
+from open_emotiv.core.benchmarks import run_benchmarks
+from open_emotiv.core.experiment import PROTOCOL, TOTAL_DURATION, phase_at
 
 
 def test_protocol_phase_order_and_duration():

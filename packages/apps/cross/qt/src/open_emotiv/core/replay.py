@@ -7,9 +7,9 @@ from pathlib import Path
 
 import numpy as np
 
-from emotive_eeg_desktop.core.stream import CHANNELS, StreamConfig
+from open_emotiv.core.stream import CHANNELS, StreamConfig
 
-DATA_PACKAGE = "emotive_eeg_desktop.data"
+DATA_PACKAGE = "open_emotiv.data"
 
 
 class RecordedEEG:

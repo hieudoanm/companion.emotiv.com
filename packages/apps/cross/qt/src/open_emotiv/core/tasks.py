@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from emotive_eeg_desktop.core.task import SustainedAttentionTask
+from open_emotiv.core.task import SustainedAttentionTask
 
 
 class NBackTask:

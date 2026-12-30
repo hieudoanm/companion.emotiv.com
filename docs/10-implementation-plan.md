@@ -1,47 +1,41 @@
 # 10 — Implementation plan
 
-## Done (prototype)
+## Implemented foundation
 
-- [x] Real 14-channel Emotiv EPOC validation recordings at 128 Hz (`core.replay`, STEW/CC-BY)
-- [x] Deterministic synthetic stream retained for controlled tests (`core.stream`)
-- [x] Ring buffer + LSL backend boundary (`pylsl` optional)
-- [x] Causal 1–45 Hz filtering, robust artifact clipping, and signal-quality estimation
-- [x] Relative band power (delta→gamma) + four explainable indices
-      (`core.metrics`)
-- [x] QML UI: traces, metric cards, band bars, history charts, cortical map
-- [x] Timed experiment protocol with continuous-performance task, baseline calibration, event markers, and JSON/NPZ export
-- [x] Reproducible validation benchmark report (`scripts/run_benchmarks.py`)
-- [x] Landing: proposal site, monochrome themes, `/blog` Markdown pipeline
-- [x] Repo scaffold: pnpm+turbo workspace, husky/commitlint, CI, assets
-      pipeline, install scripts
+- [x] Acquisition boundary, deterministic synthetic source, real-data replay,
+      and optional LSL input.
+- [x] Live Emotiv Cortex API client with hardware-free scripted-transport tests.
+- [x] Real-time filtering, artifact detection, band-power metrics, feedback
+      control, timing instrumentation, and benchmarking.
+- [x] Versioned JSON experiment designs, CPT/n-back/oddball tasks, sham
+      feedback, participants, statistics, and review rendering.
+- [x] Open export formats: JSON, NPZ, CSV, BIDS-like TSV, EDF, PNG.
+- [x] Sensor-informed 3D scalp visualization and spectrogram.
+- [x] Localhost JSON API with queued commands and external markers.
+- [x] Dependency-free OSC metric/command output.
+- [x] Optional LSL EEG and metrics outlets.
+- [x] Local-first content-hashed session archive and folder replication.
+- [x] Static product landing site and blog.
 
-## Next (grant-funded)
+## Near-term engineering
 
-- [ ] **Cortex/LSL live validation** — bind a real EPOC X via LSL, verify
-      signal quality, impedance handling, chunk alignment (target: month 2)
-- [ ] **Pilot study** — within-subjects n≈12–20; flow-inducing /
-      overloaded / relaxed conditions + experience sampling; correlate
-      indices with self-report (months 3–5)
-- [ ] **Usability evaluation** — wear-time tolerance, perceived
-      distraction, signal-quality degradation over 60+ min sessions
-- [ ] **Cortex SDK backend** — direct `cortex` integration if LSL
-      throughput/latency proves limiting
-- [ ] **Artifact handling** — stronger bad-channel/blink rejection or ICA before
-      band power (documented, not ML)
+- [ ] Rich visual experiment designer for media stimuli and timeline editing.
+- [ ] Persist integration settings across launches.
+- [ ] Signed/notarized desktop bundles and release automation polish.
+- [ ] Optional end-to-end encryption for archives before folder replication.
+- [ ] Headless CLI session runner for laboratory automation.
 
-## Later
+## Validation roadmap
 
-- [ ] Adaptive neurofeedback loop (index → task/break suggestion)
-- [ ] Larger clinical-adjacent attention-regulation studies
-- [ ] Optional trained model _alongside_ the heuristic indices — only if
-      pilot data justifies it, and only as a clearly-labeled second
-      opinion
+- [ ] Live-hardware eyes-open/eyes-closed alpha validation on supported
+      headsets.
+- [ ] Cortex timing comparison against LSL and exported event markers.
+- [ ] Sham-controlled feasibility study using the shipped pilot protocol.
+- [ ] Public validation data and reproducible analysis notebooks.
 
-## Sequencing rationale
+## Explicit non-goals
 
-The real-data replay pipeline de-risks everything downstream: acquisition shape,
-filtering, metrics, experiment timing, and export are validated against actual
-Emotiv recordings. The main unknown the grant must resolve is **live hardware
-signal quality and contingent closed-loop feedback**. Pilot before
-any model work — the heuristics either survive correlation with
-self-report or they don't, and that answer shapes everything after.
+- Reimplementing proprietary Emotiv cloud models or claiming equivalence with
+  vendor-validated metrics.
+- Medical diagnosis or therapeutic claims.
+- Centralized hosting of user neural data by this project.

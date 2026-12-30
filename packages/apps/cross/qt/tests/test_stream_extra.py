@@ -6,7 +6,7 @@ import types
 import numpy as np
 import pytest
 
-from emotive_eeg_desktop.core.stream import (
+from open_emotiv.core.stream import (
     CHANNELS,
     LSLStream,
     RingBuffer,

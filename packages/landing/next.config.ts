@@ -6,15 +6,15 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: {
       '*.css': {
-        loaders: ['@tailwindcss/turbopack']
-      }
-    }
+        loaders: ['@tailwindcss/turbopack'],
+      },
+    },
   },
   output: 'export',
   trailingSlash: true,
-  basePath: NODE_ENV === 'production' ? '/emotive.eeg' : '',
-  assetPrefix: NODE_ENV === 'production' ? '/emotive.eeg' : '',
-  images: { unoptimized: true }
+  basePath: NODE_ENV === 'production' ? '/open.emotiv' : '',
+  assetPrefix: NODE_ENV === 'production' ? '/open.emotiv' : '',
+  images: { unoptimized: true },
 };
 
 export default nextConfig;

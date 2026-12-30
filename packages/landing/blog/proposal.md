@@ -1,62 +1,54 @@
 ---
-title: 'Emotiv EEG: real-time neurofeedback for attention and flow'
-date: 2026-12-23
-description: 'NeuroDiscovery Grant 2027 proposal — wearable EEG neurofeedback that tracks attention, flow, cognitive load, and relaxation during real work.'
+title: 'open.emotiv: an open EEG workstation for inspectable neurotechnology'
+date: 2026-12-30
+description:
+  'Why open.emotiv is becoming a free and open-source, local-first alternative
+  to the major capability areas in Emotiv One.'
 ---
 
-# Proposal: Real-Time EEG Neurofeedback for Attention and Flow
+# open.emotiv: an open EEG workstation
 
-**Applicant:** Hieu Doan
-**Program:** Emotiv NeuroDiscovery Grants 2027
-**Requested support:** EPOC X headset, EmotivPRO license, Cortex API / LSL access
+Modern consumer EEG software is powerful but often subscription-bound,
+cloud-mediated, and difficult to inspect. **open.emotiv** is an independent
+MIT-licensed project that implements the major workstation capabilities
+researchers need while keeping the signal path, metrics, storage, and
+integrations open.
 
-## Abstract
+## What the platform includes
 
-We propose to extend **Emotive EEG**, an open-source desktop neurofeedback prototype, into a validated ambulatory measurement tool for attention and flow states. The system streams 14-channel EEG from an Emotiv EPOC X, computes interpretable band-power indices (attention, flow, cognitive load, relaxation) in real time, and renders them in a non-intrusive desktop interface designed for use during actual work — not in a lab. The grant request covers the EPOC X hardware and Emotiv software/SDK access needed to replace our current prerecorded validation data with live recordings and to run a pilot study correlating EEG-derived indices with self-report flow measures.
+- **Raw EEG recording and review** — live Emotiv Cortex acquisition,
+  hardware-free EPOC replay, event markers, signal-quality monitoring, and open
+  exports.
+- **Experiment design and execution** — versioned JSON protocols, cognitive
+  tasks, sham-controlled feedback arms, and pseudonymous participant management.
+- **Local insights** — transparent attention, engagement, stress, relaxation,
+  interest, and excitement heuristics computed on the user's machine. The method
+  and confidence are exported with every session.
+- **Real-time visualization** — multichannel traces, band power, spectrograms,
+  and sensor-informed 3D scalp activity. The visualization is topographic, not
+  source localization.
+- **Open interoperability** — localhost JSON API, pure-Python OSC output, and
+  Lab Streaming Layer input/output for EEGLAB, MATLAB, PsychoPy, creative-coding
+  tools, and lab equipment.
+- **User-controlled storage** — a content-hashed portable session archive that
+  can be replicated through Syncthing, Dropbox, iCloud, or a lab file server. No
+  cloud account is required.
 
-## Background and significance
+## What it does not claim
 
-Flow — deep, effortless engagement — is among the most studied and least reliably measured psychological states. Self-report instruments (e.g., the Flow Short Scale) are retrospective and susceptible to memory bias. Performance metrics capture output but not the quality of attention producing it. EEG offers a complementary, temporally precise channel: frontal midline theta indexes cognitive control, posterior alpha indexes disengagement, and beta/gamma reflect active processing.
+open.emotiv is not affiliated with Emotiv and does not reproduce proprietary
+cloud models, managed support, or commercially validated performance metrics.
+Replay mode is explicitly non-contingent. The local insight metrics are
+documented heuristics, not clinical or vendor-validated measurements.
 
-The barrier has been ecological validity. Laboratory-grade EEG is tethered, expensive, and induces "lab effects" that distort the very states researchers want to observe. Consumer dry-electrode headsets invert this trade-off: lower channel counts and signal fidelity, but wearable for hours during real work, meetings, and daily routines. The EPOC X's 14-electrode montage (AF3/F7/F3/FC5 through FC6/F4/F8/AF4) covers the prefrontal and sensorimotor regions most relevant to attention and cognitive-load estimation.
+That distinction is the point: the project is a foundation for inspectable
+neurotechnology. Researchers can audit every transformation, replace acquisition
+backends, export data into open formats, and validate the metrics against their
+own protocols.
 
-Our prototype already demonstrates the full signal path: a 128 Hz acquisition layer (currently real-data replay, architected for Cortex/LSL), causal filtering, band-power decomposition into delta/theta/alpha/beta/gamma, and four real-time indices mapped to established EEG heuristics. What it lacks is live hardware validation and contingent feedback — precisely what this grant provides.
+## Next steps
 
-## Objectives and methods
-
-**Objective 1 — Live acquisition.** Integrate the EPOC X via the Cortex API or Lab Streaming Layer into `core/stream.py`, replacing prerecorded replay behind the existing abstraction. Deliverable: a working end-to-end pipeline from headset to metrics, published as open source.
-
-**Objective 2 — Metric validation.** Run a within-subjects pilot (n ≈ 12–20) in which participants perform knowledge-work tasks under three conditions: flow-inducing (matched challenge–skill), overloaded (time pressure + interruptions), and relaxed (low-demand reading). We will collect continuous EEG alongside periodic experience-sampling prompts (short flow/focus ratings on a 1–7 scale). Analysis will test whether our composite indices — particularly the attention and flow scores — discriminate between conditions and correlate with self-report.
-
-**Objective 3 — Usability evaluation.** Because the tool is intended for real-world use, we will measure comfort and intrusiveness: wearing-time tolerance, perceived distraction, and signal quality degradation over sessions exceeding 60 minutes. This directly addresses the dry-electrode comfort question that determines whether ambulatory EEG is practical outside the lab.
-
-**Objective 4 — Open documentation.** Publish the acquisition integration, metric definitions, and pilot protocol so other NeuroDiscovery researchers can reuse the pipeline.
-
-## Outcomes and impact
-
-- A validated, open-source recipe for turning consumer EEG into interpretable attention/flow metrics — reusable by the clinical, performance, and BCI communities the program targets.
-- Empirical evidence on whether dry-electrode consumer EEG can support state estimation well enough for neurofeedback, and honest documentation of where it cannot.
-- A foundation for follow-on work: adaptive neurofeedback loops (the "flow" index driving real-time task or break suggestions) and larger clinical-adjacent studies of attention regulation.
-
-## Personnel and facilities
-
-The project is a solo research-and-engineering effort by the applicant, with the Qt desktop app already built and validated on real Emotiv EPOC recordings (timed experiment protocol, continuous-performance task, metrics, signal visualization, benchmarks, and cortical activation maps). Development uses Python/PySide6, NumPy/SciPy-style DSP, and standard experimental-design methods. No wet-lab facilities are required; data collection occurs in ordinary work environments by design.
-
-## Budget and timeline
-
-| Item                                              | Value                                          |
-| ------------------------------------------------- | ---------------------------------------------- |
-| Emotiv EPOC X headset                             | ~$800                                          |
-| EmotivPRO / Cortex API / LSL licenses and support | ~$1,500                                        |
-| Participant compensation (pilot study)            | ~$600                                          |
-| **Total requested**                               | **~$2,900** (within the $15,000 award ceiling) |
-
-| Milestone                                    | Target     |
-| -------------------------------------------- | ---------- |
-| Cortex/LSL integration + live validation     | Month 2    |
-| Pilot data collection                        | Months 3–5 |
-| Analysis, documentation, open-source release | Months 5–8 |
-
-## Alignment with the program
-
-This proposal sits squarely in the program's human-performance and wellbeing track — EEG-based measurement of flow, attention, and cognitive load using Emotiv hardware, SDKs, and LSL, with open outputs that other researchers can build on. The work is collaborative by design (open-source pipeline, published protocol) and addresses a measurement gap that currently limits both neuroscience and practical wellbeing tooling.
+The immediate roadmap is live-hardware validation, stronger experiment
+authoring, richer media stimuli, and reproducible community protocols.
+Contributions are welcome across signal processing, Qt/QML, experiment design,
+documentation, and validation studies.

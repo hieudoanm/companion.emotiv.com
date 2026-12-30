@@ -5,13 +5,12 @@
 ```bash
 cd packages/apps/cross/qt
 uv sync --group dev
-uv run emotive-eeg-desktop          # real-data replay by default
+uv run open-emotiv          # real-data replay by default
 uv run pytest                       # headless tests
 uv run python scripts/run_benchmarks.py  # validation report
 ```
 
-Or after install: `emotive-eeg-desktop` from anywhere (uv tool venv is
-self-contained).
+Or after install: `open-emotiv` from anywhere (uv tool venv is self-contained).
 
 ## Acquisition backends
 
@@ -25,6 +24,19 @@ self-contained).
 `LSLStream.__init__` raises `RuntimeError` with an install hint when `pylsl` is
 missing or no EEG stream resolves within 3 s — the controller surfaces this as
 the status string rather than crashing.
+
+## Open integrations
+
+- **JSON API** — enable from Settings or launch with `uv run open-emotiv --api`
+  when running through uv (`open-emotiv --api` after installation). Endpoints
+  are documented in `docs/06-api-specification.md`.
+- **OSC** — enable from Settings, launch with `--osc`, or set
+  `OPENEMOTIV_OSC=1`; default target is `127.0.0.1:57120`.
+- **LSL outlets** — install with `uv sync --group dev --extra lsl`, then enable
+  from Settings or launch with `--lsl-outlets`.
+- **User-controlled cloud** — after **Export**, press **Publish** on the
+  Analysis page. Artifacts are copied into `~/Documents/open-emotiv/cloud` with
+  SHA-256 metadata; replicate that folder only through a backend you control.
 
 ## Session workflow
 
@@ -58,7 +70,7 @@ events, never shown on screen. See `experiments/sham-controlled-pilot.json`.
 | Symptom                   | Likely cause                             | Fix                                                                                               |
 | ------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | App won't start           | PySide6/Qt libs missing                  | `uv sync --group dev` (wheels included); on Linux install `libegl1`/`libgl1` if needed            |
-| "pylsl is not installed"  | LSL backend selected without the extra   | install `pylsl` into the project env                                                              |
+| "pylsl is not installed"  | LSL backend selected without the extra   | install with `uv sync --group dev --extra lsl`                                                    |
 | "No LSL EEG stream found" | no compatible stream / wrong `type` prop | start Cortex/LSL source first; check `resolve_byprop("type","EEG")`                               |
 | Flat-zero traces          | buffer still warming (< window samples)  | wait ~1 s; empty LSL chunks are skipped by design                                                 |
 | Metrics look stuck        | GUI thread blocked by viz render         | brain renders are throttled; if persistent, profile `render_brain_png` cadence                    |

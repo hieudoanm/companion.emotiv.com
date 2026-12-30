@@ -5,15 +5,15 @@ from pathlib import Path
 
 import pytest
 
-from emotive_eeg_desktop.app import BrainImageProvider
-from emotive_eeg_desktop.controllers.session import SessionController
+from open_emotiv.app import BrainImageProvider
+from open_emotiv.controllers.session import SessionController
 
 
 @pytest.fixture()
 def controller(monkeypatch, tmp_path):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setattr(
-        "emotive_eeg_desktop.controllers.session.render_brain_png", lambda *_a, **_k: b""
+        "open_emotiv.controllers.session.render_brain_png", lambda *_a, **_k: b""
     )
     return SessionController(BrainImageProvider())
 
@@ -54,7 +54,7 @@ class TestTimingInstrumentation:
         controller._running = False
         controller._completed = True
         controller.exportSession()
-        out_dir = tmp_path / "Documents" / "emotive-eeg"
+        out_dir = tmp_path / "Documents" / "open-emotiv"
         out = sorted(out_dir.glob("neurofeedback-experiment-*.json"))
         assert out
         payload = json.loads(out[0].read_text())

@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from emotive_eeg_desktop.core.preprocessing import (
+from open_emotiv.core.preprocessing import (
     RealtimeBandpass,
     artifact_fraction,
     robust_clip,

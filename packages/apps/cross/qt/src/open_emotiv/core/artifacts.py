@@ -6,8 +6,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from emotive_eeg_desktop.core.metrics import band_power_matrix
-from emotive_eeg_desktop.core.stream import CHANNELS, FRONTAL
+from open_emotiv.core.metrics import band_power_matrix
+from open_emotiv.core.stream import CHANNELS, FRONTAL
 
 FRONTAL_IDX = [i for i, name in enumerate(CHANNELS) if name in FRONTAL]
 

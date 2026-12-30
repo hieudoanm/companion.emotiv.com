@@ -5,9 +5,9 @@ import { PiArrowRight, PiClock } from 'react-icons/pi';
 import { getPosts } from '@/lib/posts';
 
 export const metadata: Metadata = {
-  title: 'Blog — Emotive EEG',
+  title: 'Blog — OpenEmotiv',
   description:
-    'Notes on EEG neurofeedback, attention and flow research, and the Emotiv NeuroDiscovery Grant.'
+    'Notes on open EEG workstations, neurofeedback research, local-first data ownership, and BCI interoperability.',
 };
 
 const BlogIndexPage: FC = () => {
@@ -19,8 +19,8 @@ const BlogIndexPage: FC = () => {
           Blog
         </h1>
         <p className="text-base-content/60 mt-3 max-w-xl">
-          Research notes on EEG neurofeedback, attention and flow, and the
-          Emotiv NeuroDiscovery Grant.
+          Research notes on open EEG workstations, neurofeedback, local-first
+          data ownership, and BCI interoperability.
         </p>
         {posts.length === 0 ? (
           <p className="text-base-content/50 mt-10">No posts yet.</p>
@@ -30,14 +30,12 @@ const BlogIndexPage: FC = () => {
               <li key={post.slug}>
                 <Link
                   href={`/blog/${post.slug}`}
-                  className="group border-base-content/10 hover:border-primary/40 bg-base-200/50 block rounded-box border p-6 transition-colors"
-                >
+                  className="group border-base-content/10 hover:border-primary/40 bg-base-200/50 rounded-box block border p-6 transition-colors">
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                     {post.date && (
                       <time
                         dateTime={post.date}
-                        className="text-base-content/50"
-                      >
+                        className="text-base-content/50">
                         {post.date}
                       </time>
                     )}

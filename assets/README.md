@@ -1,6 +1,6 @@
 # assets/
 
-Canonical branding sources for emotive.eeg.
+Canonical branding sources for open.emotiv.
 
 ## Layout
 
@@ -18,9 +18,9 @@ assets/
 1. Edit SVGs under `branding/svg/` — `logo.svg`, `og.svg`, `square.svg`,
    `favicon.svg`.
 2. `./assets/svg-to-png.sh` — regenerate `branding/png/` previews.
-3. `./assets/sync-assets.sh` — copy SVGs into `packages/landing/public/`
-   and re-render `logo.png` (512×512), `og.png` (1200×630), and
-   `favicon.ico` (16/32/48/256 via ImageMagick).
+3. `./assets/sync-assets.sh` — copy SVGs into `packages/landing/public/` and
+   re-render `logo.png` (512×512), `og.png` (1200×630), and `favicon.ico`
+   (16/32/48/256 via ImageMagick).
 
 Requires `brew install librsvg imagemagick` on macOS.
 

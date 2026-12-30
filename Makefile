@@ -1,4 +1,4 @@
-# emotive.eeg — EEG neurofeedback research prototype
+# open.emotiv — open local-first EEG workstation
 # Common tasks: make help
 
 .PHONY: help install desktop test-qt lint-qt fmt-qt bench-qt landing test lint typecheck build ci clean
@@ -11,7 +11,7 @@ install: ## Install JS workspace deps (also installs husky hooks)
 	pnpm install
 
 desktop: ## Install + run the Qt desktop app (uv)
-	cd packages/apps/cross/qt && uv sync --group dev && uv run emotive-eeg-desktop
+	cd packages/apps/cross/qt && uv sync --group dev && uv run open-emotiv
 
 test-qt: ## Run Qt app tests
 	cd packages/apps/cross/qt && uv run pytest
@@ -26,7 +26,7 @@ fmt-qt: ## Format Qt app (ruff)
 	cd packages/apps/cross/qt && uv run ruff format .
 
 landing: ## Build the landing site (Next.js static export) → packages/landing/out
-	pnpm --filter @emotive-eeg/landing build
+	pnpm --filter @open-emotiv/landing build
 
 test: ## Run all tests (turbo + pytest)
 	pnpm test

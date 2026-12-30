@@ -1,7 +1,8 @@
-# AGENTS.md — emotive.eeg
+# AGENTS.md — open.emotiv
 
-Prototype for real-time EEG neurofeedback and visualization for attention and
-flow regulation — an Emotiv NeuroDiscovery Grant project.
+Open-source local-first EEG workstation for recording, experiments, 3D
+visualization, transparent insights, portable storage, and API/OSC/LSL
+interoperability with Emotiv-compatible hardware.
 
 ## Structure
 
@@ -28,14 +29,14 @@ uv sync --group dev
 uv run pytest
 uv run ruff check .
 uv run python scripts/run_benchmarks.py
-uv run emotive-eeg-desktop
+uv run open-emotiv
 ```
 
 ## Conventions
 
-- pnpm workspace + Turborepo; JS packages scoped `@emotive-eeg/*`.
+- pnpm workspace + Turborepo; JS packages scoped `@open-emotiv/*`.
 - The landing is a static export (`output: "export"`); `basePath`/`assetPrefix`
-  are `/emotive.eeg` in production. No API routes or server runtime.
+  are `/open.emotiv` in production. No API routes or server runtime.
 - Blog posts are Markdown in `packages/landing/blog/` with optional
   `title`/`date`/`description` frontmatter; files under 50 words are skipped.
 - Keep EEG acquisition, signal processing, visualization, and Qt UI separate.

@@ -1,42 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  WiX v5 authoring for the Emotive EEG MSI installer.
+  WiX v5 authoring for the OpenEmotiv MSI installer.
 
-  Harvests the PyInstaller onedir build (dist/emotive-eeg-desktop/) with the
+  Harvests the PyInstaller onedir build (dist/open-emotiv/) with the
   wildcard `Files` element — no heat.exe step required. The publish directory
   is injected at build time:
 
     wix build packaging/windows/Product.wxs `
       -arch x64 `
       -ext WixToolset.UI.wixext `
-      -d PublishDir=dist\\emotive-eeg-desktop\\ `
+      -d PublishDir=dist\\open-emotiv\\ `
       -d ProductVersion=0.0.1 `
-      -o EmotiveEEG-0.0.1-windows-x64.msi
+      -o OpenEmotiv-0.0.1-windows-x64.msi
 
   The UpgradeCode GUID must remain stable across releases so major upgrades
   uninstall older versions correctly.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
-  <Package Name="Emotive EEG"
+  <Package Name="OpenEmotiv"
            Language="1033"
            Version="$(var.ProductVersion)"
-           Manufacturer="emotive.eeg"
+           Manufacturer="open.emotiv"
            UpgradeCode="7f2c9a41-3c6e-4b0f-9c2a-2d6f0e5a7b11"
            Scope="perMachine">
-    <MajorUpgrade DowngradeErrorMessage="A newer version of Emotive EEG is already installed." />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of OpenEmotiv is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
-    <Feature Id="ProductFeature" Title="Emotive EEG" Level="1">
+    <Feature Id="ProductFeature" Title="OpenEmotiv" Level="1">
       <ComponentGroupRef Id="ApplicationFiles" />
       <ComponentRef Id="ApplicationShortcut" />
     </Feature>
 
     <StandardDirectory Id="ProgramFiles64Folder">
-      <Directory Id="INSTALLFOLDER" Name="Emotive EEG" />
+      <Directory Id="INSTALLFOLDER" Name="OpenEmotiv" />
     </StandardDirectory>
 
     <StandardDirectory Id="ProgramMenuFolder">
-      <Directory Id="ApplicationProgramsFolder" Name="Emotive EEG" />
+      <Directory Id="ApplicationProgramsFolder" Name="OpenEmotiv" />
     </StandardDirectory>
 
     <ui:WixUI Id="WixUI_Minimal" />
@@ -53,13 +53,13 @@
     <DirectoryRef Id="ApplicationProgramsFolder">
       <Component Id="ApplicationShortcut" Guid="*">
         <Shortcut Id="ApplicationStartMenuShortcut"
-                  Name="Emotive EEG"
+                  Name="OpenEmotiv"
                   Description="Real-time EEG neurofeedback for attention and flow regulation"
-                  Target="[INSTALLFOLDER]emotive-eeg-desktop.exe"
+                  Target="[INSTALLFOLDER]open-emotiv.exe"
                   WorkingDirectory="INSTALLFOLDER" />
         <RemoveFolder Id="CleanUpShortcut" Directory="ApplicationProgramsFolder" On="uninstall" />
         <RegistryValue Root="HKCU"
-                       Key="Software\emotive.eeg"
+                       Key="Software\open.emotiv"
                        Name="installed"
                        Type="integer"
                        Value="1"

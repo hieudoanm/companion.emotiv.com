@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from emotive_eeg_desktop.core.experiment import (
+from open_emotiv.core.experiment import (
     ExperimentPhase,
     ExperimentSpec,
     default_spec,

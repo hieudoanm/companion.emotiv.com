@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from emotive_eeg_desktop.core.stream import CHANNELS
+from open_emotiv.core.stream import CHANNELS
 
 PHYSICAL_MIN_UV = -8192.0
 PHYSICAL_MAX_UV = 8191.0
@@ -90,7 +90,7 @@ def write_edf(
 
     out = bytearray()
     out += field("0", 8)
-    out += field("emotive-eeg", 80)
+    out += field("open-emotiv", 80)
     out += field("recording", 80)
     out += field("01.01.01", 8)
     out += field("00.00.00", 8)
@@ -128,7 +128,7 @@ def write_edf(
     return path
 
 
-def write_dataset_description(path: str | Path, name="emotive-eeg session") -> Path:
+def write_dataset_description(path: str | Path, name="open-emotiv session") -> Path:
     path = Path(path)
     payload = {"Name": name, "BIDSVersion": "1.8.0", "DatasetType": "raw"}
     path.write_text(json.dumps(payload, indent=2) + "\n")

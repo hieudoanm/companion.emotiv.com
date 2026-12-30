@@ -1,6 +1,6 @@
 """n-back and oddball task validation tests."""
 
-from emotive_eeg_desktop.core.tasks import NBackTask, OddballTask, create_task
+from open_emotiv.core.tasks import NBackTask, OddballTask, create_task
 
 
 def run_task(task, seconds, respond_every=0):

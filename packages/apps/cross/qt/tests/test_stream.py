@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from emotive_eeg_desktop.core.stream import CHANNELS, RingBuffer, StreamConfig, SyntheticEEG
+from open_emotiv.core.stream import CHANNELS, RingBuffer, StreamConfig, SyntheticEEG
 
 
 def test_synthetic_stream_shape_and_determinism():

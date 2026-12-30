@@ -21,7 +21,7 @@ sys.path.insert(0, str(QT_DIR / "src"))
 
 from PySide6.QtGui import QGuiApplication  # noqa: E402
 
-from emotive_eeg_desktop.app import build_engine  # noqa: E402
+from open_emotiv.app import build_engine  # noqa: E402
 
 ROOT = QT_DIR / "e2e" / "screenshots"
 
@@ -80,7 +80,7 @@ def run_theme(app: QGuiApplication, theme: str) -> list[Path]:
     snap("07-full-window.png")
 
     # Analysis page — drive a short synthetic experiment to completion first.
-    from emotive_eeg_desktop.core.experiment import ExperimentPhase, ExperimentSpec
+    from open_emotiv.core.experiment import ExperimentPhase, ExperimentSpec
 
     session.reset()
     session.spec = ExperimentSpec(

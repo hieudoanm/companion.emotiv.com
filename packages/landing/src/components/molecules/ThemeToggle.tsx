@@ -3,9 +3,9 @@
 import type { FC } from 'react';
 import { PiMoon, PiSun } from 'react-icons/pi';
 
-export const THEME_STORAGE_KEY = 'emotive-eeg-theme';
-export const LIGHT_THEME = 'emotive-eeg-light';
-export const DARK_THEME = 'emotive-eeg-dark';
+export const THEME_STORAGE_KEY = 'open-emotiv-theme';
+export const LIGHT_THEME = 'open-emotiv-light';
+export const DARK_THEME = 'open-emotiv-dark';
 
 const toggleTheme = () => {
   const root = document.documentElement;
@@ -24,8 +24,7 @@ const ThemeToggle: FC<{ className?: string }> = ({ className }) => (
     onClick={toggleTheme}
     aria-label="Toggle dark mode"
     title="Toggle dark mode"
-    className={className ?? 'btn btn-ghost btn-sm btn-square'}
-  >
+    className={className ?? 'btn btn-ghost btn-sm btn-square'}>
     <PiMoon className="theme-icon-moon h-4 w-4" />
     <PiSun className="theme-icon-sun h-4 w-4" />
   </button>

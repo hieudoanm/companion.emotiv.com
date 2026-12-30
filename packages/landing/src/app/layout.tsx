@@ -5,26 +5,26 @@ import Footer from '@/components/molecules/Footer';
 import Navbar from '@/components/molecules/Navbar';
 import './globals.css';
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('emotive-eeg-theme');if(!t){t='emotive-eeg-dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('open-emotiv-theme');if(!t){t='open-emotiv-dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
 
 const inter = Inter({ subsets: ['latin'] });
-const GITHUB = 'https://github.com/hieudoanm/emotive.eeg';
+const GITHUB = 'https://github.com/hieudoanm/open.emotiv';
 const LOGO =
-  process.env.NODE_ENV === 'production' ? '/emotive.eeg/logo.svg' : '/logo.svg';
+  process.env.NODE_ENV === 'production' ? '/open.emotiv/logo.svg' : '/logo.svg';
 
 const NAV_LINKS = [
   { label: 'Demo', href: '/#demo' },
-  { label: 'Proposal', href: '/#proposal' },
+  { label: 'Platform', href: '/#platform' },
   { label: 'Method', href: '/#method' },
   { label: 'Roadmap', href: '/#roadmap' },
-  { label: 'Blog', href: '/blog' }
+  { label: 'Blog', href: '/blog' },
 ];
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://hieudoanm.github.io/emotive.eeg/'),
-  title: 'Emotive EEG — Attention & Flow Neurofeedback',
+  metadataBase: new URL('https://hieudoanm.github.io/open.emotiv/'),
+  title: 'open.emotiv — Open EEG workstation',
   description:
-    'A real-time EEG neurofeedback and visualization prototype for attention and flow regulation, prepared for the Emotiv NeuroDiscovery Grant.',
+    'A free and open-source, local-first EEG recording, experiment, visualization, insight, API, OSC, and LSL platform for Emotiv-compatible research.',
   keywords: [
     'EEG',
     'neurofeedback',
@@ -33,18 +33,18 @@ export const metadata: Metadata = {
     'flow',
     'brain computer interface',
     'Qt',
-    'Python'
+    'Python',
   ],
   openGraph: {
-    siteName: 'Emotive EEG',
+    siteName: 'OpenEmotiv',
     type: 'website',
-    title: 'Emotive EEG — Attention & Flow Neurofeedback',
+    title: 'open.emotiv — Open EEG workstation',
     description:
-      'Real-time EEG neurofeedback and visualization for attention and flow regulation.',
-    url: 'https://hieudoanm.github.io/emotive.eeg/',
-    images: ['/og.png']
+      'Open-source EEG recording, experiments, visualization, insights, API, OSC, and LSL interoperability.',
+    url: 'https://hieudoanm.github.io/open.emotiv/',
+    images: ['/og.png'],
   },
-  twitter: { card: 'summary_large_image', images: ['/og.png'] }
+  twitter: { card: 'summary_large_image', images: ['/og.png'] },
 };
 
 interface RootLayoutProps {
@@ -54,22 +54,21 @@ interface RootLayoutProps {
 const RootLayout: FC<RootLayoutProps> = ({ children }) => (
   <html
     lang="en"
-    data-theme="emotive-eeg-dark"
+    data-theme="open-emotiv-dark"
     suppressHydrationWarning
-    className={`scroll-smooth antialiased motion-reduce:scroll-auto ${inter.className}`}
-  >
+    className={`scroll-smooth antialiased motion-reduce:scroll-auto ${inter.className}`}>
     <body className="bg-base-100 text-base-content m-0 leading-relaxed">
       <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       <Navbar
-        name="emotive.eeg"
+        name="open.emotiv"
         logoSrc={LOGO}
         links={NAV_LINKS}
         githubUrl={GITHUB}
       />
       {children}
       <Footer
-        name="emotive.eeg"
-        tagline="Real-time EEG neurofeedback · Research prototype"
+        name="open.emotiv"
+        tagline="Open EEG workstation · Local-first research software"
         githubUrl={GITHUB}
       />
     </body>

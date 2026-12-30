@@ -2,13 +2,13 @@
 
 import numpy as np
 
-from emotive_eeg_desktop.core.feedback import (
+from open_emotiv.core.feedback import (
     FeedbackConfig,
     FeedbackController,
     FeedbackTarget,
     metric_for_target,
 )
-from emotive_eeg_desktop.core.metrics import MetricsSnapshot
+from open_emotiv.core.metrics import MetricsSnapshot
 
 
 def snapshot(**bands):

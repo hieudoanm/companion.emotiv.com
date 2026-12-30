@@ -77,14 +77,14 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run:
-          uv run pytest --cov=emotive_eeg_desktop --cov-report=term-missing
+          uv run pytest --cov=open_emotiv --cov-report=term-missing
           --cov-fail-under=80
 
       - name: Upload e2e test videos
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: emotive-eeg-e2e-videos-${{ matrix.os }}
+          name: open-emotiv-e2e-videos-${{ matrix.os }}
           path: packages/apps/cross/qt/videos/*.mp4
           if-no-files-found: ignore
 
@@ -110,14 +110,14 @@ jobs:
       - name: Upload benchmark results
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: emotive-eeg-validation-benchmarks
+          name: open-emotiv-validation-benchmarks
           path: packages/apps/cross/qt/benchmarks/
           if-no-files-found: error
 
       - name: Upload Python distribution
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: emotive-eeg-desktop-dist
+          name: open-emotiv-dist
           path: packages/apps/cross/qt/dist/
           if-no-files-found: error
 
@@ -155,7 +155,7 @@ jobs:
       - name: Upload desktop screenshots
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: emotive-eeg-desktop-screenshots
+          name: open-emotiv-screenshots
           path: packages/apps/cross/qt/screenshots/**/*.png
           if-no-files-found: error
 

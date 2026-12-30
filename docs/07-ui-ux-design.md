@@ -13,15 +13,15 @@ Layout is a single window (`qml/Main.qml`) composed of:
 
 Design rules:
 
-- **Legible at a glance, calm over time.** Traces use the theme's content
-  color at moderate alpha; indices are large numerals, not gauges.
+- **Legible at a glance, calm over time.** Traces use the theme's content color
+  at moderate alpha; indices are large numerals, not gauges.
 - **No decoration that competes with signal.** Panels are flat surfaces;
   emphasis comes from the data.
 - **Honest states.** `status` strings ("connecting…", "stream error") are
-  first-class UI; a stalled stream shows staleness rather than frozen
-  plausible numbers.
-- **Controller-thin QML.** All logic lives in `SessionController`; QML
-  binds properties and calls slots — no science in `.qml` files.
+  first-class UI; a stalled stream shows staleness rather than frozen plausible
+  numbers.
+- **Controller-thin QML.** All logic lives in `SessionController`; QML binds
+  properties and calls slots — no science in `.qml` files.
 
 ## Landing page
 
@@ -31,7 +31,7 @@ Stack: Next.js 16 static export, Tailwind CSS v4, daisyUI 5, Inter via
 Design language (shared with open.pad/open.csv family):
 
 - **Monochrome.** Both themes are pure grayscale (`oklch` chroma 0):
-  `emotive-eeg-dark` (default, white-on-black) and `emotive-eeg-light`
+  `open-emotiv-dark` (default, white-on-black) and `open-emotiv-light`
   (black-on-white). `primary` is the extreme neutral — buttons are
   black-on-white / white-on-black.
 - **Fully rounded controls.** `--radius-field: 100rem`,
@@ -39,8 +39,8 @@ Design language (shared with open.pad/open.csv family):
 - **Flat.** `--depth: 0`, `--noise: 0` — borders instead of shadows.
 - **No `btn-outline`** — `btn-primary` for the main action,
   `btn-neutral`/`btn-ghost` for secondary.
-- Theme persists in `localStorage` (`emotive-eeg-theme`) via an inline
-  pre-paint script in `layout.tsx`; toggle is a stateless icon swap.
+- Theme persists in `localStorage` (`open-emotiv-theme`) via an inline pre-paint
+  script in `layout.tsx`; toggle is a stateless icon swap.
 
 ### Blog
 

@@ -2,13 +2,13 @@
 
 import numpy as np
 
-from emotive_eeg_desktop.core.experiment import ExperimentPhase, ExperimentSpec, default_spec
-from emotive_eeg_desktop.core.feedback import FeedbackController, FeedbackTarget, metric_for_target
-from emotive_eeg_desktop.core.metrics import band_power_matrix, compute_metrics
-from emotive_eeg_desktop.core.stats import cohens_d, correlation, learning_slope
-from emotive_eeg_desktop.core.study import StudyRegistry
-from emotive_eeg_desktop.core.task import SustainedAttentionTask
-from emotive_eeg_desktop.core.tasks import NBackTask, OddballTask
+from open_emotiv.core.experiment import ExperimentPhase, ExperimentSpec, default_spec
+from open_emotiv.core.feedback import FeedbackController, FeedbackTarget, metric_for_target
+from open_emotiv.core.metrics import band_power_matrix, compute_metrics
+from open_emotiv.core.stats import cohens_d, correlation, learning_slope
+from open_emotiv.core.study import StudyRegistry
+from open_emotiv.core.task import SustainedAttentionTask
+from open_emotiv.core.tasks import NBackTask, OddballTask
 
 # -- feedback.py edges ---------------------------------------------------------
 

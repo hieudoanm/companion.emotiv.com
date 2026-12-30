@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from emotive_eeg_desktop.core.metrics import band_power_matrix, compute_metrics
-from emotive_eeg_desktop.core.stream import CHANNELS
+from open_emotiv.core.metrics import band_power_matrix, compute_metrics
+from open_emotiv.core.stream import CHANNELS
 
 
 def test_band_power_matrix_returns_all_bands():

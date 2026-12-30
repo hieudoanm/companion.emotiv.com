@@ -30,6 +30,11 @@ RowLayout {
                     text: "Export"
                     onClicked: session.exportSession()
                 }
+                ActionButton {
+                    Layout.preferredWidth: 92
+                    text: "Publish"
+                    onClicked: session.publishLastExport()
+                }
             }
 
             Rectangle {
@@ -125,7 +130,34 @@ RowLayout {
             Column {
                 Layout.fillWidth: true
                 spacing: 4
-                Text { text: "Insights"; color: theme.text; font.pixelSize: 12; font.weight: Font.DemiBold }
+                visible: session.insightModel.length > 0
+                Text { text: "Local performance heuristics"; color: theme.text; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Repeater {
+                    model: session.insightModel
+                    delegate: RowLayout {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        Text { text: modelData.label; color: theme.textSecondary; font.pixelSize: 10; Layout.fillWidth: true }
+                        Text { text: modelData.value.toFixed(0) + "/100"; color: theme.text; font.pixelSize: 10; font.weight: Font.Medium }
+                    }
+                }
+                Repeater {
+                    model: session.insightSummary
+                    delegate: Text {
+                        required property var modelData
+                        width: parent.width
+                        text: "• " + modelData
+                        color: theme.textMuted
+                        font.pixelSize: 9
+                        wrapMode: Text.WordWrap
+                    }
+                }
+            }
+
+            Column {
+                Layout.fillWidth: true
+                spacing: 4
+                Text { text: "Statistical insights"; color: theme.text; font.pixelSize: 12; font.weight: Font.DemiBold }
                 Repeater {
                     model: session.reviewInsights
                     delegate: Text {
@@ -144,7 +176,7 @@ RowLayout {
             Text {
                 width: parent.width
                 Layout.fillWidth: true
-                text: "Effect sizes are within-subject descriptive statistics from a single session — not evidence of efficacy. Export includes CSV, BIDS-like TSV, EDF, NPZ, and JSON."
+                text: "Heuristics and effect sizes are descriptive single-session statistics — not clinical or vendor-validated measurements. Export includes CSV, BIDS-like TSV, EDF, NPZ, and JSON."
                 color: theme.textMuted
                 font.pixelSize: 9
                 wrapMode: Text.WordWrap

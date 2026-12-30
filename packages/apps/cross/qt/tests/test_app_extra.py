@@ -2,7 +2,7 @@
 
 from PySide6.QtCore import QTimer
 
-from emotive_eeg_desktop.app import BrainImageProvider, build_engine, run
+from open_emotiv.app import BrainImageProvider, build_engine, run
 
 
 def test_brain_image_provider_dispatch(qapp):
@@ -52,7 +52,7 @@ def test_run_executes_and_quits(qapp):
         QTimer.singleShot(50, app.quit)
         return engine, controllers
 
-    import emotive_eeg_desktop.app as app_module
+    import open_emotiv.app as app_module
 
     original = app_module.build_engine
     app_module.build_engine = build_and_schedule
@@ -64,7 +64,7 @@ def test_run_executes_and_quits(qapp):
 
 
 def test_main_entrypoint(monkeypatch):
-    monkeypatch.setattr("emotive_eeg_desktop.app.run", lambda argv=None: 0)
-    from emotive_eeg_desktop.__main__ import main
+    monkeypatch.setattr("open_emotiv.app.run", lambda argv=None: 0)
+    from open_emotiv.__main__ import main
 
     assert main() == 0

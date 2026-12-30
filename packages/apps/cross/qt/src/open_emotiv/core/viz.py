@@ -93,19 +93,44 @@ def plt_circle(xy, radius):
     return Circle(xy, radius, fill=False, edgecolor=_PAL["head"], linewidth=1.5, zorder=4)
 
 
-def _cortical_axes(ax, activation: float) -> None:
+def _electrode_mesh_positions() -> dict[str, tuple[float, float, float]]:
+    """Map approximate 2D 10-20 scalp coordinates onto an upper head surface."""
+    positions = {}
+    for name, (x, y) in POSITIONS.items():
+        z2 = max(0.08, 1.0 - x * x - y * y)
+        positions[name] = (0.82 * x, y, 0.72 * z2**0.5)
+    return positions
+
+
+def _cortical_axes(ax, channel_power: dict[str, float], activation: float) -> None:
+    """Render sensor-informed real-time activity on a rotatable 3D scalp mesh.
+
+    The interpolation is a visualization of sensor topography, not inverse
+    source localization. Electrode positions remain visible so users can tell
+    measured data from interpolated surface area.
+    """
     from matplotlib import colormaps
 
-    u = np.linspace(0, 2 * np.pi, 70)
-    v = np.linspace(0.12, np.pi - 0.08, 42)
+    normalized = _normalize(channel_power)
+    electrodes = _electrode_mesh_positions()
+    u = np.linspace(0, 2 * np.pi, 72)
+    v = np.linspace(0.10, np.pi - 0.08, 44)
     uu, vv = np.meshgrid(u, v)
-    folds = 1.0 + 0.025 * np.sin(9 * uu + 2.3 * vv) + 0.018 * np.sin(15 * vv)
+    folds = 1.0 + 0.018 * np.sin(9 * uu + 2.3 * vv) + 0.012 * np.sin(15 * vv)
     x = 0.82 * folds * np.sin(vv) * np.cos(uu)
     y = folds * np.sin(vv) * np.sin(uu)
     z = 0.72 * folds * np.cos(vv)
-    longitudinal = 0.5 + 0.5 * np.sin(uu * 2.0 + vv)
-    intensity = np.clip(0.22 + 0.68 * activation + 0.16 * longitudinal, 0, 1)
-    colors = colormaps["turbo"](intensity)
+    field = np.zeros_like(x)
+    weights = np.zeros_like(x)
+    fallback = float(np.clip(activation, 0, 1))
+    for name, (ex, ey, ez) in electrodes.items():
+        value = normalized.get(name, fallback)
+        dist2 = (x - ex) ** 2 + (y - ey) ** 2 + (z - ez) ** 2
+        weight = np.exp(-dist2 / 0.16)
+        field += value * weight
+        weights += weight
+    field = np.divide(field, weights, out=np.full_like(field, fallback), where=weights > 1e-5)
+    colors = colormaps["turbo"](np.clip(field, 0, 1))
     ax.plot_surface(
         x,
         y,
@@ -117,6 +142,8 @@ def _cortical_axes(ax, activation: float) -> None:
         antialiased=True,
         shade=True,
     )
+    ex, ey, ez = zip(*electrodes.values(), strict=True)
+    ax.scatter(ex, ey, ez, s=18, c=_PAL["electrode"], depthshade=False)
     ax.set_axis_off()
     ax.set_facecolor(_PAL["bg"])
     ax.grid(False)
@@ -125,7 +152,7 @@ def _cortical_axes(ax, activation: float) -> None:
         axis.pane.set_edgecolor((0, 0, 0, 0))
     ax.set_box_aspect((1.45, 1.75, 1.15))
     ax.view_init(elev=18, azim=-62)
-    ax.set_title("Cortical attention state", color=_PAL["title"], fontsize=11, pad=8)
+    ax.set_title("3D sensor-informed scalp activity", color=_PAL["title"], fontsize=11, pad=8)
 
 
 _PAL: dict = {}
@@ -162,7 +189,7 @@ def render_brain_png(
     cortical = fig.add_subplot(grid[0, 1], projection="3d")
     _scalp_axes(scalp, channel_power)
     activation = np.clip((0.64 * attention + 0.36 * flow) / 100.0, 0, 1)
-    _cortical_axes(cortical, activation)
+    _cortical_axes(cortical, channel_power, activation)
     fig.text(
         0.02,
         0.025,

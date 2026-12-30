@@ -1,4 +1,4 @@
-# emotive.eeg documentation
+# open.emotiv documentation
 
 | Doc                                                   | Topic                                                           |
 | ----------------------------------------------------- | --------------------------------------------------------------- |
@@ -15,4 +15,4 @@
 | [10 — Implementation plan](10-implementation-plan.md) | Milestones: synthetic → LSL → pilot → release                   |
 | [11 — Deployment](11-deployment.md)                   | uv tool install, GitHub Pages, install scripts                  |
 | [12 — Operations](12-operations.md)                   | Running the app, acquisition backends, troubleshooting          |
-| [13 — Research appendix](13-research-appendix.md)     | Band-power heuristics, prior art, grant context                 |
+| [13 — Research appendix](13-research-appendix.md)     | Band-power heuristics, prior art, validation context            |

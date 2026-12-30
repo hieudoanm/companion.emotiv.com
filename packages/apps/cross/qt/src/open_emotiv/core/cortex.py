@@ -19,7 +19,7 @@ from enum import StrEnum
 
 import numpy as np
 
-from emotive_eeg_desktop.core.stream import CHANNELS, StreamConfig
+from open_emotiv.core.stream import CHANNELS, StreamConfig
 
 CORTEX_URL = "wss://127.0.0.1:6868"
 

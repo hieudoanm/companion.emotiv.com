@@ -2,55 +2,61 @@
 
 ## Band-power → index heuristics
 
-The four indices are deliberately simple, documented composites of
-**relative** band power (each band's share of total 1 Hz+ power), which
-makes them comparable across sessions and devices:
+The primary indices are deliberately simple, documented composites of
+**relative** band power (each band's share of total 1 Hz+ power), which makes
+them comparable across sessions and devices:
 
 - **Attention** — frontal `beta/(alpha+theta)` ratio through a sigmoid.
-  Rationale: beta marks active processing, alpha+theta mark idling/drowsy
-  tone over frontal sites. The 0.45 midpoint and steepness (8) were chosen
-  so typical engagement ratios land mid-scale.
-- **Flow** — blends (a) proximity of attention to ~0.72 (the "just-right"
-  challenge–skill zone), (b) occipital/frontal alpha _modulation_ ratio
-  (internal absorption vs. external demand), (c) global beta. Weights
-  0.48/0.32/0.20.
-- **Cognitive load** — frontal theta share (effort/overload marker) plus
-  a gamma term (binding). Weighted 0.68/0.32.
-- **Relaxation** — global alpha dominance `alpha/(alpha+beta+0.35·theta)`.
+  Rationale: beta marks active processing, while alpha+theta mark idling or
+  drowsy tone over frontal sites.
+- **Flow** — blends proximity of attention to a moderate focused zone,
+  occipital/frontal alpha modulation, and global beta.
+- **Cognitive load** — frontal theta share plus a gamma term.
+- **Relaxation** — global alpha dominance.
 
-Per-channel `channel_power = (beta+0.01)/(alpha+theta+0.02)` drives the
-cortical activation map — high values = engaged tissue.
+The export additionally includes Studio-style attention, engagement, interest,
+excitement, stress, and relaxation summaries. Those summaries are transparent
+local heuristics over the same exported features; the method and confidence are
+stored in the session JSON.
 
-**Honesty note:** these are heuristics now benchmarked on real Emotiv EPOC
-recordings, but they are not yet validated as measurements of subjective
-attention or flow. The NeuroDiscovery pilot (experience sampling +
-self-report correlation) exists precisely to test whether they survive
-live contingent use — expect published effect sizes, not promises.
+**Honesty note:** these are research heuristics benchmarked on real Emotiv EPOC
+recordings, not validated measurements of subjective states and not proprietary
+vendor performance metrics. They must be validated against self-report,
+behavior, and task context before strong interpretation.
 
 ## Montage rationale
 
-EPOC-X 14-electrode layout covers prefrontal (AF3/AF4/F3/F4/F7/F8/FC5/
-FC6 — executive attention, workload) through sensorimotor to occipital
-(O1/O2/P7/P8 — visual alpha, the relaxation/idling reference). Dry
-electrodes trade SNR for wearability; relative band power is robust to
-the slow drifts and gain differences dry contacts introduce.
+The EPOC-style 14-electrode layout covers prefrontal sites (AF3/AF4/F3/F4/
+F7/F8/FC5/FC6 — executive attention and workload) through sensorimotor and
+occipital sites (O1/O2/P7/P8 — visual alpha and relaxation reference). Dry
+electrodes trade signal-to-noise ratio for wearability; relative band power is
+more robust to slow drifts and gain differences than absolute power.
 
-## Prior art
+## Visualization interpretation
 
-- **Emotiv EPOC / Cortex** — the target hardware + SDK/LSL source.
-- **LSL (Lab Streaming Layer)** — de-facto BCI transport; `pylsl`
-  resolves `type=EEG` streams; OpenBCI/Muse/NeuroSky also expose LSL.
-- **Muse / consumer EEG apps** — vendor-locked scores; this project is
-  the open, inspectable counterpart.
-- **Band-power neurofeedback literature** — theta/beta ratio training,
-  alpha-theta protocols; our indices are a modern multi-index variant.
+The 3D visualization interpolates measured sensor topography across a scalp
+surface. Electrode positions remain visible to distinguish measurement from
+interpolation. It is not inverse source localization and must not be described
+as activity in cortical tissue.
 
-## Grant context (NeuroDiscovery 2027)
+## Prior art and open ecosystem
 
-- Award: up to **$15,000 value** per project (hardware + software +
-  support); combined pool $20,000.
-- Deadline **January 15, 2027**; announcements February 15, 2027.
-- Fit: human-performance/wellbeing track — EEG measurement of flow,
-  attention, cognitive load with Emotiv hardware, SDKs, LSL; open
-  outputs for the research community.
-- Proposal draft lives at `packages/landing/blog/proposal.md`.
+- **Emotiv EPOC / Cortex** — compatible hardware and SDK/API source.
+- **Lab Streaming Layer** — de-facto BCI transport used by many open tools;
+  OpenBCI, Muse, and other systems also expose LSL.
+- **EEGLAB, MATLAB, PsychoPy** — downstream analysis and experiment tools that
+  can consume LSL or exported open formats.
+- **Band-power neurofeedback literature** — theta/beta ratio training and
+  alpha/theta protocols motivate the multi-index approach, but do not remove the
+  need for local validation.
+
+## Validation context
+
+The validation path is deliberately incremental:
+
+1. reproduce known spectral structure in bundled real recordings;
+2. reproduce canonical eyes-open/eyes-closed alpha modulation on live hardware;
+3. verify event timing and acquisition drift;
+4. compare heuristic indices with behavior and self-report in sham-controlled
+   within-subject protocols;
+5. publish de-identified data and analysis code where consent permits.

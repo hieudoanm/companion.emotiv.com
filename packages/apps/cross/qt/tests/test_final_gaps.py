@@ -2,10 +2,10 @@
 
 import json
 
-from emotive_eeg_desktop.core.cortex import CortexClient, CortexCredentials
-from emotive_eeg_desktop.core.review import compute_review
-from emotive_eeg_desktop.core.study import StudyRegistry
-from emotive_eeg_desktop.core.tasks import NBackTask, OddballTask
+from open_emotiv.core.cortex import CortexClient, CortexCredentials
+from open_emotiv.core.review import compute_review
+from open_emotiv.core.study import StudyRegistry
+from open_emotiv.core.tasks import NBackTask, OddballTask
 
 
 class FakeTransport:

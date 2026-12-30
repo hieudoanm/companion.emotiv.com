@@ -3,13 +3,13 @@
 import numpy as np
 import pytest
 
-from emotive_eeg_desktop.core.spectrogram import (
+from open_emotiv.core.spectrogram import (
     FRONTAL,
     POSTERIOR,
     compute_spectrogram,
     render_spectrogram_png,
 )
-from emotive_eeg_desktop.core.stream import CHANNELS
+from open_emotiv.core.stream import CHANNELS
 
 SR = 128
 

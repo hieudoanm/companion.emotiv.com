@@ -1,8 +1,8 @@
 # AGENTS.md — assets/
 
-Canonical branding for emotive.eeg. SVGs under `branding/svg/` are the
-source of truth; everything in `branding/png/` and
-`packages/landing/public/` is generated — never edit generated files.
+Canonical branding for open.emotiv. SVGs under `branding/svg/` are the source of
+truth; everything in `branding/png/` and `packages/landing/public/` is generated
+— never edit generated files.
 
 ## Commands
 
@@ -13,14 +13,14 @@ source of truth; everything in `branding/png/` and
 
 - Requires `rsvg-convert` (librsvg); `sync-assets.sh` also uses `magick`
   (ImageMagick) for `favicon.ico` — skips it with a warning if absent.
-- `sync-assets.sh` renders `logo.png` at 512×512, `og.png` at 1200×630,
-  and `favicon.ico` at 16/32/48/256.
-- Palette: monochrome — white `#FFFFFF` mark background + near-black
-  `#0A0A0A` glyph; OG cards use `#FAFAFA` with a faint grid.
+- `sync-assets.sh` renders `logo.png` at 512×512, `og.png` at 1200×630, and
+  `favicon.ico` at 16/32/48/256.
+- Palette: monochrome — white `#FFFFFF` mark background + near-black `#0A0A0A`
+  glyph; OG cards use `#FAFAFA` with a faint grid.
 
 ## Brand mark
 
 - The logo/favicon glyph must come from a **`react-icons/pi` (Phosphor) icon
   SVG** — the same icon set the landing page uses — not a hand-drawn path.
-  Current glyph: `PiBrain`. Keep the existing background/stroke styling
-  when swapping glyphs.
+  Current glyph: `PiBrain`. Keep the existing background/stroke styling when
+  swapping glyphs.

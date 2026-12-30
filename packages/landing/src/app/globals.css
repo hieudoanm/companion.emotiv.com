@@ -4,13 +4,13 @@
 
 @plugin 'daisyui' {
   themes:
-    emotive-eeg-dark --default,
-    emotive-eeg-light;
+    open-emotiv-dark --default,
+    open-emotiv-light;
 }
 
 /* Dark: white on black — fully monochrome, no hue anywhere. */
 @plugin 'daisyui/theme' {
-  name: 'emotive-eeg-dark';
+  name: 'open-emotiv-dark';
   default: true;
   prefersdark: true;
   color-scheme: 'dark';
@@ -46,7 +46,7 @@
 
 /* Light: black on white — fully monochrome, no hue anywhere. */
 @plugin 'daisyui/theme' {
-  name: 'emotive-eeg-light';
+  name: 'open-emotiv-light';
   default: false;
   prefersdark: false;
   color-scheme: 'light';
@@ -112,8 +112,8 @@
   --tw-prose-td-borders: var(--color-base-300);
 }
 
-[data-theme='emotive-eeg-dark'] .theme-icon-moon,
-[data-theme='emotive-eeg-light'] .theme-icon-sun {
+[data-theme='open-emotiv-dark'] .theme-icon-moon,
+[data-theme='open-emotiv-light'] .theme-icon-sun {
   display: none;
 }
 

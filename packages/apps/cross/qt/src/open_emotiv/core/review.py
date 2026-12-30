@@ -10,7 +10,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from emotive_eeg_desktop.core.stats import session_statistics
+from open_emotiv.core.stats import session_statistics
 
 PHASE_COLORS = {
     "baseline": "#7C8DB0",

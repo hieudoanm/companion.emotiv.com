@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PySide6.QtGui import QGuiApplication
 
-from emotive_eeg_desktop.app import build_engine
+from open_emotiv.app import build_engine
 
 OUT_DIR = Path(__file__).parents[1] / "screenshots"
 
@@ -111,7 +111,7 @@ def main() -> int:
     snap("07-full-window.png")
 
     # Analysis page — drive a short synthetic experiment to completion first.
-    from emotive_eeg_desktop.core.experiment import ExperimentPhase, ExperimentSpec
+    from open_emotiv.core.experiment import ExperimentPhase, ExperimentSpec
 
     session.reset()  # type: ignore[attr-defined]
     session.spec = ExperimentSpec(

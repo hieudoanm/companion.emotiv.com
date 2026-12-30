@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -11,8 +12,8 @@ from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtQuickControls2 import QQuickStyle
 
-from emotive_eeg_desktop.controllers.session import SessionController
-from emotive_eeg_desktop.controllers.theme import Theme
+from open_emotiv.controllers.session import SessionController
+from open_emotiv.controllers.theme import Theme
 
 QML_DIR = Path(__file__).parent / "qml"
 
@@ -73,17 +74,43 @@ def build_engine() -> tuple[QQmlApplicationEngine, dict[str, object]]:
 
 
 def run(argv: list[str] | None = None) -> int:
+    raw_argv = list(sys.argv if argv is None else argv)
+    parser = argparse.ArgumentParser(prog="open-emotiv")
+    parser.add_argument(
+        "--api",
+        nargs="?",
+        const=8765,
+        type=int,
+        metavar="PORT",
+        help="enable the loopback JSON API (default port 8765)",
+    )
+    parser.add_argument(
+        "--osc", action="store_true", help="enable OSC output to 127.0.0.1:57120"
+    )
+    parser.add_argument(
+        "--lsl-outlets", action="store_true", help="enable LSL EEG and metric outlets"
+    )
+    args, qt_args = parser.parse_known_args(raw_argv[1:])
+    program = raw_argv[0] if raw_argv else "open-emotiv"
+
     QQuickStyle.setStyle("Basic")
-    app = QGuiApplication.instance() or QGuiApplication(sys.argv if argv is None else argv)
-    app.setApplicationName("Emotive EEG")
-    app.setOrganizationName("Emotive EEG")
+    app = QGuiApplication.instance() or QGuiApplication([program, *qt_args])
+    app.setApplicationName("OpenEmotiv")
+    app.setOrganizationName("OpenEmotiv")
 
     import signal
 
     signal.signal(signal.SIGINT, lambda _signum, _frame: app.quit())
-    engine, _controllers = build_engine()
+    engine, controllers = build_engine()
     if not engine.rootObjects():
         return 1
+    session = controllers["session"]
+    if args.api is not None:
+        session.start_api(port=args.api)
+    if args.osc:
+        session.configureOsc("127.0.0.1", 57120)
+    if args.lsl_outlets:
+        session.enableLSLOutlets()
     code = app.exec()
     import shiboken6
 

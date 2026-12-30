@@ -1,6 +1,6 @@
 """Session review computation tests."""
 
-from emotive_eeg_desktop.core.review import compute_review, render_review_png
+from open_emotiv.core.review import compute_review, render_review_png
 
 
 def rows_and_events():

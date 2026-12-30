@@ -5,14 +5,14 @@ import json
 import numpy as np
 import pytest
 
-from emotive_eeg_desktop.core.cortex import (
+from open_emotiv.core.cortex import (
     CortexClient,
     CortexCredentials,
     CortexError,
     CortexState,
     CortexStream,
 )
-from emotive_eeg_desktop.core.stream import CHANNELS
+from open_emotiv.core.stream import CHANNELS
 
 
 class FakeTransport:

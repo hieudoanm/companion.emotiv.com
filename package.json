@@ -1,8 +1,8 @@
 {
-  "name": "@emotive-eeg/workspace",
+  "name": "@open-emotiv/workspace",
   "version": "0.0.1",
   "private": true,
-  "description": "Emotive EEG — real-time EEG neurofeedback and visualization",
+  "description": "open.emotiv — open local-first EEG workstation",
   "license": "MIT",
   "author": {
     "name": "hieudoanm",

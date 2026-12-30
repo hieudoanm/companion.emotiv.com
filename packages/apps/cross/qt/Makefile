@@ -4,10 +4,10 @@ dev:
 	uv sync --group dev
 
 run:
-	uv run emotive-eeg-desktop
+	uv run open-emotiv
 
 test:
-	uv run pytest --cov=emotive_eeg_desktop --cov-report=term-missing --cov-fail-under=80
+	uv run pytest --cov=open_emotiv --cov-report=term-missing --cov-fail-under=80
 
 bench:
 	uv run python scripts/run_benchmarks.py
@@ -16,7 +16,7 @@ data:
 	uv run python scripts/prepare_stew_data.py --subject 12
 
 bundle:
-	uv run pyinstaller emotive-eeg-desktop.spec --clean --noconfirm
+	uv run pyinstaller open-emotiv.spec --clean --noconfirm
 
 lint:
 	uv run ruff check .

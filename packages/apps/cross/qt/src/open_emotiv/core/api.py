@@ -1,0 +1,154 @@
+"""Localhost JSON API for external applications and research automation.
+
+The API is deliberately local-first: it binds to loopback by default, uses no
+cloud account, and requires a bearer token whenever a non-loopback bind or a
+token is configured. Commands are queued rather than executed in the HTTP worker
+so the Qt GUI thread remains the only writer of session state.
+"""
+
+from __future__ import annotations
+
+import json
+import queue
+import threading
+from collections.abc import Callable
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+JsonProvider = Callable[[], dict]
+EventsProvider = Callable[[int], list[dict]]
+
+
+class _HTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
+class OpenEmotivApiServer:
+    """Small threaded HTTP server exposing session state and queued commands."""
+
+    def __init__(
+        self,
+        status_provider: JsonProvider,
+        metrics_provider: JsonProvider,
+        events_provider: EventsProvider,
+        command_queue: queue.Queue | None = None,
+        host: str = "127.0.0.1",
+        port: int = 8765,
+        token: str | None = None,
+    ) -> None:
+        if host not in {"127.0.0.1", "localhost", "::1"} and not token:
+            raise ValueError("a bearer token is required for non-loopback API binds")
+        self.status_provider = status_provider
+        self.metrics_provider = metrics_provider
+        self.events_provider = events_provider
+        self.command_queue = command_queue
+        self.host = host
+        self.token = token
+        api = self
+
+        class Handler(BaseHTTPRequestHandler):
+            server_version = "OpenEmotivAPI/0.1"
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, _format, *args):  # noqa: A002 - stdlib signature
+                return
+
+            def _authorized(self) -> bool:
+                if not api.token:
+                    return True
+                return self.headers.get("Authorization") == f"Bearer {api.token}"
+
+            def _send(self, status: int, payload: dict) -> None:
+                body = json.dumps(payload).encode("utf-8")
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+
+            def _read_json(self) -> dict:
+                length = int(self.headers.get("Content-Length", "0") or 0)
+                if length > 65536:
+                    raise ValueError("request body too large")
+                if length == 0:
+                    return {}
+                return json.loads(self.rfile.read(length).decode("utf-8"))
+
+            def _command(self, action: str, payload: dict) -> None:
+                if api.command_queue is None:
+                    self._send(503, {"ok": False, "error": "command queue unavailable"})
+                    return
+                api.command_queue.put((action, payload))
+                self._send(202, {"ok": True, "queued": action})
+
+            def do_GET(self):  # noqa: N802 - stdlib API
+                if not self._authorized():
+                    self._send(401, {"ok": False, "error": "unauthorized"})
+                    return
+                parsed = urlparse(self.path)
+                try:
+                    if parsed.path == "/health":
+                        self._send(200, {"ok": True, "service": "open.emotiv"})
+                    elif parsed.path == "/v1/status":
+                        self._send(200, {"ok": True, "status": api.status_provider()})
+                    elif parsed.path == "/v1/metrics/latest":
+                        self._send(200, {"ok": True, "metrics": api.metrics_provider()})
+                    elif parsed.path == "/v1/events":
+                        raw_limit = parse_qs(parsed.query).get("limit", ["100"])[0]
+                        limit = max(1, min(1000, int(raw_limit)))
+                        self._send(200, {"ok": True, "events": api.events_provider(limit)})
+                    else:
+                        self._send(404, {"ok": False, "error": "not found"})
+                except Exception as exc:  # defensive boundary for embedders
+                    self._send(500, {"ok": False, "error": str(exc)})
+
+            def do_POST(self):  # noqa: N802 - stdlib API
+                if not self._authorized():
+                    self._send(401, {"ok": False, "error": "unauthorized"})
+                    return
+                try:
+                    payload = self._read_json()
+                    if urlparse(self.path).path == "/v1/markers":
+                        self._command("marker", payload)
+                    elif urlparse(self.path).path == "/v1/session/start":
+                        self._command("session/start", payload)
+                    elif urlparse(self.path).path == "/v1/session/stop":
+                        self._command("session/stop", payload)
+                    else:
+                        self._send(404, {"ok": False, "error": "not found"})
+                except (ValueError, json.JSONDecodeError) as exc:
+                    self._send(400, {"ok": False, "error": str(exc)})
+
+        self._server = _HTTPServer((host, port), Handler)
+        self._thread: threading.Thread | None = None
+
+    @property
+    def port(self) -> int:
+        return int(self._server.server_address[1])
+
+    @property
+    def url(self) -> str:
+        return f"http://{self.host}:{self.port}"
+
+    @property
+    def running(self) -> bool:
+        return self._thread is not None and self._thread.is_alive()
+
+    def start(self) -> None:
+        if self.running:
+            return
+        self._thread = threading.Thread(
+            target=self._server.serve_forever,
+            name="open-emotiv-api",
+            daemon=True,
+        )
+        self._thread.start()
+
+    def stop(self) -> None:
+        if self.running:
+            self._server.shutdown()
+        self._server.server_close()
+        if self._thread is not None and self._thread.is_alive():
+            self._thread.join(timeout=2)

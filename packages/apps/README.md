@@ -1,4 +1,4 @@
-# packages/apps — emotive.eeg applications
+# packages/apps — open.emotiv applications
 
 Desktop client for real-time EEG neurofeedback and visualization — attention and
 flow regulation.

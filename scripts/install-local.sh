@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Install emotive.eeg from a local clone.
+# Install open.emotiv from a local clone.
 #
-#   git clone https://github.com/hieudoanm/emotive.eeg
-#   cd emotive.eeg && ./scripts/install-local.sh              # desktop app (default)
+#   git clone https://github.com/hieudoanm/open.emotiv
+#   cd open.emotiv && ./scripts/install-local.sh              # desktop app (default)
 #   ./scripts/install-local.sh --dev                          # run from source
 #   ./scripts/install-local.sh --landing                      # nothing to install — prints the site URL
 #
 # Requires uv (https://docs.astral.sh/uv/). The desktop mode installs the
-# PySide6 app as a uv tool, exposing `emotive-eeg-desktop` on PATH
+# PySide6 app as a uv tool, exposing `open-emotiv` on PATH
 # (~/.local/bin by default).
 set -euo pipefail
 
@@ -22,9 +22,9 @@ usage() {
 Usage: install-local.sh [--desktop|--dev|--landing]
 
   --desktop   Install the Qt desktop app via `uv tool install` — exposes
-              `emotive-eeg-desktop` on PATH (default)
+              `open-emotiv` on PATH (default)
   --dev       Sync dev dependencies and run the app from source
-              (uv sync --group dev && uv run emotive-eeg-desktop)
+              (uv sync --group dev && uv run open-emotiv)
   --landing   No install needed — the landing is a static site on GitHub
               Pages; prints the URL and exits
 EOF
@@ -47,9 +47,9 @@ command -v uv >/dev/null 2>&1 ||
 
 case "$MODE" in
   desktop)
-    log "Installing emotive-eeg-desktop via uv tool…"
+    log "Installing open-emotiv via uv tool…"
     uv tool install --force "$QT_DIR"
-    BIN="$(uv tool dir --bin 2>/dev/null || echo "$HOME/.local/bin")/emotive-eeg-desktop"
+    BIN="$(uv tool dir --bin 2>/dev/null || echo "$HOME/.local/bin")/open-emotiv"
     log "Installed $BIN"
     case ":$PATH:" in
       *":$(dirname "$BIN"):"*) ;;
@@ -60,11 +60,11 @@ case "$MODE" in
     log "Syncing dev dependencies…"
     (cd "$QT_DIR" && uv sync --group dev)
     log "Launching from source…"
-    (cd "$QT_DIR" && exec uv run emotive-eeg-desktop)
+    (cd "$QT_DIR" && exec uv run open-emotiv)
     ;;
   landing)
     echo "The landing site is hosted on GitHub Pages:"
-    echo "  https://hieudoanm.github.io/emotive.eeg/"
+    echo "  https://hieudoanm.github.io/open.emotiv/"
     echo "Build locally with: cd packages/landing && pnpm install && pnpm dev"
     ;;
 esac
