@@ -133,7 +133,10 @@ def test_invalid_stimuli_reported_not_raised(monkeypatch, tmp_path):
                 "low",
                 False,
                 "none",
-                stimuli={"name": "bad", "items": [{"key": "x", "kind": "hologram", "content": "z"}]},
+                stimuli={
+                    "name": "bad",
+                    "items": [{"key": "x", "kind": "hologram", "content": "z"}],
+                },
             ),
         ),
     )

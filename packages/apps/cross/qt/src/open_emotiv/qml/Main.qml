@@ -146,6 +146,7 @@ ApplicationWindow {
 
                 LivePage {}
                 AnalysisPage {}
+                BuilderPage {}
                 SettingsPage {}
             }
 

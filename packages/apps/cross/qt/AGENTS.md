@@ -41,6 +41,8 @@ QT_QPA_PLATFORM=offscreen uv run python scripts/screenshot.py
   peak, time-to-peak) aggregated per label and variant.
 - `core/compare.py` — A/B variant and cross-session comparison with Cohen's d
   effect sizes, plus grouped-bar PNG rendering.
+- `core/builder.py` — pure-function visual experiment-builder operations over
+  immutable specs (add/remove/move/update phases) plus authoring hints.
 - `core/review.py` — post-session review computation and matplotlib review
   rendering.
 - `core/export.py` — CSV metrics, BIDS-like events/channels TSV, minimal EDF

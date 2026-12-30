@@ -81,7 +81,10 @@ def test_summary_rows_sorted_by_strength():
 def test_edge_stimuli_flag_incomplete():
     rows, events = make_session()
     events.append(
-        {"time": 0.5, "type": "stimulus_started", "stimulus": "edge", "label": "edge", "variant": ""}
+        {
+            "time": 0.5, "type": "stimulus_started", "stimulus": "edge",
+            "label": "edge", "variant": "",
+        }
     )
     responses = stimulus_responses(rows, events)
     edge = next(row for row in responses["per_stimulus"] if row["stimulus"] == "edge")

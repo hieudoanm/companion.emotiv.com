@@ -74,7 +74,7 @@ export const COMPARISON = [
     area: 'Experiments',
     emotiv:
       'Emotiv Studio experiment builder with media stimuli; requires consent to cloud brain-data processing',
-    open: 'Versioned local JSON protocols, time-locked media stimulus presentation, counterbalanced/randomized ordering, CPT/n-back/oddball tasks, sham arms, participant registry — fully offline',
+    open: 'In-app visual experiment builder, versioned local JSON protocols, time-locked media stimulus presentation, counterbalanced/randomized ordering, CPT/n-back/oddball tasks, sham arms, participant registry — fully offline',
   },
   {
     area: 'Analysis',

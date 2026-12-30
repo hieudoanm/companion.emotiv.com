@@ -61,11 +61,15 @@ class SessionController(QObject):
     brainUpdated = Signal()
     reviewUpdated = Signal()
     studyChanged = Signal()
+    builderChanged = Signal()
 
     def __init__(self, brain_provider, parent: QObject | None = None, theme=None) -> None:
         super().__init__(parent)
         self.config = StreamConfig()
         self.spec = default_spec()
+        # Working copy for the visual builder; None until the builder opens.
+        self._builder_spec: ExperimentSpec | None = None
+        self._builder_dirty = False
         self.source_kind = "replay"
         self.source = ConditionReplay(self.config)
         self.cortex_stream: CortexStream | None = None
@@ -429,6 +433,171 @@ class SessionController(QObject):
             return
         self._status = f"Removed annotation '{removed.label}'"
         self.stateChanged.emit()
+
+    # -- experiment builder ---------------------------------------------------------
+
+    def _builder_working(self) -> ExperimentSpec:
+        if self._builder_spec is None:
+            self._builder_spec = self.spec
+        return self._builder_spec
+
+    def _builder_mutate(self, spec: ExperimentSpec) -> None:
+        self._builder_spec = spec
+        self._builder_dirty = spec != self.spec
+        self.builderChanged.emit()
+
+    @Slot()
+    def builderOpen(self) -> None:
+        """Start editing a fresh working copy of the active experiment."""
+        self._builder_spec = self.spec
+        self._builder_dirty = False
+        self.builderChanged.emit()
+
+    @Property(list, notify=builderChanged)
+    def builderRows(self) -> list:
+        from open_emotiv.core.builder import phase_rows
+
+        return phase_rows(self._builder_working())
+
+    @Property(list, notify=builderChanged)
+    def builderErrors(self) -> list:
+        return self._builder_working().validate()
+
+    @Property(list, notify=builderChanged)
+    def builderHints(self) -> list:
+        from open_emotiv.core.builder import builder_hints
+
+        return builder_hints(self._builder_working())
+
+    @Property(bool, notify=builderChanged)
+    def builderDirty(self) -> bool:
+        return self._builder_dirty
+
+    @Property(str, notify=builderChanged)
+    def builderName(self) -> str:
+        return self._builder_working().name
+
+    @Property(float, notify=builderChanged)
+    def builderTotalDuration(self) -> float:
+        return self._builder_working().total_duration
+
+    @Slot()
+    def builderAddPhase(self) -> None:
+        from open_emotiv.core.builder import add_phase
+
+        self._builder_mutate(add_phase(self._builder_working()))
+
+    @Slot(str)
+    def builderRemovePhase(self, key: str) -> None:
+        from open_emotiv.core.builder import remove_phase
+
+        self._builder_mutate(remove_phase(self._builder_working(), key))
+
+    @Slot(str, int)
+    def builderMovePhase(self, key: str, direction: int) -> None:
+        from open_emotiv.core.builder import move_phase
+
+        self._builder_mutate(move_phase(self._builder_working(), key, direction))
+
+    @Slot(str, str, str)
+    def builderUpdatePhase(self, key: str, field_name: str, value: str) -> None:
+        """Update one phase field from the GUI with type coercion.
+
+        QML speaks strings; the spec is typed. Coercion failures surface as
+        status messages instead of corrupting the working copy.
+        """
+        from open_emotiv.core.builder import update_phase
+
+        bool_fields = {"feedback", "sham"}
+        float_fields = {"duration"}
+        try:
+            if field_name in bool_fields:
+                coerced: object = value.strip().lower() in {"true", "1", "yes", "on"}
+            elif field_name in float_fields:
+                coerced = float(value)
+                if coerced <= 0:
+                    raise ValueError("duration must be positive")
+            elif field_name == "stimuli":
+                coerced = json.loads(value) if value.strip() else None
+            else:
+                coerced = value
+            spec = update_phase(self._builder_working(), key, **{field_name: coerced})
+        except (ValueError, json.JSONDecodeError) as exc:
+            self._status = f"Builder edit rejected: {exc}"
+            self.stateChanged.emit()
+            return
+        self._builder_mutate(spec)
+
+    @Slot(str, str)
+    def builderUpdateSpec(self, field_name: str, value: str) -> None:
+        from open_emotiv.core.builder import update_spec
+
+        try:
+            spec = update_spec(self._builder_working(), **{field_name: value})
+        except ValueError as exc:
+            self._status = f"Builder edit rejected: {exc}"
+            self.stateChanged.emit()
+            return
+        self._builder_mutate(spec)
+
+    @Slot(result=bool)
+    def builderApply(self) -> bool:
+        """Make the working copy the active experiment — only when valid."""
+        working = self._builder_working()
+        errors = working.validate()
+        if errors:
+            self._status = f"Cannot apply invalid experiment: {errors[0]}"
+            self.stateChanged.emit()
+            return False
+        if self._running:
+            self._status = "Stop the session before applying a new experiment"
+            self.stateChanged.emit()
+            return False
+        self.spec = working
+        self.feedback = FeedbackController(
+            FeedbackConfig(target=FeedbackTarget(working.feedback_target))
+        )
+        self.reset()
+        self._builder_dirty = False
+        self._status = f"Applied experiment: {working.name}"
+        self.stateChanged.emit()
+        self.builderChanged.emit()
+        return True
+
+    @Slot(str, result=bool)
+    def builderSave(self, path: str) -> bool:
+        working = self._builder_working()
+        errors = working.validate()
+        if errors:
+            self._status = f"Cannot save invalid experiment: {errors[0]}"
+            self.stateChanged.emit()
+            return False
+        try:
+            working.save(path)
+        except OSError as exc:
+            self._status = f"Save failed: {exc}"
+            self.stateChanged.emit()
+            return False
+        self._builder_dirty = False
+        self._status = f"Saved experiment to {Path(path).name}"
+        self.stateChanged.emit()
+        self.builderChanged.emit()
+        return True
+
+    @Slot(str, result=bool)
+    def builderLoadFile(self, path: str) -> bool:
+        try:
+            spec = ExperimentSpec.load(path)
+        except (ValueError, OSError, json.JSONDecodeError) as exc:
+            self._status = f"Builder load failed: {exc}"
+            self.stateChanged.emit()
+            return False
+        self._builder_spec = spec
+        self._builder_dirty = spec != self.spec
+        self.builderChanged.emit()
+        self._status = f"Editing: {spec.name}"
+        self.stateChanged.emit()
+        return True
 
     # -- experiment design ---------------------------------------------------------
 

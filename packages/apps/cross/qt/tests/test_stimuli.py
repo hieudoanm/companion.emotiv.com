@@ -32,7 +32,10 @@ def test_validation():
         StimulusSequence.from_dict({"name": "x", "items": []})
     with pytest.raises(ValueError, match="unknown stimulus kind"):
         StimulusSequence.from_dict(
-            {"name": "x", "items": [{"key": "a", "kind": "hologram", "content": "c", "duration": 1}]}
+            {
+                "name": "x",
+                "items": [{"key": "a", "kind": "hologram", "content": "c", "duration": 1}],
+            }
         )
     with pytest.raises(ValueError, match="requires content"):
         StimulusSequence.from_dict(
@@ -85,7 +88,8 @@ def test_counterbalanced_rotation():
     assert row0 == ["a1", "b1", "t1"]
     assert row1 == ["b1", "t1", "a1"]
     # Every position sees every item across the sample — order effects distribute.
-    columns = list(zip(*[[i.key for i in sequence.order(participant_index=p)] for p in range(3)]))
+    orders = [[i.key for i in sequence.order(participant_index=p)] for p in range(3)]
+    columns = list(zip(*orders, strict=True))
     for column in columns:
         assert sorted(column) == ["a1", "b1", "t1"]
 
