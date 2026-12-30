@@ -22,7 +22,7 @@ const NAV_LINKS = [
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://hieudoanm.github.io/open.emotiv/'),
-  title: 'open.emotiv — Open EEG workstation',
+  title: 'Open Emotiv — Open EEG workstation',
   description:
     'A free and open-source, local-first EEG recording, experiment, visualization, insight, API, OSC, and LSL platform for Emotiv-compatible research.',
   keywords: [
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   openGraph: {
     siteName: 'OpenEmotiv',
     type: 'website',
-    title: 'open.emotiv — Open EEG workstation',
+    title: 'Open Emotiv — Open EEG workstation',
     description:
       'Open-source EEG recording, experiments, visualization, insights, API, OSC, and LSL interoperability.',
     url: 'https://hieudoanm.github.io/open.emotiv/',
@@ -60,14 +60,14 @@ const RootLayout: FC<RootLayoutProps> = ({ children }) => (
     <body className="bg-base-100 text-base-content m-0 leading-relaxed">
       <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       <Navbar
-        name="open.emotiv"
+        name="Open Emotiv"
         logoSrc={LOGO}
         links={NAV_LINKS}
         githubUrl={GITHUB}
       />
       {children}
       <Footer
-        name="open.emotiv"
+        name="Open Emotiv"
         tagline="Open EEG workstation · Local-first research software"
         githubUrl={GITHUB}
       />

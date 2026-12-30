@@ -1,12 +1,12 @@
 # scripts
 
-Helper scripts for `open.emotiv`. Run from the repository root unless noted
+Helper scripts for `Open Emotiv`. Run from the repository root unless noted
 otherwise.
 
 ## `install-local.sh`
 
-Install open.emotiv from a local clone.
+Install Open Emotiv from a local clone.
 
 ## `install.sh`
 
-Install open.emotiv via curl: downloads the source and builds it locally.
+Install Open Emotiv via curl: downloads the source and builds it locally.

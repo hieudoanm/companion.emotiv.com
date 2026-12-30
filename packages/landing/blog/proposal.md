@@ -1,15 +1,15 @@
 ---
-title: 'open.emotiv: an open EEG workstation for inspectable neurotechnology'
+title: 'Open Emotiv: an open EEG workstation for inspectable neurotechnology'
 date: 2026-12-30
 description:
-  'Why open.emotiv is becoming a free and open-source, local-first alternative
+  'Why Open Emotiv is becoming a free and open-source, local-first alternative
   to the major capability areas in Emotiv One.'
 ---
 
-# open.emotiv: an open EEG workstation
+# Open Emotiv: an open EEG workstation
 
 Modern consumer EEG software is powerful but often subscription-bound,
-cloud-mediated, and difficult to inspect. **open.emotiv** is an independent
+cloud-mediated, and difficult to inspect. **Open Emotiv** is an independent
 MIT-licensed project that implements the major workstation capabilities
 researchers need while keeping the signal path, metrics, storage, and
 integrations open.
@@ -36,7 +36,7 @@ integrations open.
 
 ## What it does not claim
 
-open.emotiv is not affiliated with Emotiv and does not reproduce proprietary
+Open Emotiv is not affiliated with Emotiv and does not reproduce proprietary
 cloud models, managed support, or commercially validated performance metrics.
 Replay mode is explicitly non-contingent. The local insight metrics are
 documented heuristics, not clinical or vendor-validated measurements.

@@ -50,9 +50,9 @@ Frozen dataclass, all values rounded to 1 decimal (0–100 scale):
 ## Session state (`SessionController`)
 
 - `running`, `status` (string surfaced in UI), `elapsed` seconds.
-- Histories: `attentionHistory`, `flowHistory` (bounded deque per
-  session, rendered by `LineChart`).
-- `brainVersion` int — increments each time a new brain PNG is pushed, so
-  QML reloads the image only on change.
+- Histories: `attentionHistory`, `flowHistory` (bounded deque per session,
+  rendered by `LineChart`).
+- `brainVersion` int — increments each time a new brain PNG is pushed, so QML
+  reloads the image only on change.
 - No persistence yet: sessions are in-memory only (see
   `docs/10-implementation-plan.md` for the export milestone).

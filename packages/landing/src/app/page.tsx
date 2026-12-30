@@ -112,7 +112,7 @@ const HomePage: NextPage = () => (
             The open EEG workstation for Emotiv hardware
           </h1>
           <p className="text-base-content/62 mt-6 max-w-xl text-lg leading-relaxed md:text-xl">
-            open.emotiv is a free and open-source software platform inspired by
+            Open Emotiv is a free and open-source software platform inspired by
             the Emotiv One feature set: record raw EEG, run experiments,
             visualize brain activity, generate inspectable insights, and stream
             data through open interfaces — without surrendering control of your
@@ -246,7 +246,7 @@ const HomePage: NextPage = () => (
           </h2>
           <p className="text-base-content/65 mt-4 leading-relaxed">
             Emotiv One is a commercial product with validated cloud models,
-            support, and managed infrastructure. open.emotiv does not copy or
+            support, and managed infrastructure. Open Emotiv does not copy or
             claim those proprietary capabilities. It provides an inspectable,
             user-controlled foundation for recording, experiments,
             visualization, interoperability, and local analysis.
@@ -278,7 +278,7 @@ const HomePage: NextPage = () => (
     <section id="compare" className="border-base-content/10 border-t py-20">
       <div className="mx-auto w-full max-w-6xl px-5">
         <SectionHead
-          title="open.emotiv vs Emotiv One"
+          title="Open Emotiv vs Emotiv One"
           description={`An honest feature comparison against the commercial Emotiv One subscription, accessed ${COMPARISON_UPDATED}. Priced per headset at $49–$89/month billed yearly, with EmotivIQ, model, and API analysis metered in tokens — and experiments plus insights gated behind consent to cloud brain-data processing.`}
         />
         <div className="border-base-content/10 bg-base-100 overflow-x-auto rounded-xl border">
@@ -287,7 +287,7 @@ const HomePage: NextPage = () => (
               <tr>
                 <th className="w-32">Area</th>
                 <th>Emotiv One</th>
-                <th>open.emotiv</th>
+                <th>Open Emotiv</th>
               </tr>
             </thead>
             <tbody>
@@ -309,14 +309,14 @@ const HomePage: NextPage = () => (
         </div>
         <p className="text-base-content/50 mt-5 max-w-3xl text-sm leading-relaxed">
           Emotiv One leads in vendor-validated models, trained mental-command
-          detections, managed sync, support, and its consumer ecosystem.
-          open.emotiv leads in offline completeness, zero consent gates,
-          unmetered analysis, and an inspectable measurement layer — including
-          coherence and longitudinal learning analysis with no Emotiv One
-          counterpart. The structural difference: Emotiv One gates experiments
-          and insights behind consent to cloud brain-data processing, and
-          withdrawal is forward-only; here there is nothing to withdraw from,
-          because nothing ever leaves.
+          detections, managed sync, support, and its consumer ecosystem. Open
+          Emotiv leads in offline completeness, zero consent gates, unmetered
+          analysis, and an inspectable measurement layer — including coherence
+          and longitudinal learning analysis with no Emotiv One counterpart. The
+          structural difference: Emotiv One gates experiments and insights
+          behind consent to cloud brain-data processing, and withdrawal is
+          forward-only; here there is nothing to withdraw from, because nothing
+          ever leaves.
         </p>
       </div>
     </section>
@@ -324,7 +324,7 @@ const HomePage: NextPage = () => (
     <section className="bg-base-200 py-20">
       <div className="mx-auto w-full max-w-4xl px-5 text-center">
         <div className="text-primary mb-4 text-xs font-bold tracking-[0.18em] uppercase">
-          open.emotiv
+          Open Emotiv
         </div>
         <h2 className="m-0 text-3xl font-bold tracking-tight text-balance md:text-4xl">
           Build neurotechnology you can inspect
@@ -346,7 +346,7 @@ const HomePage: NextPage = () => (
           </a>
         </div>
         <p className="text-base-content/45 mx-auto mt-7 max-w-2xl text-xs leading-relaxed">
-          open.emotiv is an independent open-source project and is not
+          Open Emotiv is an independent open-source project and is not
           affiliated with, endorsed by, or a replacement warranty for Emotiv.
           Emotiv product names belong to their respective owners.
         </p>

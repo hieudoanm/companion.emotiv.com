@@ -2,7 +2,7 @@
 
 ## Vision
 
-open.emotiv is a free and open-source EEG workstation for people who need to
+Open Emotiv is a free and open-source EEG workstation for people who need to
 record, inspect, experiment with, and integrate brain data without surrendering
 control of that data to a subscription platform. It is inspired by the major
 capability areas of Emotiv One — raw recording, experiment execution, insight
@@ -33,7 +33,7 @@ a medical or clinically validated product.
 
 ## Platform scope
 
-| Area          | open.emotiv scope                                                                                         |
+| Area          | Open Emotiv scope                                                                                         |
 | ------------- | --------------------------------------------------------------------------------------------------------- |
 | Recording     | Raw EEG acquisition through Cortex or replay, event markers, real-time traces, quality/artifact telemetry |
 | Experiments   | Versioned JSON protocols, phases, feedback/sham arms, CPT/n-back/oddball tasks, participant registry      |

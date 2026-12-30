@@ -1,6 +1,6 @@
-# Contributing to open.emotiv
+# Contributing to Open Emotiv
 
-Thanks for contributing to open.emotiv — a real-time EEG neurofeedback and
+Thanks for contributing to Open Emotiv — a real-time EEG neurofeedback and
 visualization prototype for attention and flow regulation, built as an Emotiv
 NeuroDiscovery Grant project.
 
