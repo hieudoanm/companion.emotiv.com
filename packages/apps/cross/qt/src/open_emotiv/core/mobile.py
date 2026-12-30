@@ -189,7 +189,7 @@ async function dropMarker() {
 }
 
 const INDEX_LABELS = { engagement: 'Engagement', workload: 'Workload', fatigue: 'Fatigue',
-  approach: 'Approach (FAA)', arousal: 'Arousal' };
+  faa: 'Approach (FAA)', arousal: 'Arousal' };
 const BANDS = ['delta', 'theta', 'alpha', 'beta', 'gamma'];
 
 function fmt(x) { return x == null ? '–' : Math.round(x); }
@@ -231,7 +231,8 @@ async function poll(first) {
     const ev = await api('/v1/events?limit=12');
     $('events').innerHTML = (ev.events || []).slice().reverse().map(e =>
       '<div class="ev"><span class="t">' + (e.time != null ? e.time.toFixed(1) + 's' : '') +
-      '</span><span>' + (e.label || e.kind || '') + '</span></div>').join('');
+      '</span><span>' + (e.label || e.type || e.kind || '').replace(/_/g, ' ') +
+      '</span></div>').join('');
   } catch (e) {
     $('dot').className = 'dot dead';
     if (first || !$('main').classList.contains('show')) {

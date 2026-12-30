@@ -55,6 +55,30 @@ protocol timeline._
     <td><em>Longitudinal — cross-session learning trajectories, meaningfulness-gated trend slopes, cohort aggregation.</em></td>
     <td><em>Settings — mobile companion LAN pairing, participant registry, experiment design.</em></td>
   </tr>
+  <tr>
+    <td width="50%">
+      <img alt="Media stimulus presentation — time-locked creative exposure overlaid on the live session" src="packages/apps/cross/qt/screenshots/live-stimulus.png">
+    </td>
+    <td width="50%">
+      <img alt="Mobile companion web app — live metrics, literature indices, band power, events, marker drops" src="packages/apps/cross/qt/screenshots/mobile-web.png">
+    </td>
+  </tr>
+  <tr>
+    <td><em>Studio — media stimulus presentation time-locked to the EEG record, with literature indices live above.</em></td>
+    <td><em>Mobile companion — the actual zero-install web app: live gauges, cited indices, band power, events, marker drops.</em></td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img alt="Spectral analysis — ERP butterfly plot and Welch power spectral density explorer with alpha peak" src="packages/apps/cross/qt/screenshots/analysis-spectral.png">
+    </td>
+    <td width="50%">
+      <img alt="Coherence analysis — spectral explorer and power-weighted alpha coherence matrix" src="packages/apps/cross/qt/screenshots/analysis-coherence.png">
+    </td>
+  </tr>
+  <tr>
+    <td><em>Spectral depth — ERP butterfly plot with canonical component measurement, Welch PSD explorer, individual alpha peak.</em></td>
+    <td><em>Connectivity — power-weighted alpha coherence matrix, validated 6.9× driven-vs-noise discrimination on real data.</em></td>
+  </tr>
 </table>
 
 Full contact sheets in both themes:

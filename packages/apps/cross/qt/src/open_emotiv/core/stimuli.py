@@ -107,9 +107,13 @@ class StimulusSequence:
 
     @classmethod
     def from_dict(cls, payload: dict) -> StimulusSequence:
+        try:
+            items = tuple(Stimulus(**row) for row in payload.get("items", []))
+        except TypeError as exc:
+            raise ValueError(f"Invalid stimulus item fields: {exc}") from exc
         sequence = cls(
             name=payload.get("name", "Untitled stimulus set"),
-            items=tuple(Stimulus(**row) for row in payload.get("items", [])),
+            items=items,
             mode=payload.get("mode", "fixed"),
             loop=bool(payload.get("loop", False)),
             gap_seconds=float(payload.get("gap_seconds", 0.0)),
