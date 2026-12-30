@@ -40,9 +40,7 @@ def compute_spectrogram(
     if n_windows < 1:
         return np.empty((0, 0)), np.empty(0), np.empty(0)
     window = np.hanning(nperseg)
-    frames = np.stack(
-        [signal[i * hop : i * hop + nperseg] * window for i in range(n_windows)]
-    )
+    frames = np.stack([signal[i * hop : i * hop + nperseg] * window for i in range(n_windows)])
     spectrum = np.abs(np.fft.rfft(frames, axis=1)) ** 2
     freqs = np.fft.rfftfreq(nperseg, 1 / sampling_rate)
     keep = freqs <= max_freq
@@ -56,12 +54,18 @@ def compute_spectrogram(
 
 FIG_COLORS = {
     True: {
-        "bg": "#0B0D12", "title": "#F8FAFC", "text": "#9AA4B2",
-        "muted": "#697386", "spine": "#232936",
+        "bg": "#0B0D12",
+        "title": "#F8FAFC",
+        "text": "#9AA4B2",
+        "muted": "#697386",
+        "spine": "#232936",
     },
     False: {
-        "bg": "#FFFFFF", "title": "#12151C", "text": "#4B5261",
-        "muted": "#8A92A2", "spine": "#DDE1E9",
+        "bg": "#FFFFFF",
+        "title": "#12151C",
+        "text": "#4B5261",
+        "muted": "#8A92A2",
+        "spine": "#DDE1E9",
     },
 }
 
@@ -93,21 +97,29 @@ def render_spectrogram_png(
         ax.set_facecolor(pal["bg"])
         if power_db.size == 0:
             ax.text(
-                0.5, 0.5, "collecting…", color=pal["muted"],
-                ha="center", va="center", transform=ax.transAxes,
+                0.5,
+                0.5,
+                "collecting…",
+                color=pal["muted"],
+                ha="center",
+                va="center",
+                transform=ax.transAxes,
             )
         else:
             floor, ceil = np.percentile(power_db, [5, 98])
             mesh = ax.pcolormesh(
-                times, freqs, power_db, shading="auto", cmap="inferno",
-                vmin=floor, vmax=ceil,
+                times,
+                freqs,
+                power_db,
+                shading="auto",
+                cmap="inferno",
+                vmin=floor,
+                vmax=ceil,
             )
             colorbar = fig.colorbar(mesh, ax=ax, pad=0.02)
             colorbar.ax.tick_params(colors=pal["muted"], labelsize=6)
             colorbar.outline.set_edgecolor(pal["spine"])
-            colorbar.set_label(
-                "power (dB)", color=pal["text"], fontsize=7
-            )
+            colorbar.set_label("power (dB)", color=pal["text"], fontsize=7)
         ax.set_title(title, color=pal["title"], fontsize=8, pad=5)
         ax.set_xlabel("seconds before now", color=pal["text"], fontsize=7)
         ax.set_ylabel("Hz", color=pal["text"], fontsize=7)

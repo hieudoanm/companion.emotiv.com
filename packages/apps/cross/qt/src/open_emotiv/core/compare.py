@@ -154,7 +154,12 @@ def render_comparison_png(
     fig.subplots_adjust(left=0.08, right=0.97, top=0.88, bottom=0.16)
     colors = ["#5AC8FA" if value >= 0 else "#ED8796" for value in means]
     bars = axis.bar(
-        labels, means, yerr=stds, color=colors, alpha=0.85, capsize=4,
+        labels,
+        means,
+        yerr=stds,
+        color=colors,
+        alpha=0.85,
+        capsize=4,
         error_kw={"lw": 1.0, "ecolor": pal["tick"]},
     )
     axis.axhline(0, color=pal["tick"], lw=0.8)

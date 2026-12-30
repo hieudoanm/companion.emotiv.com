@@ -39,9 +39,9 @@ def video_filename(test_name: str) -> str:
     try:
         index = VIDEO_ORDER.index(test_name)
     except ValueError:
-        index = len(VIDEO_ORDER) + sorted(
-            n for n in [test_name] if n not in VIDEO_ORDER
-        ).index(test_name)
+        index = len(VIDEO_ORDER) + sorted(n for n in [test_name] if n not in VIDEO_ORDER).index(
+            test_name
+        )
     return f"{index + 1:02d}-{test_name}.mp4"
 
 
@@ -73,13 +73,20 @@ class TestRecorder:
         out = VIDEOS_DIR / video_filename(self.name)
         subprocess.run(
             [
-                "ffmpeg", "-y",
-                "-framerate", "8",
-                "-i", str(self._tmpdir / "frame_%04d.png"),
-                "-vf", "scale=1280:-2",
-                "-c:v", "libx264",
-                "-pix_fmt", "yuv420p",
-                "-crf", "23",
+                "ffmpeg",
+                "-y",
+                "-framerate",
+                "8",
+                "-i",
+                str(self._tmpdir / "frame_%04d.png"),
+                "-vf",
+                "scale=1280:-2",
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                "-crf",
+                "23",
                 str(out),
             ],
             check=True,

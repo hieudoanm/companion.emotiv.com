@@ -10,9 +10,7 @@ from open_emotiv.core.experiment import ExperimentPhase, ExperimentSpec
 
 def make_controller(monkeypatch, tmp_path):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setattr(
-        "open_emotiv.controllers.session.render_brain_png", lambda *_a, **_k: b""
-    )
+    monkeypatch.setattr("open_emotiv.controllers.session.render_brain_png", lambda *_a, **_k: b"")
     return SessionController(BrainImageProvider())
 
 
@@ -141,9 +139,9 @@ def test_review_insights_behavior_correlation(monkeypatch, tmp_path):
     ]
     ctl._metric_rows = rows
     ctl._events = events
-    ctl._review = __import__(
-        "open_emotiv.core.review", fromlist=["compute_review"]
-    ).compute_review(rows, events, {})
+    ctl._review = __import__("open_emotiv.core.review", fromlist=["compute_review"]).compute_review(
+        rows, events, {}
+    )
     insights = ctl.reviewInsights
     assert any("correlation" in text for text in insights)
 

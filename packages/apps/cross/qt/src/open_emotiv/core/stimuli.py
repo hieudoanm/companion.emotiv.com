@@ -182,9 +182,7 @@ class StimulusPresenter:
         current = self.ordered[self.position] if self.position < len(self.ordered) else None
         if current is None:
             return events
-        boundary = (
-            self.sequence.gap_seconds if self.in_gap else current.duration
-        )
+        boundary = self.sequence.gap_seconds if self.in_gap else current.duration
         if self.item_time < boundary:
             return events
         # Boundary crossed: end the current stimulus or the gap.

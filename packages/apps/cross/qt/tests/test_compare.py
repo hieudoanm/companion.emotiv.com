@@ -75,8 +75,7 @@ def make_payload(name, level, participant="P-1"):
         "elapsed_seconds": 10.0,
         "experiment": {"name": name},
         "metrics": [
-            {"time": t * 0.5, "attention": level + (t % 3), "flow": 40.0}
-            for t in range(20)
+            {"time": t * 0.5, "attention": level + (t % 3), "flow": 40.0} for t in range(20)
         ],
         "insights": {"performance_metrics": {"attention": level}},
     }

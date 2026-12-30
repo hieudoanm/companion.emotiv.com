@@ -192,13 +192,17 @@ class TestSettingsFlow:
     def test_load_experiment_from_disk(self, app_session, qtbot):
         _, _, session, tmp_path = app_session
         spec_file = tmp_path / "custom.json"
-        spec_file.write_text(json.dumps({
-            "version": 1,
-            "name": "loaded-from-disk",
-            "phases": [
-                {"key": "baseline", "title": "B", "instruction": "", "duration": 2.0}
-            ],
-        }))
+        spec_file.write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "name": "loaded-from-disk",
+                    "phases": [
+                        {"key": "baseline", "title": "B", "instruction": "", "duration": 2.0}
+                    ],
+                }
+            )
+        )
         assert session.loadExperiment(str(spec_file))
         assert session.experimentName == "loaded-from-disk"
 

@@ -102,9 +102,7 @@ def run(argv: list[str] | None = None) -> int:
         metavar="PORT",
         help="enable the loopback JSON API (default port 8765)",
     )
-    parser.add_argument(
-        "--osc", action="store_true", help="enable OSC output to 127.0.0.1:57120"
-    )
+    parser.add_argument("--osc", action="store_true", help="enable OSC output to 127.0.0.1:57120")
     parser.add_argument(
         "--lsl-outlets", action="store_true", help="enable LSL EEG and metric outlets"
     )

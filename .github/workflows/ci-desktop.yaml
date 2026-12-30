@@ -56,6 +56,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
+        with:
+          install: 'uv'
 
       - name: Install Linux Qt runtime dependencies
         if: runner.os == 'Linux'
@@ -95,6 +99,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
+        with:
+          install: 'uv'
 
       - name: Setup Python
         run: uv python install 3.13
@@ -128,6 +136,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
+        with:
+          install: 'uv'
 
       - name: Install Qt runtime dependencies
         run: |

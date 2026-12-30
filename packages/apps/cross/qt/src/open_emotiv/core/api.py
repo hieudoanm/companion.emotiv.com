@@ -105,9 +105,7 @@ class OpenEmotivApiServer:
                         if api.annotations_provider is None:
                             self._send(503, {"ok": False, "error": "annotations unavailable"})
                         else:
-                            self._send(
-                                200, {"ok": True, "annotations": api.annotations_provider()}
-                            )
+                            self._send(200, {"ok": True, "annotations": api.annotations_provider()})
                     else:
                         self._send(404, {"ok": False, "error": "not found"})
                 except Exception as exc:  # defensive boundary for embedders

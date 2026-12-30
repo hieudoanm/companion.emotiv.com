@@ -31,8 +31,7 @@ def stimulus_responses(
         return {"per_stimulus": [], "per_label": {}, "per_variant": {}}
     times = np.array([float(row["time"]) for row in metric_rows])
     series = {
-        metric: np.array([float(row.get(metric, 0.0)) for row in metric_rows])
-        for metric in metrics
+        metric: np.array([float(row.get(metric, 0.0)) for row in metric_rows]) for metric in metrics
     }
 
     per_stimulus: list[dict] = []
@@ -66,9 +65,7 @@ def stimulus_responses(
                     "peak_time": round(float(times[post_mask][peak_index] - onset), 3),
                 }
             else:
-                row[metric] = {
-                    "pre": 0.0, "post": 0.0, "delta": 0.0, "peak": 0.0, "peak_time": 0.0
-                }
+                row[metric] = {"pre": 0.0, "post": 0.0, "delta": 0.0, "peak": 0.0, "peak_time": 0.0}
         per_stimulus.append(row)
 
     def aggregate(key: str) -> dict[str, dict]:
@@ -91,7 +88,9 @@ def stimulus_responses(
                     "direction": (
                         "rises"
                         if np.mean(deltas) > 1.0
-                        else "falls" if np.mean(deltas) < -1.0 else "flat"
+                        else "falls"
+                        if np.mean(deltas) < -1.0
+                        else "flat"
                     ),
                 }
             out[group_key] = summary

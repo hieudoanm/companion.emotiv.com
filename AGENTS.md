@@ -49,7 +49,7 @@ uv run open-emotiv
 ## Validation
 
 ```bash
-cd packages/apps/cross/qt && uv run pytest && uv run ruff check . && uv run python scripts/run_benchmarks.py
+cd packages/apps/cross/qt && uv run pytest && uv run ruff check . && uv run ruff format --check . && uv run python scripts/run_benchmarks.py
 cd packages/landing && pnpm lint && pnpm typecheck && pnpm build
 make ci   # everything above from the root
 ```

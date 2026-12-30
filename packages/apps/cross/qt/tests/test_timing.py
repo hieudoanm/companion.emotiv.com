@@ -12,9 +12,7 @@ from open_emotiv.controllers.session import SessionController
 @pytest.fixture()
 def controller(monkeypatch, tmp_path):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setattr(
-        "open_emotiv.controllers.session.render_brain_png", lambda *_a, **_k: b""
-    )
+    monkeypatch.setattr("open_emotiv.controllers.session.render_brain_png", lambda *_a, **_k: b"")
     return SessionController(BrainImageProvider())
 
 

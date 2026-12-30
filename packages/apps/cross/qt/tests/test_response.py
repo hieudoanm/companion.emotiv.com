@@ -82,8 +82,11 @@ def test_edge_stimuli_flag_incomplete():
     rows, events = make_session()
     events.append(
         {
-            "time": 0.5, "type": "stimulus_started", "stimulus": "edge",
-            "label": "edge", "variant": "",
+            "time": 0.5,
+            "type": "stimulus_started",
+            "stimulus": "edge",
+            "label": "edge",
+            "variant": "",
         }
     )
     responses = stimulus_responses(rows, events)

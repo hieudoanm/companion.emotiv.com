@@ -59,12 +59,20 @@ def compute_review(metric_rows: list[dict], events: list[dict], task_summary: di
 
 REVIEW_COLORS = {
     True: {
-        "figure": "#0B0D12", "axes": "#10131B", "edge": "#2A2F3D",
-        "label": "#A5ADCB", "text": "#CAD3F5", "tick": "#7C8DB0",
+        "figure": "#0B0D12",
+        "axes": "#10131B",
+        "edge": "#2A2F3D",
+        "label": "#A5ADCB",
+        "text": "#CAD3F5",
+        "tick": "#7C8DB0",
     },
     False: {
-        "figure": "#FFFFFF", "axes": "#F8F9FC", "edge": "#DDE1E9",
-        "label": "#4B5261", "text": "#12151C", "tick": "#8A92A2",
+        "figure": "#FFFFFF",
+        "axes": "#F8F9FC",
+        "edge": "#DDE1E9",
+        "label": "#4B5261",
+        "text": "#12151C",
+        "tick": "#8A92A2",
     },
 }
 

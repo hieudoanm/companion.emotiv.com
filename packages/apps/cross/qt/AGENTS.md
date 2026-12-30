@@ -9,6 +9,7 @@ visualization, local insights, and API/OSC/LSL interoperability.
 uv sync --group dev
 uv run pytest
 uv run ruff check .
+uv run ruff format --check .
 uv run python scripts/run_benchmarks.py
 uv run open-emotiv
 QT_QPA_PLATFORM=offscreen uv run python scripts/screenshot.py

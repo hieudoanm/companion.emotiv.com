@@ -101,8 +101,7 @@ def render_html_report(result: dict, generated: float | None = None) -> str:
             for band, power in sorted(spectral["band_power"].items())
         )
         header = (
-            "<tr><th>band</th><th>mean relative power over "
-            f"{spectral['windows']} windows</th></tr>"
+            f"<tr><th>band</th><th>mean relative power over {spectral['windows']} windows</th></tr>"
         )
         parts.append(f"<table>{header}{rows}</table>")
 

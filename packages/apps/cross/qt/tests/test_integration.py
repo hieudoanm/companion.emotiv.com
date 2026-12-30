@@ -10,17 +10,13 @@ from open_emotiv.core.experiment import ExperimentPhase, ExperimentSpec
 
 def make_controller(monkeypatch, tmp_path):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setattr(
-        "open_emotiv.controllers.session.render_brain_png", lambda *_a, **_k: b""
-    )
-    monkeypatch.setattr(
-        "open_emotiv.controllers.session.render_review_png", lambda *_a, **_k: b""
-    )
+    monkeypatch.setattr("open_emotiv.controllers.session.render_brain_png", lambda *_a, **_k: b"")
+    monkeypatch.setattr("open_emotiv.controllers.session.render_review_png", lambda *_a, **_k: b"")
     monkeypatch.setattr(
         "open_emotiv.controllers.session.StudyRegistry",
-        lambda: __import__(
-            "open_emotiv.core.study", fromlist=["StudyRegistry"]
-        ).StudyRegistry(tmp_path / "study"),
+        lambda: __import__("open_emotiv.core.study", fromlist=["StudyRegistry"]).StudyRegistry(
+            tmp_path / "study"
+        ),
     )
     return SessionController(BrainImageProvider())
 

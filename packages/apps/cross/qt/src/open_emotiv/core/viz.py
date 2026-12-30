@@ -76,8 +76,13 @@ def _scalp_axes(ax, channel_power: dict[str, float]) -> None:
     ax.plot([-0.07, 0, 0.07], [1.0, 1.12, 1.0], color=_PAL["head"], lw=2)
     for name, (x, y) in POSITIONS.items():
         ax.scatter(
-            [x], [y], s=20, c=_PAL["electrode"],
-            edgecolors=_PAL["electrode_edge"], linewidths=0.7, zorder=3,
+            [x],
+            [y],
+            s=20,
+            c=_PAL["electrode"],
+            edgecolors=_PAL["electrode_edge"],
+            linewidths=0.7,
+            zorder=3,
         )
         ax.text(x, y - 0.065, name, color=_PAL["label"], fontsize=6, ha="center", va="top")
     ax.set_xlim(-1.12, 1.12)
@@ -159,13 +164,21 @@ _PAL: dict = {}
 
 FIG_COLORS = {
     True: {  # dark
-        "bg": "#0B0D12", "title": "#F8FAFC", "muted": "#697386",
-        "electrode": "#F8FAFC", "electrode_edge": "#111827", "label": "#E5E7EB",
+        "bg": "#0B0D12",
+        "title": "#F8FAFC",
+        "muted": "#697386",
+        "electrode": "#F8FAFC",
+        "electrode_edge": "#111827",
+        "label": "#E5E7EB",
         "head": "#AAB2C5",
     },
     False: {  # light
-        "bg": "#FFFFFF", "title": "#12151C", "muted": "#8A92A2",
-        "electrode": "#FFFFFF", "electrode_edge": "#4B5261", "label": "#12151C",
+        "bg": "#FFFFFF",
+        "title": "#12151C",
+        "muted": "#8A92A2",
+        "electrode": "#FFFFFF",
+        "electrode_edge": "#4B5261",
+        "label": "#12151C",
         "head": "#4B5261",
     },
 }

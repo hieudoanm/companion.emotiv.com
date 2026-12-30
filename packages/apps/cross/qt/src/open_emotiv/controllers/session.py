@@ -982,9 +982,7 @@ class SessionController(QObject):
         insights = self._insights or generate_session_insights(
             self._metric_rows, events, self.task.summary() if self.task else {}
         )
-        review = compute_review(
-            self._metric_rows, events, self.task.summary() if self.task else {}
-        )
+        review = compute_review(self._metric_rows, events, self.task.summary() if self.task else {})
         review_png = render_review_png(self._metric_rows, events, dark=self._figure_dark())
         if review_png:
             Path(f"{stem}-review.png").write_bytes(review_png)

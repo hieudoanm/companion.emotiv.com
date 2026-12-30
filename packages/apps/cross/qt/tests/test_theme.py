@@ -101,8 +101,14 @@ def test_figures_render_both_palettes():
     samples = rng.normal(0, 5, (128 * 5, 14))
     rows = [
         {
-            "time": i / 8, "phase": "baseline", "attention": 50.0, "flow": 60.0,
-            "signal_quality": 95.0, "power_alpha": 0.2, "power_beta": 0.3, "power_theta": 0.4,
+            "time": i / 8,
+            "phase": "baseline",
+            "attention": 50.0,
+            "flow": 60.0,
+            "signal_quality": 95.0,
+            "power_alpha": 0.2,
+            "power_beta": 0.3,
+            "power_theta": 0.4,
         }
         for i in range(30)
     ]
