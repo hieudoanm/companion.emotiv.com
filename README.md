@@ -10,6 +10,48 @@ open.emotiv is independent community software. It is not affiliated with or
 endorsed by Emotiv, does not include proprietary Emotiv models, and does not
 make clinical or vendor-validated performance-metric claims.
 
+## Screenshots
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="packages/apps/cross/qt/screenshots/dark/03-live-established.png">
+  <source media="(prefers-color-scheme: light)" srcset="packages/apps/cross/qt/screenshots/light/03-live-established.png">
+  <img alt="Live session — real-time EEG, brain visualization, spectrogram, band power, and study protocol" src="packages/apps/cross/qt/screenshots/dark/03-live-established.png">
+</picture>
+
+_Live session — raw EEG traces, sensor-informed brain visualization,
+time-frequency spectrogram, band power, metric trajectories, and the study
+protocol timeline._
+
+<table>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="packages/apps/cross/qt/screenshots/dark/08-analysis-page.png">
+        <source media="(prefers-color-scheme: light)" srcset="packages/apps/cross/qt/screenshots/light/08-analysis-page.png">
+        <img alt="Analysis — statistical review, ERPs, stimulus responses, annotations" src="packages/apps/cross/qt/screenshots/dark/08-analysis-page.png">
+      </picture>
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="packages/apps/cross/qt/screenshots/dark/09-builder-page.png">
+        <source media="(prefers-color-scheme: light)" srcset="packages/apps/cross/qt/screenshots/light/09-builder-page.png">
+        <img alt="Builder — visual experiment designer with validation and design hints" src="packages/apps/cross/qt/screenshots/dark/09-builder-page.png">
+      </picture>
+    </td>
+  </tr>
+  <tr>
+    <td><em>Analysis — statistical review, ERP figures, phase statistics, annotations.</em></td>
+    <td><em>Builder — visual experiment designer with validation errors and design hints.</em></td>
+  </tr>
+</table>
+
+Full contact sheets in both themes:
+[`screenshots/dark`](packages/apps/cross/qt/screenshots/dark/00-contact-sheet.png)
+·
+[`screenshots/light`](packages/apps/cross/qt/screenshots/light/00-contact-sheet.png)
+— regenerate from `packages/apps/cross/qt` with
+`uv run python scripts/screenshot.py --theme dark|light`.
+
 ## Platform map
 
 | Emotiv One area | open.emotiv implementation                                                                                                                                                                                                                            | Status                              |

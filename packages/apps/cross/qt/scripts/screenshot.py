@@ -131,8 +131,12 @@ def main() -> int:
     snap("08-analysis-page.png")
 
     root.setProperty("currentPage", 2)
+    pump(app, 0.6)
+    snap("09-builder-page.png")
+
+    root.setProperty("currentPage", 3)
     pump(app, 0.5)
-    snap("09-settings-page.png")
+    snap("10-settings-page.png")
 
     make_contact_sheet(captured, dark=args.theme == "dark")
 
