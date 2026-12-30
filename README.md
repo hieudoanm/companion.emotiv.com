@@ -43,6 +43,18 @@ protocol timeline._
     <td><em>Analysis — statistical review, ERP figures, phase statistics, annotations.</em></td>
     <td><em>Builder — visual experiment designer with validation errors and design hints.</em></td>
   </tr>
+  <tr>
+    <td width="50%">
+      <img alt="Longitudinal analysis — cross-session learning trajectories, trend slopes, cohort aggregation" src="packages/apps/cross/qt/screenshots/longitudinal-analysis.png">
+    </td>
+    <td width="50%">
+      <img alt="Settings — mobile companion pairing URL, participants, experiment design" src="packages/apps/cross/qt/screenshots/mobile-companion.png">
+    </td>
+  </tr>
+  <tr>
+    <td><em>Longitudinal — cross-session learning trajectories, meaningfulness-gated trend slopes, cohort aggregation.</em></td>
+    <td><em>Settings — mobile companion LAN pairing, participant registry, experiment design.</em></td>
+  </tr>
 </table>
 
 Full contact sheets in both themes:

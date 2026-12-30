@@ -137,14 +137,6 @@ RowLayout {
                     asynchronous: false
                     source: session.comparisonModel.length > 0 ? "image://brain/compare?rev=" + session.responsesVersion : ""
                 }
-                Text {
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.margins: 10
-                    text: "Variant comparison — mean response ± spread, effect vs control"
-                    color: theme.textMuted
-                    font.pixelSize: 10
-                }
             }
 
             Rectangle {
@@ -164,14 +156,6 @@ RowLayout {
                     cache: false
                     asynchronous: false
                     source: session.spectralReady ? "image://brain/psd?rev=" + session.spectralVersion : ""
-                }
-                Text {
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.margins: 10
-                    text: "Spectral explorer — Welch power density per channel"
-                    color: theme.textMuted
-                    font.pixelSize: 10
                 }
             }
 
@@ -193,14 +177,6 @@ RowLayout {
                     asynchronous: false
                     source: session.spectralReady ? "image://brain/coherence?rev=" + session.spectralVersion : ""
                 }
-                Text {
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.margins: 10
-                    text: "Alpha coherence — power-weighted linear synchronization"
-                    color: theme.textMuted
-                    font.pixelSize: 10
-                }
             }
 
             Rectangle {
@@ -220,14 +196,6 @@ RowLayout {
                     cache: false
                     asynchronous: false
                     source: session.longitudinalReady ? "image://brain/longitudinal?rev=" + session.longitudinalSessions : ""
-                }
-                Text {
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.margins: 10
-                    text: "Longitudinal trajectories — session-over-session learning"
-                    color: theme.textMuted
-                    font.pixelSize: 10
                 }
             }
 

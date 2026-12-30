@@ -1,6 +1,7 @@
 """Longitudinal analysis — cross-session trends and cohort aggregation."""
 
 import json
+
 import numpy as np
 import pytest
 

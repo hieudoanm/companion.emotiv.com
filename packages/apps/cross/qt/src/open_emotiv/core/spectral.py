@@ -186,6 +186,9 @@ def render_psd_png(psd: PsdResult, dark: bool = True, size: tuple[int, int] = (9
             color=pal["text"],
             fontsize=8,
         )
+    ax.set_title(
+        "Welch power spectral density — per channel", color=pal["text"], fontsize=10, pad=10
+    )
     ax.set_xlabel("frequency (Hz)", color=pal["text"], fontsize=9)
     ax.set_ylabel("power density (µV²/Hz)", color=pal["text"], fontsize=9)
     ax.tick_params(colors=pal["muted"], labelsize=8)
