@@ -33,6 +33,9 @@ QT_QPA_PLATFORM=offscreen uv run python scripts/screenshot.py
   `create_task(kind)` factory.
 - `core/study.py` — pseudonymous participant registry and session store (local
   JSON).
+- `core/longitudinal.py` — cross-session learning analysis: per-session
+  comparable points, linear trends with honest meaningfulness gates (enough
+  sessions, slope scale, r-squared), cohort aggregation, longitudinal figure.
 - `core/stats.py` — per-phase statistics, Cohen's d, correlations, learning
   slope.
 - `core/stimuli.py` — time-locked media stimulus sequences (text/image/blank),

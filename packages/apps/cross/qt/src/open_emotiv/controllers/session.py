@@ -37,6 +37,11 @@ from open_emotiv.core.feedback import (
     metric_for_target,
 )
 from open_emotiv.core.insights import generate_session_insights
+from open_emotiv.core.longitudinal import (
+    analyze_participant,
+    cohort_summary,
+    render_longitudinal_png,
+)
 from open_emotiv.core.lsl_outlet import LSLEegOutlet, LSLMetricsOutlet
 from open_emotiv.core.metrics import MetricsSnapshot, compute_metrics
 from open_emotiv.core.mobile import MOBILE_PAGE
@@ -142,6 +147,9 @@ class SessionController(QObject):
         self._insights: dict = {}
         self._erp_rows: list[dict] = []
         self._spectral_rows: list[dict] = []
+        self._longitudinal_rows: list[dict] = []
+        self._longitudinal_sessions = 0
+        self._cohort_rows: list[dict] = []
         self._response_rows: list[dict] = []
         self._comparison_rows: list[dict] = []
         self._review_png = b""
@@ -944,8 +952,16 @@ class SessionController(QObject):
         self._artifact_report = ArtifactReport()
         review_png = self._review_png  # review of the last session survives reset
         review = self._review
+        # longitudinal state is cross-session history — it never describes the
+        # session being reset, so it survives too
+        longitudinal_rows = self._longitudinal_rows
+        longitudinal_sessions = self._longitudinal_sessions
+        cohort_rows = self._cohort_rows
         self._init_state()
         self._review_png, self._review = review_png, review
+        self._longitudinal_rows = longitudinal_rows
+        self._longitudinal_sessions = longitudinal_sessions
+        self._cohort_rows = cohort_rows
         if self.task:
             self.task.reset()
         self.metricsChanged.emit()
@@ -1209,6 +1225,7 @@ class SessionController(QObject):
         if self.participant_id:
             self.registry.record_session(self.participant_id, path.name)
             self.studyChanged.emit()
+        self._refresh_longitudinal()
         try:
             from open_emotiv.core.report import write_report
 
@@ -1292,6 +1309,67 @@ class SessionController(QObject):
         coherence_png = render_coherence_png(coherence, dark=self._figure_dark())
         return rows, psd_png, coherence_png
 
+    def _refresh_longitudinal(self) -> None:
+        """Rebuild the longitudinal picture for the active participant.
+
+        Resolves the registry's session filenames against the per-participant
+        export directory, tolerating missing or moved files — gaps in the
+        record must never break the analysis page.
+        """
+        if not self.participant_id:
+            self._longitudinal_rows = []
+            self._longitudinal_sessions = 0
+            return
+        base = Path.home() / "Documents" / "open-emotiv" / self.participant_id
+        files = []
+        for name in self.registry.session_files(self.participant_id):
+            candidate = base / name
+            if candidate.exists() and not name.endswith("-annotations.json"):
+                files.append(candidate)
+        result = analyze_participant(self.participant_id, files)
+        self._longitudinal_sessions = len(result.points)
+        rows = []
+        for trend in result.trends:
+            rows.append(
+                {
+                    "metric": trend.metric.replace("_", " "),
+                    "slope": trend.slope,
+                    "direction": trend.direction,
+                    "r2": trend.r_squared,
+                    "meaningful": trend.meaningful,
+                    "sessions": trend.sessions,
+                }
+            )
+        self._longitudinal_rows = rows
+        if len(result.points) >= 2:
+            png = render_longitudinal_png(result, dark=self._figure_dark())
+            if png:
+                self.provider.update_longitudinal_png(png)
+
+        # Cohort view: same extraction across every registered participant.
+        all_results = []
+        for participant in self.registry.list_participants():
+            base = Path.home() / "Documents" / "open-emotiv" / participant.participant_id
+            files = [
+                base / name
+                for name in self.registry.session_files(participant.participant_id)
+                if (base / name).exists() and not name.endswith("-annotations.json")
+            ]
+            participant_result = analyze_participant(participant.participant_id, files)
+            if participant_result.points:
+                all_results.append(participant_result)
+        cohort = cohort_summary(all_results)
+        self._cohort_rows = [
+            {
+                "metric": metric.replace("_", " "),
+                "participants": row["participants"],
+                "slope_mean": row["slope_mean"],
+                "rising": row["rising"],
+                "falling": row["falling"],
+            }
+            for metric, row in cohort.items()
+        ]
+
     # -- review / analysis -----------------------------------------------------
 
     @Property(bool, notify=reviewUpdated)
@@ -1374,6 +1452,22 @@ class SessionController(QObject):
     @Property(list, notify=reviewUpdated)
     def alphaPeakModel(self) -> list[dict[str, object]]:
         return list(self._spectral_rows)
+
+    @Property(bool, notify=reviewUpdated)
+    def longitudinalReady(self) -> bool:
+        return self._longitudinal_sessions >= 2
+
+    @Property(int, notify=reviewUpdated)
+    def longitudinalSessions(self) -> int:
+        return self._longitudinal_sessions
+
+    @Property(list, notify=reviewUpdated)
+    def longitudinalModel(self) -> list[dict[str, object]]:
+        return list(self._longitudinal_rows)
+
+    @Property(list, notify=reviewUpdated)
+    def cohortModel(self) -> list[dict[str, object]]:
+        return list(self._cohort_rows)
 
     @Property(bool, notify=reviewUpdated)
     def responsesReady(self) -> bool:

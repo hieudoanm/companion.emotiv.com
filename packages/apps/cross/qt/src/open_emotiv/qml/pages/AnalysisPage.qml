@@ -91,6 +91,10 @@ RowLayout {
                             coherenceImage.source = ""
                             coherenceImage.source = "image://brain/coherence?rev=" + session.spectralVersion + "-" + Date.now()
                         }
+                        if (session.longitudinalReady) {
+                            longitudinalImage.source = ""
+                            longitudinalImage.source = "image://brain/longitudinal?rev=" + session.longitudinalSessions + "-" + Date.now()
+                        }
                     }
                 }
             }
@@ -196,6 +200,97 @@ RowLayout {
                     text: "Alpha coherence — power-weighted linear synchronization"
                     color: theme.textMuted
                     font.pixelSize: 10
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: width * 0.52
+                radius: 10
+                color: theme.figureBg
+                border.width: 1
+                border.color: theme.line
+                clip: true
+                visible: session.longitudinalReady
+
+                Image {
+                    id: longitudinalImage
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectFit
+                    cache: false
+                    asynchronous: false
+                    source: session.longitudinalReady ? "image://brain/longitudinal?rev=" + session.longitudinalSessions : ""
+                }
+                Text {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.margins: 10
+                    text: "Longitudinal trajectories — session-over-session learning"
+                    color: theme.textMuted
+                    font.pixelSize: 10
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: longitudinalTrends.implicitHeight + 24
+                radius: 10
+                color: theme.surfaceAlt
+                border.width: 1
+                border.color: theme.border
+                visible: session.longitudinalModel.length > 0
+
+                Column {
+                    id: longitudinalTrends
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: 12
+                    spacing: 5
+                    Text {
+                        text: "Trends across " + session.longitudinalSessions + " sessions — slope per session"
+                        color: theme.text
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
+                    }
+                    Repeater {
+                        model: session.longitudinalModel
+                        delegate: RowLayout {
+                            required property var modelData
+                            width: parent.width
+                            Text { text: modelData.metric; color: theme.textMuted; font.pixelSize: 10; Layout.preferredWidth: 110 }
+                            Text {
+                                text: (modelData.slope > 0 ? "+" : "") + modelData.slope + " /session " + modelData.direction
+                                color: modelData.meaningful ? (modelData.direction === "rising" ? theme.success : modelData.direction === "falling" ? theme.warning : theme.textMuted) : theme.textMuted
+                                font.pixelSize: 10
+                                Layout.fillWidth: true
+                            }
+                            Text { text: "r² " + modelData.r2; color: theme.textMuted; font.pixelSize: 9 }
+                        }
+                    }
+                    Text {
+                        visible: session.cohortModel.length > 0
+                        text: "Cohort — mean slopes across participants"
+                        color: theme.text
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
+                        topPadding: 6
+                    }
+                    Repeater {
+                        model: session.cohortModel
+                        delegate: RowLayout {
+                            required property var modelData
+                            width: parent.width
+                            visible: session.cohortModel.length > 0
+                            Text { text: modelData.metric; color: theme.textMuted; font.pixelSize: 10; Layout.preferredWidth: 110 }
+                            Text {
+                                text: (modelData.slope_mean > 0 ? "+" : "") + modelData.slope_mean + " mean · " + modelData.rising + "↑ " + modelData.falling + "↓ of " + modelData.participants
+                                color: theme.textMuted
+                                font.pixelSize: 10
+                                Layout.fillWidth: true
+                            }
+                        }
+                    }
                 }
             }
         }
