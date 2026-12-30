@@ -13,6 +13,7 @@ from open_emotiv.core.artifacts import detect_artifacts
 from open_emotiv.core.experiment import PROTOCOL, TOTAL_DURATION, phase_at
 from open_emotiv.core.export import write_edf
 from open_emotiv.core.feedback import FeedbackController
+from open_emotiv.core.indices import compute_indices
 from open_emotiv.core.metrics import band_power_matrix, compute_metrics
 from open_emotiv.core.preprocessing import RealtimeBandpass, artifact_fraction, robust_clip
 from open_emotiv.core.replay import bundled_recording
@@ -376,6 +377,103 @@ def export_and_stats_benchmarks() -> list[BenchmarkResult]:
     return rows
 
 
+def indices_validation_benchmarks() -> list[BenchmarkResult]:
+    """Literature-index validation against real STEW contrasts and synthetic ground truth.
+
+    The honest validation logic: STEW's high-workload multitask condition must
+    move the workload and arousal indices in the direction the published
+    literature predicts — frontal theta/parietal alpha rising is one of the
+    most replicated effects in neuroergonomics. Synthetic ground-truth tests
+    prove the pipeline recovers injected asymmetries with the correct sign.
+    """
+    rows = []
+    sr = 128
+    width = 1024
+
+    def mean_raw(condition: str, index: str) -> float:
+        raw = load_clean_recording(condition)
+        values = []
+        for start in range(0, raw.shape[1] - width, width):
+            window = robust_clip(raw[:, start : start + width])
+            power = band_power_matrix(window, sr)
+            values.append(compute_indices(power)[index].raw)
+        return float(np.mean(values))
+
+    workload_contrast = mean_raw("high", "workload") - mean_raw("low", "workload")
+    rows.append(
+        _result(
+            "Literature workload index STEW contrast",
+            round(workload_contrast, 3),
+            "raw ratio points",
+            "> 0.3 — Gevins frontal-theta/parietal-alpha rises with load",
+            workload_contrast > 0.3,
+            "high-workload multitask minus low-workload rest, real STEW EEG",
+        )
+    )
+    arousal_contrast = mean_raw("high", "arousal") - mean_raw("low", "arousal")
+    rows.append(
+        _result(
+            "Literature arousal index STEW contrast",
+            round(arousal_contrast, 3),
+            "raw ratio points",
+            "> 0.1 — beta/alpha activation rises with task demand",
+            arousal_contrast > 0.1,
+            "beta/alpha over all channels, real STEW EEG",
+        )
+    )
+
+    # Synthetic FAA ground truth: alpha injected twice as strong on F4 must
+    # produce positive ln(F4)−ln(F3) through the full pipeline.
+    t = np.arange(sr * 4) / sr
+    rng = np.random.default_rng(7)
+    window = []
+    for name in CHANNELS:
+        base = rng.normal(0, 5, len(t))
+        amplitude = 0.0
+        if name == "F3":
+            amplitude = 4.0
+        elif name == "F4":
+            amplitude = 8.0
+        base = base + amplitude * np.sin(2 * np.pi * 10.0 * t)
+        window.append(base)
+    power = band_power_matrix(np.asarray(window), sr)
+    faa = compute_indices(power)["faa"]
+    rows.append(
+        _result(
+            "FAA sign recovery",
+            round(faa.raw, 3),
+            "log units",
+            "> 0 for 2x alpha amplitude on F4 vs F3",
+            faa.raw > 0.2,
+            "synthetic 10 Hz injection, Davidson asymmetry direction",
+        )
+    )
+
+    # Engagement monotonicity through the full pipeline: progressively
+    # beta-dominant windows must yield monotonically rising raw ratios.
+    engagement_values = []
+    for beta_amp in (2.0, 6.0, 12.0):
+        window = []
+        for index in range(len(CHANNELS)):
+            base = rng.normal(0, 4, len(t)) + 5.0 * np.sin(2 * np.pi * 10 * t)
+            base = base + beta_amp * np.sin(2 * np.pi * 20 * t + index)
+            window.append(base)
+        power = band_power_matrix(np.asarray(window), sr)
+        engagement_values.append(compute_indices(power)["engagement"].raw)
+    monotonic = all(a < b for a, b in zip(engagement_values, engagement_values[1:], strict=False))
+    rows.append(
+        _result(
+            "Engagement index monotonicity",
+            monotonic,
+            "boolean",
+            "raw beta/(alpha+theta) rises across 2/6/12 µV beta injection",
+            monotonic,
+            f"raw series {[round(v, 3) for v in engagement_values]}",
+        )
+    )
+    return rows
+
+
 def run_benchmarks() -> dict[str, object]:
     started = time.perf_counter()
     rows = filter_benchmarks()
@@ -386,6 +484,7 @@ def run_benchmarks() -> dict[str, object]:
     rows.extend(alpha_validation_benchmarks())
     rows.extend(task_benchmarks())
     rows.extend(export_and_stats_benchmarks())
+    rows.extend(indices_validation_benchmarks())
     load_difference = summary["high"]["cognitive_load_mean"] - summary["low"]["cognitive_load_mean"]
     attention_difference = summary["low"]["attention_mean"] - summary["high"]["attention_mean"]
     rows.extend(

@@ -29,14 +29,30 @@ def performance_metrics(metric_rows: list[dict]) -> dict[str, float]:
     alpha = _mean(metric_rows, "power_alpha")
     excitement = float(np.clip(100 * (0.72 * beta + 0.58 * gamma) / 0.42, 0, 100))
     interest = float(np.clip(0.58 * attention + 0.28 * flow + 0.14 * relaxation, 0, 100))
-    return {
+    metrics = {
         "attention": round(attention, 1),
-        "engagement": round(float(np.clip(0.72 * attention + 0.28 * flow, 0, 100)), 1),
         "interest": round(interest, 1),
         "excitement": round(excitement, 1),
         "stress": round(float(np.clip(load, 0, 100)), 1),
         "relaxation": round(float(np.clip(relaxation + 8 * alpha, 0, 100)), 1),
     }
+    # When the literature-derived indices were recorded (idx_ columns), they
+    # replace the composite engagement heuristic — a citable measurement is
+    # strictly better than an ad-hoc one. Sessions exported before the indices
+    # existed fall back transparently.
+    if "idx_engagement" in metric_rows[0]:
+        metrics["engagement"] = round(_mean(metric_rows, "idx_engagement"), 1)
+    else:
+        metrics["engagement"] = round(float(np.clip(0.72 * attention + 0.28 * flow, 0, 100)), 1)
+    for key, column in (
+        ("workload", "idx_workload"),
+        ("fatigue", "idx_fatigue"),
+        ("faa", "idx_faa"),
+    ):
+        value = _mean(metric_rows, column)
+        if value or column in metric_rows[0]:
+            metrics[key] = round(value, 1)
+    return metrics
 
 
 def generate_session_insights(

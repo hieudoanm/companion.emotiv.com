@@ -115,6 +115,76 @@ ColumnLayout {
         }
     }
 
+    // Literature-derived indices — citable spectral ratios with their sources,
+    // the transparent local answer to EmotivIQ's proprietary cloud metrics.
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.preferredHeight: 52
+        radius: 11
+        color: theme.surface
+        border.width: 1
+        border.color: theme.border
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 15
+            anchors.rightMargin: 15
+            spacing: 10
+
+            Text {
+                text: "Literature\nindices"
+                color: theme.textMuted
+                font.pixelSize: 9
+                lineHeight: 1.1
+                Layout.preferredWidth: 46
+            }
+
+            Repeater {
+                model: session.indexModel
+                delegate: Column {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    spacing: 1
+                    Row {
+                        spacing: 5
+                        Text {
+                            text: modelData.label
+                            color: theme.textSecondary
+                            font.pixelSize: 10
+                            font.weight: Font.Medium
+                        }
+                        Text {
+                            text: Math.round(modelData.value)
+                            color: modelData.value >= 66 ? theme.cyan : modelData.value >= 33 ? theme.text : theme.textMuted
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                        }
+                    }
+                    Rectangle {
+                        width: parent.width
+                        height: 3
+                        radius: 2
+                        color: theme.line
+                        Rectangle {
+                            width: parent.width * Math.min(100, Math.max(0, modelData.value)) / 100
+                            height: parent.height
+                            radius: 2
+                            color: theme.accent
+                        }
+                    }
+                    Text {
+                        text: modelData.method
+                        color: theme.textMuted
+                        font.pixelSize: 7
+                        elide: Text.ElideRight
+                        width: parent.width
+                    }
+                }
+            }
+        }
+    }
+
     // Manual event markers — the EmotivPRO-style "annotate while recording" workflow.
     Rectangle {
         Layout.fillWidth: true

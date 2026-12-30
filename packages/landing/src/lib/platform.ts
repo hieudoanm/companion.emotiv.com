@@ -86,7 +86,7 @@ export const COMPARISON = [
     area: 'AI insights',
     emotiv:
       'EmotivIQ proprietary cloud models, metered in tokens; with consent, user data trains Emotiv models',
-    open: 'Transparent local heuristics with method and confidence exported — unmetered, but not vendor-validated',
+    open: 'Peer-reviewed literature indices (engagement/workload/fatigue/approach-withdrawal/arousal) with citations and validation benchmarks, plus transparent composites — unmetered, but not vendor-validated',
   },
   {
     area: '3D visualization',

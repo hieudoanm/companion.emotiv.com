@@ -44,6 +44,9 @@ QT_QPA_PLATFORM=offscreen uv run python scripts/screenshot.py
   effect sizes, plus grouped-bar PNG rendering.
 - `core/builder.py` — pure-function visual experiment-builder operations over
   immutable specs (add/remove/move/update phases) plus authoring hints.
+- `core/indices.py` — literature-derived EEG indices with citations (engagement
+  Pope 1995, workload Gevins 2003, fatigue Jap 2009, frontal alpha asymmetry
+  Davidson 1998, arousal); raw ratios export alongside scaled values.
 - `core/review.py` — post-session review computation and matplotlib review
   rendering.
 - `core/export.py` — CSV metrics, BIDS-like events/channels TSV, minimal EDF

@@ -172,6 +172,41 @@ class SessionController(QObject):
         return self._snapshot.relaxation
 
     @Property(float, notify=metricsChanged)
+    def engagementIndex(self) -> float:
+        return float(self._snapshot.indices.get("engagement", 0.0))
+
+    @Property(float, notify=metricsChanged)
+    def workloadIndex(self) -> float:
+        return float(self._snapshot.indices.get("workload", 0.0))
+
+    @Property(float, notify=metricsChanged)
+    def fatigueIndex(self) -> float:
+        return float(self._snapshot.indices.get("fatigue", 0.0))
+
+    @Property(float, notify=metricsChanged)
+    def faaIndex(self) -> float:
+        return float(self._snapshot.indices.get("faa", 50.0))
+
+    @Property(list, notify=metricsChanged)
+    def indexModel(self) -> list:
+        labels = {
+            "engagement": ("Engagement", "β/(α+θ) frontal · Pope 1995"),
+            "workload": ("Workload", "frontal θ/parietal α · Gevins 2003"),
+            "fatigue": ("Fatigue", "(α+θ)/β · Jap 2009"),
+            "faa": ("Approach (FAA)", "ln(F4α)−ln(F3α) · Davidson 1998"),
+            "arousal": ("Arousal", "β/α · Barry 2007"),
+        }
+        return [
+            {
+                "key": name,
+                "label": label,
+                "value": float(self._snapshot.indices.get(name, 0.0)),
+                "method": method,
+            }
+            for name, (label, method) in labels.items()
+        ]
+
+    @Property(float, notify=metricsChanged)
     def signalQuality(self) -> float:
         return self._quality
 
@@ -661,6 +696,7 @@ class SessionController(QObject):
             "artifact": self._artifact_report.artifact,
             "reward": round(self._reward, 4),
             "band_power": dict(self._snapshot.band_power),
+            "indices": dict(self._snapshot.indices),
         }
 
     def api_events(self, limit: int) -> list[dict]:
@@ -1459,6 +1495,7 @@ class SessionController(QObject):
                 "signal_quality": self._quality,
                 "artifact": self._artifact_report.artifact,
                 "reward": round(self._reward, 4),
+                **{f"idx_{k}": v for k, v in self._snapshot.indices.items()},
                 **{f"power_{k}": v for k, v in self._snapshot.band_power.items()},
             }
         )

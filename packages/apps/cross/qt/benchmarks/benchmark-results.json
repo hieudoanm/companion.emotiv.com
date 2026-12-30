@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-30T13:38:03Z",
-  "duration_seconds": 0.103,
-  "passed": 25,
-  "total": 25,
+  "generated_at": "2026-12-30T14:57:14Z",
+  "duration_seconds": 0.296,
+  "passed": 29,
+  "total": 29,
   "all_passed": true,
   "results": [
     {
@@ -188,6 +188,38 @@
       "target": "1.0 exact",
       "passed": true,
       "details": ""
+    },
+    {
+      "name": "Literature workload index STEW contrast",
+      "value": 1.07,
+      "unit": "raw ratio points",
+      "target": "> 0.3 \u2014 Gevins frontal-theta/parietal-alpha rises with load",
+      "passed": true,
+      "details": "high-workload multitask minus low-workload rest, real STEW EEG"
+    },
+    {
+      "name": "Literature arousal index STEW contrast",
+      "value": 0.318,
+      "unit": "raw ratio points",
+      "target": "> 0.1 \u2014 beta/alpha activation rises with task demand",
+      "passed": true,
+      "details": "beta/alpha over all channels, real STEW EEG"
+    },
+    {
+      "name": "FAA sign recovery",
+      "value": 0.49,
+      "unit": "log units",
+      "target": "> 0 for 2x alpha amplitude on F4 vs F3",
+      "passed": true,
+      "details": "synthetic 10 Hz injection, Davidson asymmetry direction"
+    },
+    {
+      "name": "Engagement index monotonicity",
+      "value": true,
+      "unit": "boolean",
+      "target": "raw beta/(alpha+theta) rises across 2/6/12 \u00b5V beta injection",
+      "passed": true,
+      "details": "raw series [0.378, 1.522, 5.007]"
     },
     {
       "name": "STEW workload cognitive-load contrast",
