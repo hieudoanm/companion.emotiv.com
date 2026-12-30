@@ -91,7 +91,7 @@ export const COMPARISON = [
   {
     area: '3D visualization',
     emotiv: 'BrainViz real-time 3D brain activity',
-    open: 'Sensor-informed 3D scalp-activity prototype — no source-localization claims',
+    open: 'Interactive sensor-informed 3D scalp activity: drag-to-rotate, per-band decomposition — no source-localization claims',
   },
   {
     area: 'Cloud',

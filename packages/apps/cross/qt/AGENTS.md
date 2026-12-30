@@ -65,7 +65,9 @@ QT_QPA_PLATFORM=offscreen uv run python scripts/screenshot.py
 - `core/benchmarks.py` — reproducible validation benchmarks.
 - `core/metrics.py` — spectral band power and explainable
   attention/flow/load/relaxation indices.
-- `core/viz.py` — Python/matplotlib sensor-informed 3D scalp visualization.
+- `core/viz.py` — Python/matplotlib sensor-informed 3D scalp visualization
+  (interactive rotation + per-band decomposition; per-channel band power lives
+  in `core/metrics.py` `channel_band_power`).
 - `core/api.py` — loopback JSON API; commands are queued onto the GUI thread.
 - `core/osc.py` — dependency-free OSC UDP metric/command output.
 - `core/lsl_outlet.py` — optional LSL EEG/metric outlets (`pylsl` extra).

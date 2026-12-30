@@ -28,6 +28,9 @@ class MetricsSnapshot:
     channel_power: dict[str, float]
     # Literature-derived index values (0–100 scaled) keyed by index name.
     indices: dict[str, float] = field(default_factory=dict)
+    # Per-channel relative band power: band → channel → value — the spatially
+    # resolved input the frequency-decomposed 3D visualization needs.
+    channel_band_power: dict[str, dict[str, float]] = field(default_factory=dict)
 
 
 def band_power_matrix(window: np.ndarray, sampling_rate: int) -> dict[str, np.ndarray]:
@@ -91,6 +94,10 @@ def compute_metrics(window: np.ndarray, sampling_rate: int) -> MetricsSnapshot:
         for i, name in enumerate(CHANNELS)
     }
     indices = {name: reading.value for name, reading in compute_indices(power).items()}
+    channel_band_power = {
+        band: {name: round(float(power[band][i, 0]), 4) for i, name in enumerate(CHANNELS)}
+        for band in BANDS
+    }
     return MetricsSnapshot(
         attention=round(float(attention), 1),
         flow=round(float(flow), 1),
@@ -99,4 +106,5 @@ def compute_metrics(window: np.ndarray, sampling_rate: int) -> MetricsSnapshot:
         band_power={name: round(float(np.mean(values)), 4) for name, values in power.items()},
         channel_power=channel_power,
         indices=indices,
+        channel_band_power=channel_band_power,
     )

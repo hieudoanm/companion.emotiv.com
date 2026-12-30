@@ -22,7 +22,8 @@ ColumnLayout {
 
     Rectangle {
         Layout.fillWidth: true
-        Layout.preferredHeight: 210
+        Layout.preferredHeight: 150
+        Layout.minimumHeight: 110
         radius: 10
         color: theme.figureBg
         border.width: 1

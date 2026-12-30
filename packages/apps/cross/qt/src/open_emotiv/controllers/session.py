@@ -110,6 +110,9 @@ class SessionController(QObject):
         self._attention_history: list[float] = []
         self._flow_history: list[float] = []
         self._brain_version = 0
+        self._viz_band = ""  # empty = composite engagement ratio; else a BANDS key
+        self._viz_azim = -62.0
+        self._viz_elev = 18.0
         self._spectrogram_version = 0
         self._tick_count = 0
         self._stream_time = 0.0
@@ -923,10 +926,13 @@ class SessionController(QObject):
         """Re-render matplotlib figures after a theme change."""
         if self._snapshot is not None and len(self._raw_chunks) > 1:
             png = render_brain_png(
-                self._snapshot.channel_power,
+                self._viz_channel_power(),
                 self._snapshot.attention,
                 self._snapshot.flow,
                 dark=self._figure_dark(),
+                azim=self._viz_azim,
+                elev=self._viz_elev,
+                band=self._viz_band,
             )
             self.provider.update_png(png)
             spectrogram = render_spectrogram_png(
@@ -1368,6 +1374,73 @@ class SessionController(QObject):
         self._status = "Experiment complete — review the analysis or export"
         self.stateChanged.emit()
 
+    def _viz_channel_power(self) -> dict[str, float]:
+        """Channel-power mapping for the 3D view, band-decomposed when selected."""
+        if self._viz_band and self._viz_band in self._snapshot.channel_band_power:
+            return dict(self._snapshot.channel_band_power[self._viz_band])
+        return dict(self._snapshot.channel_power)
+
+    def _render_brain_views(self, include_spectrogram: bool = False) -> None:
+        if self._snapshot is None:
+            return
+        png = render_brain_png(
+            self._viz_channel_power(),
+            self._snapshot.attention,
+            self._snapshot.flow,
+            dark=self._figure_dark(),
+            azim=self._viz_azim,
+            elev=self._viz_elev,
+            band=self._viz_band,
+        )
+        self.provider.update_png(png)
+        if include_spectrogram:
+            spectrogram = render_spectrogram_png(
+                self.buffer.window(self.config.sampling_rate * 30).T,
+                self.config.sampling_rate,
+                CHANNELS,
+                dark=self._figure_dark(),
+            )
+            if spectrogram:
+                self.provider.update_spectrogram_png(spectrogram)
+            self._spectrogram_version += 1
+        self._brain_version += 1
+        self.brainUpdated.emit()
+
+    # -- 3D visualization state -------------------------------------------------
+
+    @Property(str, notify=stateChanged)
+    def vizBand(self) -> str:
+        return self._viz_band or "composite"
+
+    @Property(float, notify=stateChanged)
+    def vizAzim(self) -> float:
+        return self._viz_azim
+
+    @Property(float, notify=stateChanged)
+    def vizElev(self) -> float:
+        return self._viz_elev
+
+    @Slot(str)
+    def setVizBand(self, band: str) -> None:
+        """Switch the 3D view between composite engagement and single bands."""
+        band = band.strip().lower()
+        if band in {"", "composite"}:
+            self._viz_band = ""
+        elif band in {"delta", "theta", "alpha", "beta", "gamma"}:
+            self._viz_band = band
+        else:
+            return
+        self._render_brain_views()
+        self.stateChanged.emit()
+
+    @Slot(float, float)
+    def rotateViz(self, delta_azim: float, delta_elev: float) -> None:
+        """Rotate the 3D scalp mesh — the interactive BrainViz surface."""
+        self._viz_azim = (self._viz_azim + delta_azim) % 360.0
+        self._viz_elev = float(np.clip(self._viz_elev + delta_elev, -85.0, 85.0))
+        self._render_brain_views()
+        self.stateChanged.emit()
+
     def _figure_dark(self) -> bool:
         return self._theme is None or self._theme.mode == "dark"
 
@@ -1459,24 +1532,7 @@ class SessionController(QObject):
         self._append_history(self._snapshot.flow, self._flow_history)
         self._tick_count += 1
         if self._tick_count % 8 == 1:
-            png = render_brain_png(
-                self._snapshot.channel_power,
-                self._snapshot.attention,
-                self._snapshot.flow,
-                dark=self._figure_dark(),
-            )
-            self.provider.update_png(png)
-            spectrogram = render_spectrogram_png(
-                self.buffer.window(self.config.sampling_rate * 30).T,
-                self.config.sampling_rate,
-                CHANNELS,
-                dark=self._figure_dark(),
-            )
-            if spectrogram:
-                self.provider.update_spectrogram_png(spectrogram)
-            self._brain_version += 1
-            self._spectrogram_version += 1
-            self.brainUpdated.emit()
+            self._render_brain_views(include_spectrogram=True)
         self.metricsChanged.emit()
         if self._stream_time >= self.spec.total_duration:
             self._finish_experiment()

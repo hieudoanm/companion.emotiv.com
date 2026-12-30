@@ -107,7 +107,14 @@ def _electrode_mesh_positions() -> dict[str, tuple[float, float, float]]:
     return positions
 
 
-def _cortical_axes(ax, channel_power: dict[str, float], activation: float) -> None:
+def _cortical_axes(
+    ax,
+    channel_power: dict[str, float],
+    activation: float,
+    azim: float = -62,
+    elev: float = 18,
+    band_label: str = "",
+) -> None:
     """Render sensor-informed real-time activity on a rotatable 3D scalp mesh.
 
     The interpolation is a visualization of sensor topography, not inverse
@@ -156,8 +163,11 @@ def _cortical_axes(ax, channel_power: dict[str, float], activation: float) -> No
         axis.pane.fill = False
         axis.pane.set_edgecolor((0, 0, 0, 0))
     ax.set_box_aspect((1.45, 1.75, 1.15))
-    ax.view_init(elev=18, azim=-62)
-    ax.set_title("3D sensor-informed scalp activity", color=_PAL["title"], fontsize=11, pad=8)
+    ax.view_init(elev=elev, azim=azim)
+    title = "3D sensor-informed scalp activity"
+    if band_label:
+        title += f" — {band_label} band"
+    ax.set_title(title, color=_PAL["title"], fontsize=11, pad=8)
 
 
 _PAL: dict = {}
@@ -190,8 +200,15 @@ def render_brain_png(
     flow: float,
     size: tuple[int, int] = (980, 500),
     dark: bool = True,
+    azim: float = -62,
+    elev: float = 18,
+    band: str = "",
 ) -> bytes:
-    """Render a compact scalp + stylized cortical activation dashboard figure."""
+    """Render a compact scalp + stylized cortical activation dashboard figure.
+
+    `azim`/`elev` rotate the 3D mesh for interactive viewing; `band` labels
+    the figure when a single frequency band drives the colors.
+    """
     plt = _mpl()
     width, height = size
     global _PAL
@@ -202,7 +219,7 @@ def render_brain_png(
     cortical = fig.add_subplot(grid[0, 1], projection="3d")
     _scalp_axes(scalp, channel_power)
     activation = np.clip((0.64 * attention + 0.36 * flow) / 100.0, 0, 1)
-    _cortical_axes(cortical, channel_power, activation)
+    _cortical_axes(cortical, channel_power, activation, azim=azim, elev=elev, band_label=band)
     fig.text(
         0.02,
         0.025,
