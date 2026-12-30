@@ -23,6 +23,7 @@ class ExperimentPhase:
     feedback: bool = False
     task: str = "none"
     sham: bool = False
+    stimuli: object = None  # inline stimulus list/dict or path to a stimulus-set JSON
 
     def validate(self) -> list[str]:
         errors = []
@@ -62,6 +63,15 @@ class ExperimentSpec:
             errors.append(f"unknown feedback target {self.feedback_target!r}")
         for phase in self.phases:
             errors.extend(phase.validate())
+            if phase.stimuli:
+                from open_emotiv.core.stimuli import load_stimulus_source
+
+                try:
+                    sequence = load_stimulus_source(phase.stimuli)
+                    if sequence is not None:
+                        errors.extend(f"{phase.key}: {error}" for error in sequence.validate())
+                except (ValueError, OSError) as exc:
+                    errors.append(f"{phase.key}: invalid stimulus set — {exc}")
         return errors
 
     def phase_at(self, elapsed: float) -> tuple[int, ExperimentPhase, float, float]:

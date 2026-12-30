@@ -17,6 +17,7 @@ import numpy as np
 
 from open_emotiv.core.annotations import AnnotationStore
 from open_emotiv.core.artifacts import detect_artifacts
+from open_emotiv.core.compare import compare_variants, render_comparison_png
 from open_emotiv.core.epochs import (
     EpochConfig,
     compute_erps,
@@ -27,6 +28,7 @@ from open_emotiv.core.epochs import (
 from open_emotiv.core.insights import generate_session_insights
 from open_emotiv.core.metrics import compute_metrics
 from open_emotiv.core.preprocessing import RealtimeBandpass, robust_clip
+from open_emotiv.core.response import response_summary_rows, stimulus_responses
 from open_emotiv.core.review import render_review_png
 from open_emotiv.core.stream import CHANNELS
 
@@ -188,6 +190,20 @@ def process_recording(session_json: str | Path, config: PipelineConfig | None = 
         review_png = render_review_png(metrics_rows, events)
         if review_png:
             result["figures"]["review"] = review_png
+    if metrics_rows and any(event.get("type") == "stimulus_started" for event in events):
+        responses = stimulus_responses(metrics_rows, events)
+        result["responses"] = {
+            "per_label": responses["per_label"],
+            "per_variant": responses["per_variant"],
+            "summary_rows": response_summary_rows(responses),
+            "windows": responses["windows"],
+        }
+        comparison = compare_variants(responses)
+        if comparison:
+            result["comparison"] = comparison
+            compare_png = render_comparison_png(comparison)
+            if compare_png:
+                result["figures"]["comparison"] = compare_png
     return result
 
 

@@ -34,6 +34,13 @@ QT_QPA_PLATFORM=offscreen uv run python scripts/screenshot.py
   JSON).
 - `core/stats.py` — per-phase statistics, Cohen's d, correlations, learning
   slope.
+- `core/stimuli.py` — time-locked media stimulus sequences (text/image/blank),
+  fixed/random/counterbalanced ordering, looping, gap intervals; events share
+  the acquisition clock.
+- `core/response.py` — per-stimulus metric response profiles (pre/post delta,
+  peak, time-to-peak) aggregated per label and variant.
+- `core/compare.py` — A/B variant and cross-session comparison with Cohen's d
+  effect sizes, plus grouped-bar PNG rendering.
 - `core/review.py` — post-session review computation and matplotlib review
   rendering.
 - `core/export.py` — CSV metrics, BIDS-like events/channels TSV, minimal EDF

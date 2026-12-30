@@ -353,6 +353,66 @@ ColumnLayout {
                     flowData: session.flowHistory
                 }
             }
+
+            // Media stimulus presentation surface — time-locked exposure in view
+            // while the EEG keeps recording underneath.
+            Rectangle {
+                visible: session.stimulusActive
+                anchors.centerIn: parent
+                width: Math.min(parent.width - 80, 560)
+                height: Math.min(parent.height - 80, 340)
+                radius: 12
+                color: theme.surface
+                border.width: 1
+                border.color: theme.accent
+                z: 20
+                opacity: visible ? 1.0 : 0.0
+                Behavior on opacity { NumberAnimation { duration: 160 } }
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 18
+                    spacing: 10
+                    Text {
+                        text: session.stimulusLabel + (session.stimulusSummary.length ? " · " + session.stimulusSummary : "")
+                        color: theme.textMuted
+                        font.pixelSize: 11
+                        font.weight: Font.Medium
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                    }
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Text {
+                            visible: session.stimulusKind === "text"
+                            anchors.centerIn: parent
+                            width: parent.width - 24
+                            text: session.stimulusContent
+                            color: theme.text
+                            font.pixelSize: 26
+                            font.weight: Font.DemiBold
+                            horizontalAlignment: Text.AlignHCenter
+                            wrapMode: Text.WordWrap
+                        }
+                        Image {
+                            visible: session.stimulusKind === "image"
+                            anchors.centerIn: parent
+                            width: Math.min(parent.width - 24, implicitWidth)
+                            height: parent.height - 24
+                            fillMode: Image.PreserveAspectFit
+                            source: session.stimulusKind === "image" && session.stimulusContent.length
+                                ? (session.stimulusContent.indexOf("://") >= 0 ? session.stimulusContent : "file://" + session.stimulusContent)
+                                : ""
+                            asynchronous: true
+                        }
+                        Rectangle {
+                            visible: session.stimulusKind === "blank"
+                            anchors.fill: parent
+                            color: "transparent"
+                        }
+                    }
+                }
+            }
         }
 
         Panel {

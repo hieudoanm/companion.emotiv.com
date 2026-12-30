@@ -31,6 +31,8 @@ class BrainImageProvider(QQuickImageProvider):
         self._spectrogram.fill("#0B0D12")
         self._erp = QImage(980, 560, QImage.Format.Format_RGB32)
         self._erp.fill("#0B0D12")
+        self._compare = QImage(980, 520, QImage.Format.Format_RGB32)
+        self._compare.fill("#0B0D12")
 
     def update_png(self, data: bytes) -> None:
         image = QImage.fromData(data, "PNG")
@@ -52,6 +54,11 @@ class BrainImageProvider(QQuickImageProvider):
         if not image.isNull():
             self._erp = image
 
+    def update_compare_png(self, data: bytes) -> None:
+        image = QImage.fromData(data, "PNG")
+        if not image.isNull():
+            self._compare = image
+
     def requestImage(self, image_id, size, requested_size):  # noqa: N802 - Qt API
         key = str(image_id)
         if key.startswith("review"):
@@ -60,6 +67,8 @@ class BrainImageProvider(QQuickImageProvider):
             return self._spectrogram
         if key.startswith("erp"):
             return self._erp
+        if key.startswith("compare"):
+            return self._compare
         return self._image
 
 

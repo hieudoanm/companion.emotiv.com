@@ -73,14 +73,14 @@ export const COMPARISON = [
   {
     area: 'Experiments',
     emotiv:
-      'Emotiv Studio experiment builder; requires consent to cloud brain-data processing',
-    open: 'Versioned local JSON protocols, CPT/n-back/oddball tasks, sham arms, participant registry — fully offline',
+      'Emotiv Studio experiment builder with media stimuli; requires consent to cloud brain-data processing',
+    open: 'Versioned local JSON protocols, time-locked media stimulus presentation, counterbalanced/randomized ordering, CPT/n-back/oddball tasks, sham arms, participant registry — fully offline',
   },
   {
     area: 'Analysis',
     emotiv:
       'Post-session annotation and segmentation; cloud processing pipelines with generated reports',
-    open: 'Post-session annotations, epoching/ERP analysis with artifact rejection, local batch pipeline, self-contained HTML reports — no upload',
+    open: "Per-stimulus response profiles, A/B variant comparison with Cohen's d effect sizes, epoching/ERP analysis, post-session annotations, local batch pipeline, self-contained HTML reports — no upload",
   },
   {
     area: 'AI insights',

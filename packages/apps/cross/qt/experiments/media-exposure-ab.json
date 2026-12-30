@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "name": "Media exposure A/B creative test",
+  "description": "Emotiv Studio-style media experiment: two creative variants alternate in a counterbalanced, looping stimulus sequence while EEG responses are time-locked to every onset. Export yields per-stimulus response profiles and an A/B comparison with effect sizes.",
+  "feedback_target": "attention",
+  "randomize_feedback_order": false,
+  "metadata": {
+    "paradigm": "media exposure",
+    "analysis": "stimulus response + variant comparison"
+  },
+  "phases": [
+    {
+      "key": "baseline",
+      "title": "Baseline",
+      "instruction": "Rest with eyes open. Look at the fixation marker and minimize movement.",
+      "duration": 30.0,
+      "condition": "low",
+      "feedback": false,
+      "task": "none",
+      "sham": false
+    },
+    {
+      "key": "exposure",
+      "title": "Media exposure",
+      "instruction": "Watch the creative assets as they appear. No response is required — simply attend to each one.",
+      "duration": 180.0,
+      "condition": "low",
+      "feedback": false,
+      "task": "none",
+      "sham": false,
+      "stimuli": {
+        "name": "Creative A/B rotation",
+        "mode": "counterbalanced",
+        "loop": true,
+        "gap_seconds": 1.0,
+        "items": [
+          {
+            "key": "hero_a",
+            "kind": "text",
+            "content": "Variant A — the hero creative. Replace with your image path or copy.",
+            "duration": 8.0,
+            "label": "hero",
+            "variant": "A"
+          },
+          {
+            "key": "hero_b",
+            "kind": "text",
+            "content": "Variant B — the challenger creative. Replace with your image path or copy.",
+            "duration": 8.0,
+            "label": "hero",
+            "variant": "B"
+          },
+          {
+            "key": "filler",
+            "kind": "text",
+            "content": "Filler content — a neutral asset to wash out carryover between variants.",
+            "duration": 6.0,
+            "label": "filler",
+            "variant": ""
+          }
+        ]
+      }
+    },
+    {
+      "key": "rest",
+      "title": "Rest",
+      "instruction": "Close your eyes and rest briefly while the recording settles.",
+      "duration": 20.0,
+      "condition": "low",
+      "feedback": false,
+      "task": "none",
+      "sham": false
+    }
+  ]
+}

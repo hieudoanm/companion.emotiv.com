@@ -74,6 +74,10 @@ RowLayout {
                             erpImage.source = ""
                             erpImage.source = "image://brain/erp?rev=" + session.erpVersion + "-" + Date.now()
                         }
+                        if (session.comparisonModel.length > 0) {
+                            compareImage.source = ""
+                            compareImage.source = "image://brain/compare?rev=" + session.responsesVersion + "-" + Date.now()
+                        }
                     }
                 }
             }
@@ -96,6 +100,34 @@ RowLayout {
                     cache: false
                     asynchronous: false
                     source: session.erpReady ? "image://brain/erp?rev=" + session.erpVersion : ""
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: width * 0.5
+                radius: 10
+                color: theme.figureBg
+                border.width: 1
+                border.color: theme.line
+                clip: true
+                visible: session.comparisonModel.length > 0
+
+                Image {
+                    id: compareImage
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectFit
+                    cache: false
+                    asynchronous: false
+                    source: session.comparisonModel.length > 0 ? "image://brain/compare?rev=" + session.responsesVersion : ""
+                }
+                Text {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.margins: 10
+                    text: "Variant comparison — mean response ± spread, effect vs control"
+                    color: theme.textMuted
+                    font.pixelSize: 10
                 }
             }
         }
@@ -173,6 +205,48 @@ RowLayout {
             }
 
             Rectangle { Layout.fillWidth: true; height: 1; color: theme.line; visible: session.erpModel.length > 0 }
+
+            Column {
+                Layout.fillWidth: true
+                spacing: 4
+                visible: session.responseModel.length > 0
+                Text { text: "Stimulus responses"; color: theme.text; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Text { text: "Attention shift vs pre-stimulus baseline · sorted by strength"; color: theme.textMuted; font.pixelSize: 9 }
+                Repeater {
+                    model: session.responseModel
+                    delegate: RowLayout {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        spacing: 6
+                        Text { text: modelData.label; color: theme.text; font.pixelSize: 10; Layout.preferredWidth: 110; elide: Text.ElideRight }
+                        Text { text: "×" + modelData.presentations; color: theme.textMuted; font.pixelSize: 10; Layout.preferredWidth: 26 }
+                        Text { text: (modelData.mean_delta > 0 ? "+" : "") + modelData.mean_delta.toFixed(1); color: modelData.mean_delta >= 0 ? theme.success : theme.error; font.pixelSize: 10; Layout.preferredWidth: 44; horizontalAlignment: Text.AlignRight }
+                        Text { text: "peak " + (modelData.mean_peak > 0 ? "+" : "") + modelData.mean_peak.toFixed(1); color: theme.textSecondary; font.pixelSize: 10; Layout.preferredWidth: 62; horizontalAlignment: Text.AlignRight }
+                        Text { text: modelData.direction; color: modelData.direction === "rises" ? theme.cyan : modelData.direction === "falls" ? theme.violet : theme.textMuted; font.pixelSize: 10; Layout.fillWidth: true; horizontalAlignment: Text.AlignRight }
+                    }
+                }
+            }
+
+            Column {
+                Layout.fillWidth: true
+                spacing: 4
+                visible: session.comparisonModel.length > 0
+                Text { text: "A/B variants"; color: theme.text; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Repeater {
+                    model: session.comparisonModel
+                    delegate: RowLayout {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        spacing: 6
+                        Text { text: modelData.variant + (modelData.is_control ? " · control" : ""); color: modelData.is_control ? theme.accent : theme.text; font.pixelSize: 10; Layout.preferredWidth: 110; elide: Text.ElideRight }
+                        Text { text: "×" + modelData.presentations; color: theme.textMuted; font.pixelSize: 10; Layout.preferredWidth: 26 }
+                        Text { text: (modelData.mean_delta > 0 ? "+" : "") + modelData.mean_delta.toFixed(1) + " ± " + modelData.std_delta.toFixed(1); color: theme.text; font.pixelSize: 10; Layout.preferredWidth: 84; horizontalAlignment: Text.AlignRight }
+                        Text { text: modelData.is_control ? "" : "d = " + modelData.effect_vs_control.toFixed(2); color: Math.abs(modelData.effect_vs_control) > 0.8 ? theme.cyan : theme.textSecondary; font.pixelSize: 10; Layout.fillWidth: true; horizontalAlignment: Text.AlignRight }
+                    }
+                }
+            }
+
+            Rectangle { Layout.fillWidth: true; height: 1; color: theme.line; visible: session.comparisonModel.length > 0 }
 
             Column {
                 Layout.fillWidth: true

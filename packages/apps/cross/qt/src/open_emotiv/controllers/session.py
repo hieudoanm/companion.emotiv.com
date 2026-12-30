@@ -19,6 +19,7 @@ from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 from open_emotiv.core.annotations import AnnotationStore
 from open_emotiv.core.artifacts import ArtifactReport, detect_artifacts
 from open_emotiv.core.cloud import LocalCloudStore
+from open_emotiv.core.compare import compare_variants, render_comparison_png
 from open_emotiv.core.cortex import CortexError, CortexStream
 from open_emotiv.core.epochs import compute_erps, extract_epochs, render_erp_png, summarize_erps
 from open_emotiv.core.experiment import ExperimentSpec, default_spec
@@ -41,9 +42,11 @@ from open_emotiv.core.metrics import MetricsSnapshot, compute_metrics
 from open_emotiv.core.osc import OscBridge
 from open_emotiv.core.preprocessing import RealtimeBandpass, robust_clip
 from open_emotiv.core.replay import ConditionReplay
+from open_emotiv.core.response import response_summary_rows, stimulus_responses
 from open_emotiv.core.review import compute_review, render_review_png
 from open_emotiv.core.spectrogram import render_spectrogram_png
 from open_emotiv.core.stats import session_statistics
+from open_emotiv.core.stimuli import StimulusPresenter, load_stimulus_source
 from open_emotiv.core.stream import CHANNELS, RingBuffer, StreamConfig
 from open_emotiv.core.study import StudyRegistry
 from open_emotiv.core.tasks import create_task
@@ -117,10 +120,13 @@ class SessionController(QObject):
         self._quality = 100.0
         self._task_active = False
         self.task = create_task("cpt")
+        self.presenter: StimulusPresenter | None = None
         self._sham_memory: list[float] = []
         self._review: dict = {}
         self._insights: dict = {}
         self._erp_rows: list[dict] = []
+        self._response_rows: list[dict] = []
+        self._comparison_rows: list[dict] = []
         self._review_png = b""
         self._reward = 0.0
         self._feedback_gated = False
@@ -262,6 +268,34 @@ class SessionController(QObject):
             f"{summary['hits']}/{summary['targets_presented']} targets · "
             f"{summary['false_alarms']} false alarms"
         )
+
+    # -- stimulus presentation -----------------------------------------------------
+
+    @Property(bool, notify=stateChanged)
+    def stimulusActive(self) -> bool:
+        return self.presenter is not None and self.presenter.current is not None and self._running
+
+    @Property(str, notify=stateChanged)
+    def stimulusKind(self) -> str:
+        current = self.presenter.current if self.presenter else None
+        return current.kind if current else ""
+
+    @Property(str, notify=stateChanged)
+    def stimulusContent(self) -> str:
+        current = self.presenter.current if self.presenter else None
+        return current.content if current else ""
+
+    @Property(str, notify=stateChanged)
+    def stimulusLabel(self) -> str:
+        current = self.presenter.current if self.presenter else None
+        return current.analysis_label if current else ""
+
+    @Property(str, notify=stateChanged)
+    def stimulusSummary(self) -> str:
+        if self.presenter is None:
+            return ""
+        summary = self.presenter.summary()
+        return f"{summary['presented']}/{summary['items']} presented"
 
     # -- acquisition source -----------------------------------------------------
 
@@ -760,6 +794,21 @@ class SessionController(QObject):
             Path(f"{stem}-erp.png").write_bytes(erp_png)
             erp_png_file = f"{stem.name}-erp.png"
 
+        responses = stimulus_responses(self._metric_rows, events)
+        response_rows = response_summary_rows(responses)
+        comparison_rows = compare_variants(responses) if responses["per_variant"] else []
+        compare_png = b""
+        if comparison_rows:
+            compare_png = render_comparison_png(comparison_rows, dark=self._figure_dark())
+        response_file = ""
+        compare_file = ""
+        if response_rows:
+            write_metrics_csv(f"{stem}-responses.csv", response_rows)
+            response_file = f"{stem.name}-responses.csv"
+        if compare_png:
+            Path(f"{stem}-compare.png").write_bytes(compare_png)
+            compare_file = f"{stem.name}-compare.png"
+
         statistics = session_statistics(self._metric_rows, events)
         insights = self._insights or generate_session_insights(
             self._metric_rows, events, self.task.summary() if self.task else {}
@@ -806,6 +855,10 @@ class SessionController(QObject):
             "erp_png_file": erp_png_file,
             "erp_summary": erp_rows,
             "annotations": len(self.annotations),
+            "responses": responses,
+            "comparison": comparison_rows,
+            "responses_file": response_file,
+            "compare_file": compare_file,
             "export_formats": ["json", "npz", "csv", "tsv", "edf", "png"],
         }
         path = Path(f"{stem}.json")
@@ -828,6 +881,10 @@ class SessionController(QObject):
             exported.append(Path(f"{stem}-erp.png"))
         if len(self.annotations):
             exported.append(Path(f"{stem}-annotations.json"))
+        if response_file:
+            exported.append(Path(f"{stem}-responses.csv"))
+        if compare_file:
+            exported.append(Path(f"{stem}-compare.png"))
         self._last_export_files = [candidate for candidate in exported if candidate.is_file()]
         self._last_export_session_id = stem.name
         if self.participant_id:
@@ -959,6 +1016,22 @@ class SessionController(QObject):
     def erpModel(self) -> list[dict[str, object]]:
         return list(self._erp_rows)
 
+    @Property(bool, notify=reviewUpdated)
+    def responsesReady(self) -> bool:
+        return bool(self._response_rows)
+
+    @Property(int, notify=reviewUpdated)
+    def responsesVersion(self) -> int:
+        return len(self._response_rows)
+
+    @Property(list, notify=reviewUpdated)
+    def responseModel(self) -> list[dict[str, object]]:
+        return list(self._response_rows)
+
+    @Property(list, notify=reviewUpdated)
+    def comparisonModel(self) -> list[dict[str, object]]:
+        return list(self._comparison_rows)
+
     @Property(list, notify=reviewUpdated)
     def reviewInsights(self) -> list[str]:
         insights = []
@@ -997,6 +1070,20 @@ class SessionController(QObject):
         self.filter.reset()
         # Fresh task instance per phase for clean per-phase performance measures.
         self.task = create_task(phase.task) if phase.task != "none" else None
+        # Stimulus presentation plan for media-exposure phases.
+        try:
+            sequence = load_stimulus_source(getattr(phase, "stimuli", None))
+        except (ValueError, OSError, json.JSONDecodeError) as exc:
+            sequence = None
+            self._status = f"Stimulus set rejected: {exc}"
+        self.presenter = None
+        if sequence is not None:
+            participant_index = len(self.registry.list_participants())
+            if self.participant_id:
+                ids = [p.participant_id for p in self.registry.list_participants()]
+                in_registry = self.participant_id in ids
+                participant_index = ids.index(self.participant_id) if in_registry else 0
+            self.presenter = StimulusPresenter(sequence, participant_index=participant_index)
         # Sham feedback: preload a trajectory replayed from earlier contingent blocks.
         if phase.sham and self._sham_memory:
             self.feedback.load_sham_trajectory(list(self._sham_memory))
@@ -1067,6 +1154,13 @@ class SessionController(QObject):
         self._erp_rows, erp_png = self._compute_erp_analysis()
         if erp_png:
             self.provider.update_erp_png(erp_png)
+        responses = stimulus_responses(self._metric_rows, self._events)
+        self._response_rows = response_summary_rows(responses)
+        self._comparison_rows = compare_variants(responses) if responses["per_variant"] else []
+        if self._comparison_rows:
+            compare_png = render_comparison_png(self._comparison_rows, dark=self._figure_dark())
+            if compare_png:
+                self.provider.update_compare_png(compare_png)
         self.reviewUpdated.emit()
         self._status = "Experiment complete — review the analysis or export"
         self.stateChanged.emit()
@@ -1135,6 +1229,16 @@ class SessionController(QObject):
             self._sham_memory.append(fb_state.reward)
             if len(self._sham_memory) > 480:
                 del self._sham_memory[: len(self._sham_memory) - 480]
+
+        if self.presenter is not None:
+            chunk_seconds = len(chunk) / self.config.sampling_rate
+            stimulus_events = self.presenter.advance(chunk_seconds, self._running)
+            for event in stimulus_events:
+                event["time"] = round(self._stream_time, 3)
+                event["phase"] = phase.key
+                self._events.append(event)
+            if stimulus_events:
+                self.stateChanged.emit()
 
         task_active = self.task is not None and self._running
         self._task_active = task_active
