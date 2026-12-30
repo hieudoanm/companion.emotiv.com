@@ -1,6 +1,6 @@
 # assets/
 
-Canonical branding sources for open.emotiv.
+Canonical branding sources for Emotiv Companion.
 
 ## Layout
 

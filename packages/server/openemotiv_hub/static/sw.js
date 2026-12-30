@@ -1,4 +1,4 @@
-// Open Emotiv companion service worker — an installable offline shell.
+// Emotiv Companion mobile service worker — an installable offline shell.
 // Live data endpoints are never cached: staleness is worse than absence.
 const CACHE = 'openemotiv-companion-v1';
 

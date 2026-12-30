@@ -1,7 +1,7 @@
 # AGENTS.md — landing
 
 Next.js static-export landing + blog → GitHub Pages
-(`https://hieudoanm.github.io/open.emotiv/`).
+(`https://hieudoanm.github.io/companion.emotiv.com/`).
 
 ## Commands
 
@@ -29,8 +29,8 @@ pnpm format              # prettier --write .
 
 ## Conventions
 
-- `output: "export"` must stay; `basePath`/`assetPrefix` are `/open.emotiv` in
-  production.
+- `output: "export"` must stay; `basePath`/`assetPrefix` are
+  `/companion.emotiv.com` in production.
 - **Monochrome discipline**: both daisyUI themes are pure grayscale (`oklch`
   chroma 0) — `open-emotiv-dark` (default) and `open-emotiv-light`. `primary` is
   the extreme neutral; no hues anywhere in theme tokens or hardcoded component

@@ -2,7 +2,7 @@
 
 This is the open counterpart to a hosted EEG cloud: recordings are indexed in a
 portable folder that can be replicated through Syncthing, iCloud Drive, Dropbox,
-a lab file server, or any user-controlled backend. OpenEmotiv never requires a
+a lab file server, or any user-controlled backend. Emotiv Companion never requires a
 cloud account or uploads neural data.
 """
 

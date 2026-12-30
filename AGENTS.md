@@ -1,4 +1,4 @@
-# AGENTS.md — open.emotiv
+# AGENTS.md — companion.emotiv.com
 
 Open-source local-first EEG workstation for recording, experiments, 3D
 visualization, transparent insights, portable storage, and API/OSC/LSL
@@ -38,7 +38,7 @@ uv run open-emotiv
 
 - pnpm workspace + Turborepo; JS packages scoped `@open-emotiv/*`.
 - The landing is a static export (`output: "export"`); `basePath`/`assetPrefix`
-  are `/open.emotiv` in production. No API routes or server runtime.
+  are `/companion.emotiv.com` in production. No API routes or server runtime.
 - Blog posts are Markdown in `packages/landing/blog/` with optional
   `title`/`date`/`description` frontmatter; files under 50 words are skipped.
 - Keep EEG acquisition, signal processing, visualization, and Qt UI separate.

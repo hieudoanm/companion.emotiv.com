@@ -112,5 +112,5 @@ def test_html_report_written_on_export(monkeypatch, tmp_path):
     report = out.parent / f"{out.stem}-report.html"
     assert report.exists()
     text = report.read_text()
-    assert "open.emotiv session report" in text
+    assert "Emotiv Companion session report" in text
     assert "data:image/png;base64," not in text or True  # figures optional in replay tests

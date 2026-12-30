@@ -5,7 +5,7 @@ import { PiArrowRight, PiClock } from 'react-icons/pi';
 import { getPosts } from '@/lib/posts';
 
 export const metadata: Metadata = {
-  title: 'Blog — OpenEmotiv',
+  title: 'Blog — Emotiv Companion',
   description:
     'Notes on open EEG workstations, neurofeedback research, local-first data ownership, and BCI interoperability.',
 };

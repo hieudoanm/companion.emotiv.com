@@ -1,6 +1,6 @@
-# Contributing to Open Emotiv
+# Contributing to Emotiv Companion
 
-Thanks for contributing to Open Emotiv — a real-time EEG neurofeedback and
+Thanks for contributing to Emotiv Companion — a real-time EEG neurofeedback and
 visualization prototype for attention and flow regulation, built as an Emotiv
 NeuroDiscovery Grant project.
 
@@ -11,7 +11,8 @@ NeuroDiscovery Grant project.
   kept strictly separate; the acquisition layer is isolated so a Cortex or LSL
   source can replace the simulator.
 - `packages/landing` — Next.js static-export site (project proposal + blog)
-  deployed to GitHub Pages at `https://hieudoanm.github.io/open.emotiv/`.
+  deployed to GitHub Pages at
+  `https://hieudoanm.github.io/companion.emotiv.com/`.
 - `packages/landing/blog/` — Markdown posts rendered by the `/blog` routes.
 - `assets/` — branding masters.
 - `docs/` — project documentation.

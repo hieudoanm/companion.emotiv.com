@@ -1,9 +1,9 @@
 name: Bundle — Desktop
 
 # Reusable workflow building the installable desktop artifacts:
-#   macOS:  OpenEmotiv-<version>-macos.dmg   (.app inside, drag-to-Applications)
-#   Windows: OpenEmotiv-<version>-windows-x64.exe  (portable onefile)
-#            OpenEmotiv-<version>-windows-x64.msi  (WiX v5 installer, per-machine)
+#   macOS:  Emotiv Companion-<version>-macos.dmg   (.app inside, drag-to-Applications)
+#   Windows: Emotiv Companion-<version>-windows-x64.exe  (portable onefile)
+#            Emotiv Companion-<version>-windows-x64.msi  (WiX v5 installer, per-machine)
 #
 # Called by ci-desktop.yaml on every push/PR and by ci-release.yaml on
 # version tags. PyInstaller cannot cross-compile, so each artifact builds on
@@ -50,7 +50,7 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          "dist/OpenEmotiv.app/Contents/MacOS/open-emotiv" &
+          "dist/Emotiv Companion.app/Contents/MacOS/open-emotiv" &
           APP_PID=$!
           sleep 15
           if ! kill -0 "$APP_PID" 2>/dev/null; then
@@ -64,13 +64,13 @@ jobs:
         working-directory: packages/apps/cross/qt
         run: |
           mkdir -p dist/dmg-root
-          cp -R "dist/OpenEmotiv.app" dist/dmg-root/
+          cp -R "dist/Emotiv Companion.app" dist/dmg-root/
           ln -s /Applications dist/dmg-root/Applications
           diskutil image create from \
-            --volumeName "OpenEmotiv" \
+            --volumeName "Emotiv Companion" \
             --format UDZO \
             dist/dmg-root \
-            "dist/OpenEmotiv-${{ steps.version.outputs.version }}-macos.dmg"
+            "dist/Emotiv Companion-${{ steps.version.outputs.version }}-macos.dmg"
 
       - name: Upload DMG artifact
         uses: actions/upload-artifact@v7.0.2
@@ -129,7 +129,7 @@ jobs:
         shell: pwsh
         run: |
           $version = "${{ steps.version.outputs.version }}"
-          Move-Item "dist\open-emotiv-portable.exe" "dist\OpenEmotiv-$version-windows-x64.exe"
+          Move-Item "dist\open-emotiv-portable.exe" "dist\Emotiv Companion-$version-windows-x64.exe"
 
       - name: Install WiX v5
         shell: pwsh
@@ -147,7 +147,7 @@ jobs:
             -ext WixToolset.UI.wixext `
             -d "PublishDir=dist\open-emotiv\" `
             -d "ProductVersion=$version" `
-            -o "dist\OpenEmotiv-$version-windows-x64.msi"
+            -o "dist\Emotiv Companion-$version-windows-x64.msi"
 
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v7.0.2

@@ -1,4 +1,4 @@
-# OpenEmotiv Desktop (Qt)
+# Emotiv Companion Desktop (Qt)
 
 PySide6 + QtQuick/QML open EEG workstation for recording, experiments,
 visualization, local insights, and API/OSC/LSL interoperability.
@@ -77,21 +77,18 @@ QT_QPA_PLATFORM=offscreen uv run python scripts/screenshot.py
   in `core/metrics.py` `channel_band_power`).
 - `core/api.py` — loopback JSON API; commands are queued onto the GUI thread.
 - `core/mobile.py` — zero-install companion PWA shell (page, manifest, service
-  worker); the hub serves a mirrored copy — drift is test-guarded.
+  worker) served by the API over the LAN; pairing URLs carry the bearer token in
+  the fragment (`#token=`) so it never reaches the server, and every data
+  endpoint stays token-guarded; the hub serves a mirrored copy — drift is
+  test-guarded.
 - `core/hub.py` + `core/hubrelay.py` — self-hosted team server client and the
   best-effort background live-relay worker; relayed commands reuse the same
   queue as the LAN API, so the GUI thread stays the only writer.
-- `core/mobile.py` — PRO Mobile companion: zero-install mobile/tablet web viewer
-  (self-contained HTML/JS) served by the API over the LAN; pairing URLs carry
-  the bearer token in the fragment (`#token=`) so it never reaches the server,
-  and every data endpoint stays token-guarded.
 - `core/osc.py` — dependency-free OSC UDP metric/command output.
 - `core/lsl_outlet.py` — optional LSL EEG/metric outlets (`pylsl` extra).
 - `core/cloud.py` — content-hashed local archive and user-controlled sync.
 - `core/multistream.py` — synchronized multi-headset acquisition: sample-aligned
   merging, NaN-dropout accounting, per-headset decomposition and quality.
-- `core/hub.py` — client for the self-hosted team server in `packages/server`.
-
 - `core/insights.py` — transparent local session insight heuristics.
 - `controllers/session.py` — real-time session state exposed to QML.
 - `qml/` — Linear-inspired QtQuick interface (Live/Analysis/Settings pages);

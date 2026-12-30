@@ -2,10 +2,10 @@
 
 > A free and open-source, local-first EEG workstation for Emotiv-compatible research: raw recording, experiments, transparent local insights, 3D visualization, user-controlled storage, and JSON API/OSC/LSL interoperability.
 
-- Site: https://hieudoanm.github.io/open.emotiv/
-- Source: https://github.com/hieudoanm/open.emotiv
+- Site: https://hieudoanm.github.io/companion.emotiv.com/
+- Source: https://github.com/hieudoanm/companion.emotiv.com
 - License: MIT
 
 ## Pages
-- [Home](https://hieudoanm.github.io/open.emotiv)
-- [Blog](https://hieudoanm.github.io/open.emotiv/blog/)
+- [Home](https://hieudoanm.github.io/companion.emotiv.com)
+- [Blog](https://hieudoanm.github.io/companion.emotiv.com/blog/)

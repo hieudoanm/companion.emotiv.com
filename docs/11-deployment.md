@@ -16,7 +16,7 @@ Two install paths (`scripts/`):
 open-emotiv                   # launch
 
 # Via curl
-curl -fsSL https://raw.githubusercontent.com/hieudoanm/open.emotiv/master/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/hieudoanm/companion.emotiv.com/master/scripts/install.sh | sh
 OPENEMOTIV_MODE=dev curl -fsSL …/install.sh | sh   # run-from-source mode
 ```
 
@@ -35,8 +35,8 @@ release milestone once live-hardware validation is documented.
 ## Landing site
 
 - Next.js static export → `packages/landing/out/` → GitHub Pages at
-  `https://hieudoanm.github.io/open.emotiv/` (`basePath`/`assetPrefix`
-  `/open.emotiv` in production).
+  `https://hieudoanm.github.io/companion.emotiv.com/` (`basePath`/`assetPrefix`
+  `/companion.emotiv.com` in production).
 - CI deploys automatically on `master` pushes (`landing-deploy` job in
   `.github/workflows/ci-landing.yaml`).
 - Blog posts: drop `*.md` into `packages/landing/blog/` — no code change needed

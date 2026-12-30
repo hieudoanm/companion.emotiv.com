@@ -43,7 +43,7 @@
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   },
-  "description": "open.emotiv \u2014 open local-first EEG workstation",
+  "description": "Emotiv Companion \u2014 open local-first EEG workstation",
   "author": {
     "name": "hieudoanm",
     "email": "hieu.doan.professional@gmail.com",

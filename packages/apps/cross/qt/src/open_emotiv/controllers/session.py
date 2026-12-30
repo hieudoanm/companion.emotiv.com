@@ -739,11 +739,11 @@ class SessionController(QObject):
 
     def start_api(self, host: str = "127.0.0.1", port: int = 8765, token: str | None = None):
         """Start the localhost API; returns the server for tests/embedders."""
-        from open_emotiv.core.api import OpenEmotivApiServer
+        from open_emotiv.core.api import EmotivCompanionApiServer
 
         if self.api_server is not None:
             self.api_server.stop()
-        self.api_server = OpenEmotivApiServer(
+        self.api_server = EmotivCompanionApiServer(
             self.api_status,
             self.api_metrics,
             self.api_events,

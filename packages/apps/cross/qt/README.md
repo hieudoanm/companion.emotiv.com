@@ -1,4 +1,4 @@
-# OpenEmotiv Desktop
+# Emotiv Companion Desktop
 
 A PySide6/QtQuick open EEG workstation for recording, experiment execution,
 local analysis, 3D visualization, and interoperability with Emotiv-compatible
@@ -119,7 +119,7 @@ sensitivity to a synthetic 2x alpha amplitude increase.
 ## Installable bundles
 
 ```bash
-make bundle   # PyInstaller -> dist/OpenEmotiv.app (macOS) or platform equivalent
+make bundle   # PyInstaller -> dist/Emotiv Companion.app (macOS) or platform equivalent
 ```
 
 The spec (`open-emotiv.spec`) bundles the QML scene, the bundled STEW replay

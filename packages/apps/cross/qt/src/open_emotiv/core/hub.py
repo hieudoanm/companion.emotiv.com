@@ -1,4 +1,4 @@
-"""Client for a self-hosted Open Emotiv Hub team server.
+"""Client for a self-hosted Emotiv Companion Hub team server.
 
 Local-first does not mean alone: the hub is infrastructure you own, and
 publishing to it is an explicit, per-session action — never automatic.

@@ -1,4 +1,4 @@
-"""Open Emotiv Hub — self-hosted team server (stdlib only, no dependencies).
+"""Emotiv Companion Hub — self-hosted team server (stdlib only, no dependencies).
 
 Endpoints:
   GET  /health                  service probe
@@ -315,7 +315,7 @@ class HubServer:
 
 
 def render_console() -> str:
-    return """<!doctype html><html><head><meta charset="utf-8"><title>Open Emotiv Hub</title>
+    return """<!doctype html><html><head><meta charset="utf-8"><title>Emotiv Companion Hub</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 body{font-family:ui-monospace,monospace;background:#0d1117;color:#e6edf3;margin:0;padding:24px;max-width:900px;margin-inline:auto}
@@ -324,7 +324,7 @@ input{padding:9px;border-radius:8px;border:1px solid #30363d;background:#161b22;
 .row{display:flex;justify-content:space-between;padding:10px 12px;border:1px solid #21262d;border-radius:10px;margin-bottom:6px;font-size:12.5px}
 .mut{color:#8b949e;font-size:11px}a{color:#7d8590}
 </style></head><body>
-<h1>Open Emotiv Hub — lab session archive</h1>
+<h1>Emotiv Companion Hub — lab session archive</h1>
 <p class="mut">live companion app at <a href="/companion">/companion</a> — installable on phones, works anywhere</p>
 <h2>Pair with a member token</h2>
 <input id="tok" placeholder="oeh_… member token">

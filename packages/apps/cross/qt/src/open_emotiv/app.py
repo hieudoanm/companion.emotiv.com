@@ -138,8 +138,8 @@ def run(argv: list[str] | None = None) -> int:
 
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication.instance() or QGuiApplication([program, *qt_args])
-    app.setApplicationName("OpenEmotiv")
-    app.setOrganizationName("OpenEmotiv")
+    app.setApplicationName("Emotiv Companion")
+    app.setOrganizationName("Emotiv Companion")
 
     import signal
 

@@ -179,7 +179,7 @@ def test_companion_page_served_unauthenticated_static_shell(hub):
     code, content_type, body = raw_get(hub, "/companion")
     assert code == 200
     assert "text/html" in content_type
-    assert b"OpenEmotiv" in body
+    assert b"Emotiv Companion" in body
     assert b"serviceWorker" in body
 
 

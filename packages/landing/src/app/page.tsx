@@ -20,9 +20,9 @@ import {
   PiWaveform,
 } from 'react-icons/pi';
 
-const GITHUB_URL = 'https://github.com/hieudoanm/open.emotiv';
+const GITHUB_URL = 'https://github.com/hieudoanm/companion.emotiv.com';
 const DESKTOP_URL =
-  'https://github.com/hieudoanm/open.emotiv/tree/master/packages/apps/cross/qt';
+  'https://github.com/hieudoanm/companion.emotiv.com/tree/master/packages/apps/cross/qt';
 
 const CAPABILITIES = [
   {
@@ -63,7 +63,7 @@ const CAPABILITIES = [
   {
     icon: PiGraph,
     title: 'Interop with LSL',
-    body: 'Lab Streaming Layer input and optional EEG/metric outlets connect OpenEmotiv to EEGLAB, MATLAB, PsychoPy, and lab hardware.',
+    body: 'Lab Streaming Layer input and optional EEG/metric outlets connect Emotiv Companion to EEGLAB, MATLAB, PsychoPy, and lab hardware.',
   },
 ];
 
@@ -112,11 +112,11 @@ const HomePage: NextPage = () => (
             The open EEG workstation for Emotiv hardware
           </h1>
           <p className="text-base-content/62 mt-6 max-w-xl text-lg leading-relaxed md:text-xl">
-            Open Emotiv is a free and open-source software platform inspired by
-            the Emotiv One feature set: record raw EEG, run experiments,
-            visualize brain activity, generate inspectable insights, and stream
-            data through open interfaces — without surrendering control of your
-            data.
+            Emotiv Companion is a free and open-source software platform
+            inspired by the Emotiv One feature set: record raw EEG, run
+            experiments, visualize brain activity, generate inspectable
+            insights, and stream data through open interfaces — without
+            surrendering control of your data.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#platform" className="btn btn-primary btn-lg">
@@ -246,8 +246,8 @@ const HomePage: NextPage = () => (
           </h2>
           <p className="text-base-content/65 mt-4 leading-relaxed">
             Emotiv One is a commercial product with validated cloud models,
-            support, and managed infrastructure. Open Emotiv does not copy or
-            claim those proprietary capabilities. It provides an inspectable,
+            support, and managed infrastructure. Emotiv Companion does not copy
+            or claim those proprietary capabilities. It provides an inspectable,
             user-controlled foundation for recording, experiments,
             visualization, interoperability, and local analysis.
           </p>
@@ -278,7 +278,7 @@ const HomePage: NextPage = () => (
     <section id="compare" className="border-base-content/10 border-t py-20">
       <div className="mx-auto w-full max-w-6xl px-5">
         <SectionHead
-          title="Open Emotiv vs Emotiv One"
+          title="Emotiv Companion vs Emotiv One"
           description={`An honest feature comparison against the commercial Emotiv One subscription, accessed ${COMPARISON_UPDATED}. Priced per headset at $49–$89/month billed yearly, with EmotivIQ, model, and API analysis metered in tokens — and experiments plus insights gated behind consent to cloud brain-data processing.`}
         />
         <div className="border-base-content/10 bg-base-100 overflow-x-auto rounded-xl border">
@@ -287,7 +287,7 @@ const HomePage: NextPage = () => (
               <tr>
                 <th className="w-32">Area</th>
                 <th>Emotiv One</th>
-                <th>Open Emotiv</th>
+                <th>Emotiv Companion</th>
               </tr>
             </thead>
             <tbody>
@@ -324,7 +324,7 @@ const HomePage: NextPage = () => (
     <section className="bg-base-200 py-20">
       <div className="mx-auto w-full max-w-4xl px-5 text-center">
         <div className="text-primary mb-4 text-xs font-bold tracking-[0.18em] uppercase">
-          Open Emotiv
+          Emotiv Companion
         </div>
         <h2 className="m-0 text-3xl font-bold tracking-tight text-balance md:text-4xl">
           Build neurotechnology you can inspect
@@ -346,7 +346,7 @@ const HomePage: NextPage = () => (
           </a>
         </div>
         <p className="text-base-content/45 mx-auto mt-7 max-w-2xl text-xs leading-relaxed">
-          Open Emotiv is an independent open-source project and is not
+          Emotiv Companion is an independent open-source project and is not
           affiliated with, endorsed by, or a replacement warranty for Emotiv.
           Emotiv product names belong to their respective owners.
         </p>

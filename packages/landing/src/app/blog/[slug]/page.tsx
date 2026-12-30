@@ -21,7 +21,7 @@ export async function generateMetadata({
   const post = getPost(slug);
   if (!post) return {};
   return {
-    title: `${post.title} — OpenEmotiv`,
+    title: `${post.title} — Emotiv Companion`,
     description: post.description,
   };
 }

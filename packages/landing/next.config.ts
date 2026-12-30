@@ -12,8 +12,8 @@ const nextConfig: NextConfig = {
   },
   output: 'export',
   trailingSlash: true,
-  basePath: NODE_ENV === 'production' ? '/open.emotiv' : '',
-  assetPrefix: NODE_ENV === 'production' ? '/open.emotiv' : '',
+  basePath: NODE_ENV === 'production' ? '/companion.emotiv.com' : '',
+  assetPrefix: NODE_ENV === 'production' ? '/companion.emotiv.com' : '',
   images: { unoptimized: true },
 };
 

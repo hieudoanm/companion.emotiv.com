@@ -2,12 +2,13 @@
 
 ## Vision
 
-Open Emotiv is a free and open-source EEG workstation for people who need to
-record, inspect, experiment with, and integrate brain data without surrendering
-control of that data to a subscription platform. It is inspired by the major
-capability areas of Emotiv One — raw recording, experiment execution, insight
-generation, 3D visualization, cloud synchronization, APIs, BCI-OSC, and Lab
-Streaming Layer — but implements them as inspectable local-first open source.
+Emotiv Companion is a free and open-source EEG workstation for people who need
+to record, inspect, experiment with, and integrate brain data without
+surrendering control of that data to a subscription platform. It is inspired by
+the major capability areas of Emotiv One — raw recording, experiment execution,
+insight generation, 3D visualization, cloud synchronization, APIs, BCI-OSC, and
+Lab Streaming Layer — but implements them as inspectable local-first open
+source.
 
 The project is intentionally explicit about scope. It interoperates with Emotiv
 hardware through the Cortex API and LSL, but it is independent community
@@ -33,7 +34,7 @@ a medical or clinically validated product.
 
 ## Platform scope
 
-| Area          | Open Emotiv scope                                                                                         |
+| Area          | Emotiv Companion scope                                                                                    |
 | ------------- | --------------------------------------------------------------------------------------------------------- |
 | Recording     | Raw EEG acquisition through Cortex or replay, event markers, real-time traces, quality/artifact telemetry |
 | Experiments   | Versioned JSON protocols, phases, feedback/sham arms, CPT/n-back/oddball tasks, participant registry      |

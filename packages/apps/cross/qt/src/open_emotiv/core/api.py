@@ -42,7 +42,7 @@ class _HTTPServer(ThreadingHTTPServer):
     allow_reuse_address = True
 
 
-class OpenEmotivApiServer:
+class EmotivCompanionApiServer:
     """Small threaded HTTP server exposing session state and queued commands."""
 
     def __init__(
@@ -72,7 +72,7 @@ class OpenEmotivApiServer:
         api = self
 
         class Handler(BaseHTTPRequestHandler):
-            server_version = "OpenEmotivAPI/0.1"
+            server_version = "EmotivCompanionAPI/0.1"
             protocol_version = "HTTP/1.1"
 
             def log_message(self, _format, *args):  # noqa: A002 - stdlib signature
@@ -141,7 +141,7 @@ class OpenEmotivApiServer:
                     return
                 try:
                     if parsed.path == "/health":
-                        self._send(200, {"ok": True, "service": "open.emotiv"})
+                        self._send(200, {"ok": True, "service": "companion.emotiv.com"})
                     elif parsed.path == "/v1/status":
                         self._send(200, {"ok": True, "status": api.status_provider()})
                     elif parsed.path == "/v1/metrics/latest":

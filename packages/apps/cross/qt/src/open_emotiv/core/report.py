@@ -59,10 +59,10 @@ def render_html_report(result: dict, generated: float | None = None) -> str:
     generated = generated or time.time()
     parts: list[str] = [
         "<!doctype html><html><head><meta charset='utf-8'>",
-        "<title>open.emotiv session report — "
+        "<title>Emotiv Companion session report — "
         f"{html.escape(result.get('participant', 'anonymous'))}</title>",
         f"<style>{STYLE}</style></head><body><main>",
-        "<h1>open.emotiv session report</h1>",
+        "<h1>Emotiv Companion session report</h1>",
         "<div class='meta'>Generated "
         f"{time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(generated))} · "
         f"{html.escape(str(result.get('session', '')))} · local processing, no cloud upload</div>",
@@ -148,7 +148,7 @@ def render_html_report(result: dict, generated: float | None = None) -> str:
         parts.append(f"<img alt='{html.escape(name)} figure' src='{source}'>")
 
     parts.append(
-        "<p class='note'>open.emotiv processes everything locally. Performance metrics are "
+        "<p class='note'>Emotiv Companion processes everything locally. Performance metrics are "
         "transparent heuristics, not validated clinical or proprietary measures. Artifact "
         "screening is intentionally simple and does not replace manual or ICA cleaning. "
         f"Method: {html.escape(str(insights.get('method', 'see repository documentation')))}</p>"

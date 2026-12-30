@@ -1,4 +1,4 @@
-# OpenEmotiv Desktop
+# Emotiv Companion Desktop
 
 Real-time EEG neurofeedback and visualization for attention and flow regulation
 — a PySide6/QtQuick desktop application built as an Emotiv NeuroDiscovery Grant
@@ -31,11 +31,11 @@ architecture notes, and hardware setup.
 
 ### Prebuilt bundles (GitHub Releases)
 
-| Artifact                       | Platform              | Notes                                                               |
-| ------------------------------ | --------------------- | ------------------------------------------------------------------- |
-| `OpenEmotiv-*-macos.dmg`       | macOS (Apple Silicon) | Drag to Applications. Unsigned — right-click → Open on first launch |
-| `OpenEmotiv-*-windows-x64.exe` | Windows x64           | Portable single-file executable, no install required                |
-| `OpenEmotiv-*-windows-x64.msi` | Windows x64           | Per-machine installer with Start Menu shortcut                      |
+| Artifact                             | Platform              | Notes                                                               |
+| ------------------------------------ | --------------------- | ------------------------------------------------------------------- |
+| `Emotiv Companion-*-macos.dmg`       | macOS (Apple Silicon) | Drag to Applications. Unsigned — right-click → Open on first launch |
+| `Emotiv Companion-*-windows-x64.exe` | Windows x64           | Portable single-file executable, no install required                |
+| `Emotiv Companion-*-windows-x64.msi` | Windows x64           | Per-machine installer with Start Menu shortcut                      |
 
 Bundles are built by CI on every push to `master` (as workflow artifacts) and
 attached to GitHub Releases on version tags. They are unsigned; Windows
@@ -44,7 +44,7 @@ SmartScreen and macOS Gatekeeper will warn on first launch.
 ### curl installer (builds from source)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hieudoanm/open.emotiv/master/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/hieudoanm/companion.emotiv.com/master/scripts/install.sh | sh
 ```
 
 ### From source

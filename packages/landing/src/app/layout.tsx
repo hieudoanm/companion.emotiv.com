@@ -8,9 +8,11 @@ import './globals.css';
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('open-emotiv-theme');if(!t){t='open-emotiv-dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
 
 const inter = Inter({ subsets: ['latin'] });
-const GITHUB = 'https://github.com/hieudoanm/open.emotiv';
+const GITHUB = 'https://github.com/hieudoanm/companion.emotiv.com';
 const LOGO =
-  process.env.NODE_ENV === 'production' ? '/open.emotiv/logo.svg' : '/logo.svg';
+  process.env.NODE_ENV === 'production'
+    ? '/companion.emotiv.com/logo.svg'
+    : '/logo.svg';
 
 const NAV_LINKS = [
   { label: 'Demo', href: '/#demo' },
@@ -21,8 +23,8 @@ const NAV_LINKS = [
 ];
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://hieudoanm.github.io/open.emotiv/'),
-  title: 'Open Emotiv — Open EEG workstation',
+  metadataBase: new URL('https://hieudoanm.github.io/companion.emotiv.com/'),
+  title: 'Emotiv Companion — Open EEG workstation',
   description:
     'A free and open-source, local-first EEG recording, experiment, visualization, insight, API, OSC, and LSL platform for Emotiv-compatible research.',
   keywords: [
@@ -36,12 +38,12 @@ export const metadata: Metadata = {
     'Python',
   ],
   openGraph: {
-    siteName: 'OpenEmotiv',
+    siteName: 'Emotiv Companion',
     type: 'website',
-    title: 'Open Emotiv — Open EEG workstation',
+    title: 'Emotiv Companion — Open EEG workstation',
     description:
       'Open-source EEG recording, experiments, visualization, insights, API, OSC, and LSL interoperability.',
-    url: 'https://hieudoanm.github.io/open.emotiv/',
+    url: 'https://hieudoanm.github.io/companion.emotiv.com/',
     images: ['/og.png'],
   },
   twitter: { card: 'summary_large_image', images: ['/og.png'] },
@@ -60,14 +62,14 @@ const RootLayout: FC<RootLayoutProps> = ({ children }) => (
     <body className="bg-base-100 text-base-content m-0 leading-relaxed">
       <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       <Navbar
-        name="Open Emotiv"
+        name="Emotiv Companion"
         logoSrc={LOGO}
         links={NAV_LINKS}
         githubUrl={GITHUB}
       />
       {children}
       <Footer
-        name="Open Emotiv"
+        name="Emotiv Companion"
         tagline="Open EEG workstation · Local-first research software"
         githubUrl={GITHUB}
       />

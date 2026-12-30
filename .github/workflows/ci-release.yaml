@@ -73,18 +73,18 @@ jobs:
         run: |
           ls -la artifacts/
           cat > release-notes.md <<'NOTES'
-          ## OpenEmotiv Desktop ${{ needs.verify.outputs.version }}
+          ## Emotiv Companion Desktop ${{ needs.verify.outputs.version }}
 
           | Artifact | Platform | Notes |
           |---|---|---|
-          | `OpenEmotiv-*-macos.dmg` | macOS (Apple Silicon) | Drag to Applications; unsigned — right-click, then Open on first launch |
-          | `OpenEmotiv-*-windows-x64.exe` | Windows x64 | Portable single-file executable, no install required |
-          | `OpenEmotiv-*-windows-x64.msi` | Windows x64 | Per-machine installer with Start Menu shortcut |
+          | `Emotiv Companion-*-macos.dmg` | macOS (Apple Silicon) | Drag to Applications; unsigned — right-click, then Open on first launch |
+          | `Emotiv Companion-*-windows-x64.exe` | Windows x64 | Portable single-file executable, no install required |
+          | `Emotiv Companion-*-windows-x64.msi` | Windows x64 | Per-machine installer with Start Menu shortcut |
 
           All bundles include the QML application, the bundled STEW validation
           recordings, and the shipped experiment designs. Artifacts are unsigned;
           see `packages/apps/desktop/README.md` for first-launch notes.
           NOTES
           gh release create "${GITHUB_REF_NAME}" artifacts/* \
-            --title "OpenEmotiv Desktop ${GITHUB_REF_NAME}" \
+            --title "Emotiv Companion Desktop ${GITHUB_REF_NAME}" \
             --notes-file release-notes.md

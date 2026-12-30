@@ -31,7 +31,7 @@ class LSLEegOutlet:
             return
         pylsl = _pylsl()
         info = pylsl.StreamInfo(
-            "OpenEmotiv EEG",
+            "Emotiv Companion EEG",
             "EEG",
             len(self.channels),
             sampling_rate,
@@ -60,7 +60,7 @@ class LSLMetricsOutlet:
             return
         pylsl = _pylsl()
         info = pylsl.StreamInfo(
-            "OpenEmotiv Metrics",
+            "Emotiv Companion Metrics",
             "Metrics",
             len(self.names),
             pylsl.IRREGULAR_RATE,

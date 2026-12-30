@@ -22,11 +22,11 @@ MOBILE_PAGE = """<!DOCTYPE html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="OpenEmotiv">
+<meta name="apple-mobile-web-app-title" content="Emotiv Companion">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
-<title>OpenEmotiv Mobile</title>
+<title>Emotiv Companion Mobile</title>
 <style>
   :root {
     --bg: #0b0d12; --surface: #12151c; --line: #232833;
@@ -110,7 +110,7 @@ MOBILE_PAGE = """<!DOCTYPE html>
 <body>
 <header>
   <div class="dot" id="dot"></div>
-  <h1>OpenEmotiv Mobile</h1>
+  <h1>Emotiv Companion Mobile</h1>
   <div class="phase" id="phase"></div>
 </header>
 
@@ -308,9 +308,9 @@ setInterval(poll, 1000);
 """
 
 MANIFEST_JSON = """{
-  "name": "Open Emotiv Companion",
-  "short_name": "OpenEmotiv",
-  "description": "Live session viewer and control companion for Open Emotiv",
+  "name": "Emotiv Companion Mobile",
+  "short_name": "Companion",
+  "description": "Live session viewer and control companion for the Emotiv Companion desktop",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -323,7 +323,7 @@ MANIFEST_JSON = """{
 }
 """
 
-SERVICE_WORKER_JS = """// Open Emotiv companion service worker — an installable offline shell.
+SERVICE_WORKER_JS = """// Emotiv Companion mobile service worker — an installable offline shell.
 // Live data endpoints are never cached: staleness is worse than absence.
 const CACHE = 'openemotiv-companion-v1';
 

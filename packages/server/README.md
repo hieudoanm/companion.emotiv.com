@@ -1,4 +1,4 @@
-# Open Emotiv Hub — self-hosted team server
+# Emotiv Companion Hub — self-hosted team server
 
 The self-hosted answer to Emotiv Cloud's managed infrastructure: a team session
 archive with member tokens, shared lab visibility, and an admin console — in a

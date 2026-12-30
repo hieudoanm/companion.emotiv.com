@@ -7,7 +7,7 @@ import urllib.request
 
 import numpy as np
 
-from open_emotiv.core.api import OpenEmotivApiServer
+from open_emotiv.core.api import EmotivCompanionApiServer
 from open_emotiv.core.cloud import LocalCloudStore
 from open_emotiv.core.insights import generate_session_insights, performance_metrics
 from open_emotiv.core.lsl_outlet import LSLEegOutlet, LSLMetricsOutlet
@@ -42,7 +42,7 @@ def test_osc_bridge_sends_metrics_over_udp():
 
 def test_local_api_status_metrics_events_and_command_queue():
     commands = queue.Queue()
-    api = OpenEmotivApiServer(
+    api = EmotivCompanionApiServer(
         lambda: {"running": True, "source": "replay"},
         lambda: {"attention": 66.0},
         lambda limit: [{"type": "marker", "label": "x"}][:limit],

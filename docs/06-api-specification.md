@@ -38,7 +38,7 @@ These are local heuristics, not vendor-validated performance metrics.
 
 ## Localhost JSON API
 
-`core/api.py` implements `OpenEmotivApiServer`. The default bind is
+`core/api.py` implements `Emotiv CompanionApiServer`. The default bind is
 `127.0.0.1:8765`; a bearer token is mandatory for non-loopback binds. Command
 requests are queued and drained by the GUI thread.
 
@@ -47,7 +47,7 @@ requests are queued and drained by the GUI thread.
 Returns service liveness:
 
 ```json
-{ "ok": true, "service": "open.emotiv" }
+{ "ok": true, "service": "companion.emotiv.com" }
 ```
 
 ### GET `/v1/status`
@@ -99,10 +99,11 @@ intensity.
 `core/lsl_outlet.py` defines optional outlets when `--extra lsl`/`pylsl` is
 installed:
 
-- `OpenEmotiv EEG` — `type=EEG`, channel count matching the active montage,
-  nominal sampling rate 128 Hz by default.
-- `OpenEmotiv Metrics` — `type=Metrics`, irregular rate, channels `attention`,
-  `flow`, `cognitive_load`, `relaxation`, `signal_quality`, `reward`.
+- `Emotiv Companion EEG` — `type=EEG`, channel count matching the active
+  montage, nominal sampling rate 128 Hz by default.
+- `Emotiv Companion Metrics` — `type=Metrics`, irregular rate, channels
+  `attention`, `flow`, `cognitive_load`, `relaxation`, `signal_quality`,
+  `reward`.
 
 The input `LSLStream` and output outlets are independent; either can be used
 without the other.

@@ -1,8 +1,8 @@
 # AGENTS.md — assets/
 
-Canonical branding for open.emotiv. SVGs under `branding/svg/` are the source of
-truth; everything in `branding/png/` and `packages/landing/public/` is generated
-— never edit generated files.
+Canonical branding for Emotiv Companion. SVGs under `branding/svg/` are the
+source of truth; everything in `branding/png/` and `packages/landing/public/` is
+generated — never edit generated files.
 
 ## Commands
 

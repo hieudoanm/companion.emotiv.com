@@ -206,7 +206,7 @@ def test_console_pages_served(hub):
         with urllib.request.urlopen(request) as resp:
             html = resp.read().decode()
         assert resp.status == 200
-        assert "Open Emotiv Hub" in html or "Hub admin" in html
+        assert "Emotiv Companion Hub" in html or "Hub admin" in html
 
 
 def test_bad_json_400(hub, member_token):

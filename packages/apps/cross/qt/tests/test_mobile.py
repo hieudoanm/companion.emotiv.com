@@ -6,13 +6,13 @@ import urllib.request
 
 import pytest
 
-from open_emotiv.core.api import OpenEmotivApiServer
+from open_emotiv.core.api import EmotivCompanionApiServer
 from open_emotiv.core.mobile import MOBILE_PAGE, lan_ip
 
 
 @pytest.fixture
 def server():
-    srv = OpenEmotivApiServer(
+    srv = EmotivCompanionApiServer(
         lambda: {"running": True, "elapsed": 12.5, "phase": "baseline", "status": "x"},
         lambda: {
             "attention": 61.0,
@@ -43,7 +43,7 @@ def get(url, token=None):
 
 def test_mobile_page_served_at_root_without_auth(server):
     body = get(f"{server.url}/").read().decode()
-    assert "OpenEmotiv Mobile" in body
+    assert "Emotiv Companion Mobile" in body
     assert "viewport" in body  # mobile-first meta
 
 
@@ -71,7 +71,7 @@ def test_data_endpoints_accept_correct_token(server):
 
 
 def test_page_not_served_without_mobile_page():
-    srv = OpenEmotivApiServer(lambda: {}, lambda: {}, lambda limit: [], port=0)
+    srv = EmotivCompanionApiServer(lambda: {}, lambda: {}, lambda limit: [], port=0)
     srv.start()
     try:
         with pytest.raises(urllib.error.HTTPError) as err:
@@ -145,7 +145,7 @@ def test_mobile_companion_endpoints_roundtrip(controller):
     port = controller.api_server.port
     token = controller.mobileCompanionUrl.split("token=")[1]
     page = get(f"http://127.0.0.1:{port}/").read().decode()
-    assert "OpenEmotiv Mobile" in page
+    assert "Emotiv Companion Mobile" in page
     data = json.loads(get(f"http://127.0.0.1:{port}/v1/status", token=token).read())
     assert "running" in data["status"]
 

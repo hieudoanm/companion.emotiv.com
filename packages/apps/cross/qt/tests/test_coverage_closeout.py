@@ -8,7 +8,7 @@ import urllib.request
 import numpy as np
 import pytest
 
-from open_emotiv.core.api import OpenEmotivApiServer
+from open_emotiv.core.api import EmotivCompanionApiServer
 from open_emotiv.core.lsl_outlet import LSLEegOutlet, LSLMetricsOutlet
 from open_emotiv.core.osc import OscBridge, osc_message
 
@@ -17,7 +17,7 @@ def _api(**kwargs):
     status = kwargs.pop("status_provider", lambda: {"state": "ok"})
     metrics = kwargs.pop("metrics_provider", lambda: {"attention": 50.0})
     events = kwargs.pop("events_provider", lambda limit=100: [{"time": 1.0}])
-    server = OpenEmotivApiServer(status, metrics, events, port=0, token="t", **kwargs)
+    server = EmotivCompanionApiServer(status, metrics, events, port=0, token="t", **kwargs)
     server.start()
     return server
 
@@ -51,7 +51,7 @@ def queue():
 
 def test_non_loopback_bind_requires_token():
     with pytest.raises(ValueError, match="bearer token"):
-        OpenEmotivApiServer(lambda: {}, lambda: {}, lambda limit: [], host="0.0.0.0", port=0)
+        EmotivCompanionApiServer(lambda: {}, lambda: {}, lambda limit: [], host="0.0.0.0", port=0)
 
 
 def test_health_endpoint_reports_service():
@@ -59,7 +59,7 @@ def test_health_endpoint_reports_service():
     try:
         status, payload = _req(server, "/health")
         assert status == 200
-        assert payload == {"ok": True, "service": "open.emotiv"}
+        assert payload == {"ok": True, "service": "companion.emotiv.com"}
     finally:
         server.stop()
 
@@ -360,7 +360,7 @@ def test_lsl_construction_with_fake_pylsl(monkeypatch):
     monkeypatch.setitem(sys.modules, "pylsl", fake)
     eeg = LSLEegOutlet(sampling_rate=128)
     assert isinstance(eeg.outlet, FakeOutlet)
-    assert created["args"][0] == "OpenEmotiv EEG"
+    assert created["args"][0] == "Emotiv Companion EEG"
     assert created["args"][2] == 14
     metrics = LSLMetricsOutlet()
     assert created["args"][2] == 6

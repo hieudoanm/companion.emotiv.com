@@ -40,7 +40,7 @@ Rectangle {
             Column {
                 Layout.fillWidth: true
                 spacing: 1
-                Text { text: "OpenEmotiv"; color: theme.text; font.pixelSize: 14; font.weight: Font.DemiBold }
+                Text { text: "Emotiv Companion"; color: theme.text; font.pixelSize: 14; font.weight: Font.DemiBold }
                 Text { text: "Neurofeedback"; color: theme.textMuted; font.pixelSize: 11 }
             }
         }

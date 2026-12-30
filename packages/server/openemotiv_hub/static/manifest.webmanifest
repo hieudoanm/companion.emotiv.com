@@ -1,7 +1,7 @@
 {
-  "name": "Open Emotiv Companion",
-  "short_name": "OpenEmotiv",
-  "description": "Live session viewer and control companion for Open Emotiv",
+  "name": "Emotiv Companion Mobile",
+  "short_name": "Companion",
+  "description": "Live session viewer and control companion for the Emotiv Companion desktop",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

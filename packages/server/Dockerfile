@@ -1,4 +1,4 @@
-# Open Emotiv Hub — self-hosted team server.
+# Emotiv Companion Hub — self-hosted team server.
 # Zero runtime dependencies beyond the Python standard library.
 FROM python:3.13-slim
 

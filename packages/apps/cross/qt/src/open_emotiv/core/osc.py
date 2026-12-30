@@ -46,7 +46,7 @@ def osc_message(address: str, args: Iterable[object] = ()) -> bytes:
 
 
 class OscBridge:
-    """UDP sender for OpenEmotiv performance metrics and command events."""
+    """UDP sender for Emotiv Companion performance metrics and command events."""
 
     def __init__(
         self,

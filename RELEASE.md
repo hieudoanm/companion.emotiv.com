@@ -1,4 +1,4 @@
-# Open Emotiv — releases
+# Emotiv Companion — releases
 
 Version-tagged GitHub Releases carry the installable **desktop workstation**
 artifacts (macOS and Windows bundles) built by `ci-release.yaml`. Cutting a
@@ -13,21 +13,21 @@ The fastest way in is the source installer — it downloads the repository and
 builds the desktop app locally with `uv`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hieudoanm/open.emotiv/master/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/hieudoanm/companion.emotiv.com/master/scripts/install.sh | sh
 ```
 
 The landing site at
-[hieudoanm.github.io/open.emotiv](https://hieudoanm.github.io/open.emotiv/)
+[hieudoanm.github.io/companion.emotiv.com](https://hieudoanm.github.io/companion.emotiv.com/)
 always reflects `master` — it deploys continuously, no release needed.
 
-## Open Emotiv vs Emotiv One
+## Emotiv Companion vs Emotiv One
 
 Feature comparison against the commercial
 [Emotiv One](https://www.emotiv.com/emotiv-one) subscription (accessed December
 2026; Emotiv One is priced per headset, billed yearly, and EmotivIQ/model/API
 analysis is metered in tokens):
 
-| Area                   | Emotiv One                                                                                                                                                                                                                                                                                         | Open Emotiv                                                                                                                                                                                                                                                                                                                                     |
+| Area                   | Emotiv One                                                                                                                                                                                                                                                                                         | Emotiv Companion                                                                                                                                                                                                                                                                                                                                |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cost                   | $49–$89/month per headset billed yearly ($588–$1,068/yr by plan and headset); renews automatically; non-refundable; headset hardware $399–$2,899 extra                                                                                                                                             | Free — MIT license, no account, no subscription, no hardware requirement (bundled real-data replay works with no headset at all)                                                                                                                                                                                                                |
 | License                | Proprietary EULA; closed source                                                                                                                                                                                                                                                                    | MIT open source — inspect, fork, and modify every layer                                                                                                                                                                                                                                                                                         |
@@ -54,11 +54,11 @@ analysis is metered in tokens):
 Where Emotiv One genuinely leads: vendor-validated proprietary models, trained
 mental-command and facial-expression detections refined over years of data,
 managed cloud sync, commercial support, and a consumer ecosystem (Brainwear,
-Emotiv Play). Where Open Emotiv leads: every feature works offline with zero
-consent gates, nothing is metered, the analysis layer is inspectable down to the
-formula, and several measurements — power-weighted coherence, individual alpha
-peak tracking, longitudinal learning trends — have no Emotiv One counterpart at
-all. The deepest structural difference: in Emotiv One, experiments and insights
-are contingent on consenting to cloud brain-data processing, and withdrawal is
-forward-only; in Open Emotiv there is nothing to withdraw from because nothing
-ever leaves.
+Emotiv Play). Where Emotiv Companion leads: every feature works offline with
+zero consent gates, nothing is metered, the analysis layer is inspectable down
+to the formula, and several measurements — power-weighted coherence, individual
+alpha peak tracking, longitudinal learning trends — have no Emotiv One
+counterpart at all. The deepest structural difference: in Emotiv One,
+experiments and insights are contingent on consenting to cloud brain-data
+processing, and withdrawal is forward-only; in Emotiv Companion there is nothing
+to withdraw from because nothing ever leaves.

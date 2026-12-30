@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Install open.emotiv from a local clone.
+# Install Emotiv Companion from a local clone.
 #
-#   git clone https://github.com/hieudoanm/open.emotiv
-#   cd open.emotiv && ./scripts/install-local.sh              # desktop app (default)
+#   git clone https://github.com/hieudoanm/companion.emotiv.com
+#   cd companion.emotiv.com && ./scripts/install-local.sh              # desktop app (default)
 #   ./scripts/install-local.sh --dev                          # run from source
 #   ./scripts/install-local.sh --landing                      # nothing to install — prints the site URL
 #
@@ -64,7 +64,7 @@ case "$MODE" in
     ;;
   landing)
     echo "The landing site is hosted on GitHub Pages:"
-    echo "  https://hieudoanm.github.io/open.emotiv/"
+    echo "  https://hieudoanm.github.io/companion.emotiv.com/"
     echo "Build locally with: cd packages/landing && pnpm install && pnpm dev"
     ;;
 esac

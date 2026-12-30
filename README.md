@@ -1,12 +1,12 @@
-# Open Emotiv
+# Emotiv Companion
 
-**Open Emotiv** is a free and open-source, local-first EEG workstation for
+**Emotiv Companion** is a free and open-source, local-first EEG workstation for
 Emotiv-compatible research and brain-computer-interface experimentation. It is
 inspired by the major capability areas of Emotiv One — recording, experiment
 execution, insights, 3D visualization, cloud synchronization, APIs, BCI-OSC, and
 Lab Streaming Layer — while keeping every layer inspectable and portable.
 
-Open Emotiv is independent community software. It is not affiliated with or
+Emotiv Companion is independent community software. It is not affiliated with or
 endorsed by Emotiv, does not include proprietary Emotiv models, and does not
 make clinical or vendor-validated performance-metric claims.
 
@@ -90,7 +90,7 @@ Full contact sheets in both themes:
 
 ## Platform map
 
-| Emotiv One area | Open Emotiv implementation                                                                                                                                                                                                                            | Status                              |
+| Emotiv One area | Emotiv Companion implementation                                                                                                                                                                                                                       | Status                              |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | EmotivPRO       | Live Cortex raw-EEG recording, replay source, live/post-session markers and annotations, motion (IMU) capture, epoching/ERP analysis, batch HTML reports, CSV/NPZ/EDF/BIDS-like export                                                                | Implemented foundation              |
 | Emotiv Studio   | Visual in-app experiment builder, versioned JSON experiment protocols, time-locked media stimulus presentation, counterbalanced randomization, per-stimulus response profiles, A/B variant comparison, CPT/n-back/oddball tasks, participant registry | Implemented foundation              |
@@ -102,18 +102,18 @@ Full contact sheets in both themes:
 | BCI-OSC         | Pure-Python OSC UDP output for metrics and command events                                                                                                                                                                                             | Implemented                         |
 | LSL             | LSL input plus optional EEG and metric outlets                                                                                                                                                                                                        | Implemented; optional `pylsl` extra |
 
-The honest distinction: Open Emotiv provides an inspectable research and
+The honest distinction: Emotiv Companion provides an inspectable research and
 interoperability foundation, not a managed commercial service, proprietary cloud
 model, warranty, or medical device.
 
-## Open Emotiv vs Emotiv One
+## Emotiv Companion vs Emotiv One
 
 Feature comparison against the commercial
 [Emotiv One](https://www.emotiv.com/emotiv-one) subscription (accessed December
 2026; Emotiv One is priced per headset, billed yearly, and EmotivIQ/model/API
 analysis is metered in tokens):
 
-| Area                   | Emotiv One                                                                                                                                                                                                                                                                                         | Open Emotiv                                                                                                                                                                                                                                                                                                                                     |
+| Area                   | Emotiv One                                                                                                                                                                                                                                                                                         | Emotiv Companion                                                                                                                                                                                                                                                                                                                                |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cost                   | $49–$89/month per headset billed yearly ($588–$1,068/yr by plan and headset); renews automatically; non-refundable; headset hardware $399–$2,899 extra                                                                                                                                             | Free — MIT license, no account, no subscription, no hardware requirement (bundled real-data replay works with no headset at all)                                                                                                                                                                                                                |
 | License                | Proprietary EULA; closed source                                                                                                                                                                                                                                                                    | MIT open source — inspect, fork, and modify every layer                                                                                                                                                                                                                                                                                         |
@@ -140,14 +140,14 @@ analysis is metered in tokens):
 Where Emotiv One genuinely leads: vendor-validated proprietary models, trained
 mental-command and facial-expression detections refined over years of data,
 managed cloud sync, commercial support, and a consumer ecosystem (Brainwear,
-Emotiv Play). Where Open Emotiv leads: every feature works offline with zero
-consent gates, nothing is metered, the analysis layer is inspectable down to the
-formula, and several measurements — power-weighted coherence, individual alpha
-peak tracking, longitudinal learning trends — have no Emotiv One counterpart at
-all. The deepest structural difference: in Emotiv One, experiments and insights
-are contingent on consenting to cloud brain-data processing, and withdrawal is
-forward-only; in Open Emotiv there is nothing to withdraw from because nothing
-ever leaves.
+Emotiv Play). Where Emotiv Companion leads: every feature works offline with
+zero consent gates, nothing is metered, the analysis layer is inspectable down
+to the formula, and several measurements — power-weighted coherence, individual
+alpha peak tracking, longitudinal learning trends — have no Emotiv One
+counterpart at all. The deepest structural difference: in Emotiv One,
+experiments and insights are contingent on consenting to cloud brain-data
+processing, and withdrawal is forward-only; in Emotiv Companion there is nothing
+to withdraw from because nothing ever leaves.
 
 ## Desktop quick start
 
@@ -226,8 +226,8 @@ open-emotiv-report ~/Documents/open-emotiv/neurofeedback-experiment-*.json
 
 **Analysis → Publish** copies the latest export into a portable content-hashed
 archive under `~/Documents/open-emotiv/cloud`. Place or replicate that folder
-through any user-controlled backend. OpenEmotiv never uploads neural data to a
-service of its own.
+through any user-controlled backend. Emotiv Companion never uploads neural data
+to a service of its own.
 
 ## Data, privacy, and scientific use
 

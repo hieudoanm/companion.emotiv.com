@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Install open.emotiv via curl: downloads the source and builds it locally.
+# Install Emotiv Companion via curl: downloads the source and builds it locally.
 #
-#   curl -fsSL https://raw.githubusercontent.com/hieudoanm/open.emotiv/master/scripts/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/hieudoanm/companion.emotiv.com/master/scripts/install.sh | sh
 #
 # Options (environment variables):
 #   OPENEMOTIV_REF    git ref to install (default: master; use a tag or SHA)
-#   OPENEMOTIV_REPO   repository URL (default: https://github.com/hieudoanm/open.emotiv)
+#   OPENEMOTIV_REPO   repository URL (default: https://github.com/hieudoanm/companion.emotiv.com)
 #   OPENEMOTIV_MODE   install-local.sh mode (default: desktop; also dev,
 #                      landing)
 #
 # Requires curl, tar and uv (https://docs.astral.sh/uv/).
 set -euo pipefail
 
-REPO="${OPENEMOTIV_REPO:-https://github.com/hieudoanm/open.emotiv}"
+REPO="${OPENEMOTIV_REPO:-https://github.com/hieudoanm/companion.emotiv.com}"
 REF="${OPENEMOTIV_REF:-master}"
 MODE="${OPENEMOTIV_MODE:-desktop}"
 

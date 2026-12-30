@@ -2,7 +2,7 @@
   "name": "@open-emotiv/workspace",
   "version": "0.0.1",
   "private": true,
-  "description": "open.emotiv — open local-first EEG workstation",
+  "description": "Emotiv Companion — open local-first EEG workstation",
   "license": "MIT",
   "author": {
     "name": "hieudoanm",

@@ -6,12 +6,12 @@ import json
 import queue
 import urllib.request
 
-from open_emotiv.core.api import OpenEmotivApiServer
+from open_emotiv.core.api import EmotivCompanionApiServer
 
 
 def make_server(annotations=None):
     commands = queue.Queue()
-    server = OpenEmotivApiServer(
+    server = EmotivCompanionApiServer(
         lambda: {"running": False},
         lambda: {},
         lambda limit: [],

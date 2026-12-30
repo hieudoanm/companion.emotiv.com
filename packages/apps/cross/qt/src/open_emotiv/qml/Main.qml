@@ -11,7 +11,7 @@ ApplicationWindow {
     minimumWidth: 1120
     minimumHeight: 760
     visible: true
-    title: "OpenEmotiv — Attention & Flow Neurofeedback"
+    title: "Emotiv Companion — Attention & Flow Neurofeedback"
     color: theme.bg
     property int currentPage: 0
 

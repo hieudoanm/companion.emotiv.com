@@ -3,7 +3,7 @@
 ## Repository layout
 
 ```text
-open.emotiv/
+companion.emotiv.com/
 ├── packages/
 │   ├── apps/cross/qt/     # PySide6 + QML desktop app (uv project)
 │   │   ├── src/open_emotiv/
