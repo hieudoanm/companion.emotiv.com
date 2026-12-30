@@ -204,6 +204,64 @@ RowLayout {
                         }
                         Text { text: session.mobileCompanionActive ? "LAN viewer live" : "phone/tablet companion off"; color: theme.textMuted; font.pixelSize: 10; Layout.fillWidth: true; elide: Text.ElideRight }
                     }
+                    RowLayout {
+                        width: parent.width
+                        spacing: 7
+                        Text { text: "Team server"; color: theme.textMuted; font.pixelSize: 10 }
+                        Rectangle {
+                            Layout.fillWidth: true
+                            height: 26
+                            radius: 6
+                            color: theme.surfaceAlt
+                            border.width: 1
+                            border.color: theme.line
+                            TextInput {
+                                id: hubUrlInput
+                                anchors.fill: parent
+                                anchors.margins: 6
+                                color: theme.text
+                                font.pixelSize: 10
+                                text: session.hubUrl
+                                clip: true
+                                selectByMouse: true
+                            }
+                            Text { anchors.centerIn: parent; visible: !hubUrlInput.text; text: "https://hub.example.com:8770"; color: theme.textMuted; font.pixelSize: 10 }
+                        }
+                    }
+                    RowLayout {
+                        width: parent.width
+                        spacing: 7
+                        Rectangle {
+                            Layout.fillWidth: true
+                            height: 26
+                            radius: 6
+                            color: theme.surfaceAlt
+                            border.width: 1
+                            border.color: theme.line
+                            TextInput {
+                                id: hubTokenInput
+                                anchors.fill: parent
+                                anchors.margins: 6
+                                color: theme.text
+                                font.pixelSize: 10
+                                echoMode: TextInput.Password
+                                clip: true
+                                selectByMouse: true
+                            }
+                            Text { anchors.centerIn: parent; visible: !hubTokenInput.text; text: "oeh_… member token"; color: theme.textMuted; font.pixelSize: 10 }
+                        }
+                        ActionButton {
+                            Layout.preferredWidth: 72
+                            text: "Save"
+                            onClicked: session.configureHub(hubUrlInput.text, hubTokenInput.text)
+                        }
+                        ActionButton {
+                            Layout.preferredWidth: 80
+                            text: "Publish"
+                            onClicked: session.publishToHub()
+                        }
+                    }
+                    Text { text: session.hubConfigured ? "self-hosted team server configured — Publish uploads the last export" : "optional self-hosted hub for team archiving — publish is always manual"; color: theme.textMuted; font.pixelSize: 10; width: parent.width; wrapMode: Text.WordWrap }
                 }
             }
 

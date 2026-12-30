@@ -1,0 +1,64 @@
+# Open Emotiv Hub — self-hosted team server
+
+The self-hosted answer to Emotiv Cloud's managed infrastructure: a team session
+archive with member tokens, shared lab visibility, and an admin console — in a
+single small container with **zero dependencies** beyond the Python standard
+library. You own the host; nothing touches a third party.
+
+## Run with Docker
+
+```bash
+cd packages/server
+cp .env.example .env    # set HUB_ADMIN_TOKEN to a long random string
+docker compose up -d --build
+```
+
+Or without compose:
+
+```bash
+docker build -t openemotiv-hub .
+docker run -d --name hub -p 8770:8770 \
+  -e HUB_ADMIN_TOKEN="$(openssl rand -hex 24)" \
+  -v hub-data:/data openemotiv-hub
+```
+
+## Use
+
+1. Open `http://your-host:8770/admin`, enter the admin token, mint a member
+   token per researcher — the raw token is shown **exactly once**.
+2. Point the desktop app at the hub (Settings → Team server) with a member
+   token; publishing a session uploads it to the shared lab archive.
+3. `http://your-host:8770/` is the lab console: every member sees the team's
+   archived sessions — collaboration without a cloud account.
+
+## API
+
+| Endpoint                      | Auth        | Purpose                             |
+| ----------------------------- | ----------- | ----------------------------------- |
+| `GET /health`                 | none        | probe                               |
+| `POST /v1/sessions`           | member      | upload a session export             |
+| `GET /v1/sessions`            | member      | list the lab archive                |
+| `GET /v1/sessions/{id}`       | member      | download a full export              |
+| `DELETE /v1/sessions/{id}`    | owner/admin | remove a session                    |
+| `GET /v1/members`             | member      | lab member listing                  |
+| `POST /v1/admin/tokens`       | admin       | mint a member token (returned once) |
+| `DELETE /v1/admin/tokens/{m}` | admin       | revoke a member                     |
+
+## Design notes
+
+- Sessions are content-addressed — identical uploads deduplicate and any
+  corruption is detectable; the archive is plain JSON in a volume, so backup is
+  a file copy.
+- Only token **hashes** are stored; a stolen data directory leaks no
+  credentials. The admin token arrives through the environment, never disk.
+- Member tokens are the self-hosted analog of lab token pooling: one lab, many
+  members, per-member attribution and revocation.
+- For access from anywhere, put the container behind your usual TLS reverse
+  proxy (Caddy/nginx/Traefik) — the hub speaks plain HTTP and trusts the edge to
+  terminate TLS, exactly like every self-hosted service.
+
+## Tests
+
+```bash
+python -m pytest tests/
+```

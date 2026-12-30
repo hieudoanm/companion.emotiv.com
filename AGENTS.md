@@ -10,6 +10,8 @@ interoperability with Emotiv-compatible hardware.
   (uv-managed Python project).
 - `packages/landing` — Next.js static-export landing site + `/blog` (Markdown
   posts in `packages/landing/blog/`).
+- `packages/server` — self-hosted team server (Docker): member-token auth,
+  shared lab session archive, admin console; zero dependencies.
 - `assets/` — branding pipeline: canonical SVGs → PNG/ICO →
   `packages/landing/public/`.
 - `docs/` — numbered design series (00–13), indexed by `docs/README.md`.

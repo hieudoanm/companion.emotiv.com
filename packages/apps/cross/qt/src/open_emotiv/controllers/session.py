@@ -98,6 +98,11 @@ class SessionController(QObject):
         self._artifact_report = ArtifactReport()
         self._api_command_queue: queue.Queue[tuple[str, dict]] = queue.Queue()
         self._mobile_token: str | None = None
+        from open_emotiv.core.hub import load_hub_config
+
+        saved_hub = load_hub_config()
+        self._hub_url = str(saved_hub.get("url", ""))
+        self._hub_token = str(saved_hub.get("token", ""))
         self._mobile_url = ""
         self.api_server = None
         self.osc = OscBridge.from_environment()
@@ -1255,6 +1260,52 @@ class SessionController(QObject):
         self._status = f"Published session to open cloud folder: {published['path']}"
         self.stateChanged.emit()
         return str(published["path"])
+
+    @Slot(str, str)
+    def configureHub(self, url: str, token: str) -> None:
+        from open_emotiv.core.hub import save_hub_config
+
+        save_hub_config(url, token)
+        self._hub_url = url.strip()
+        self._hub_token = token.strip()
+        self._status = "Team server configuration saved"
+        self.stateChanged.emit()
+
+    @Property(str, notify=stateChanged)
+    def hubUrl(self) -> str:
+        return self._hub_url
+
+    @Property(bool, notify=stateChanged)
+    def hubConfigured(self) -> bool:
+        return bool(self._hub_url and self._hub_token)
+
+    @Slot(result=str)
+    def publishToHub(self) -> str:
+        """Upload the most recent export to the configured self-hosted team server."""
+        if not self.hubConfigured:
+            self._status = "Configure the team server first — url and member token"
+            self.stateChanged.emit()
+            return ""
+        if not self._last_export_files:
+            self._status = "Export a session before publishing"
+            self.stateChanged.emit()
+            return ""
+        session_json = next((f for f in self._last_export_files if str(f).endswith(".json")), None)
+        if session_json is None:
+            self._status = "No session export json among the last export files"
+            self.stateChanged.emit()
+            return ""
+        from open_emotiv.core.hub import HubClient, HubError
+
+        try:
+            record = HubClient(self._hub_url, self._hub_token).publish_session(session_json)
+        except HubError as exc:
+            self._status = f"Hub publish failed: {exc}"
+            self.stateChanged.emit()
+            return ""
+        self._status = f"Published session to team server — archive id {record.get('id', '?')}"
+        self.stateChanged.emit()
+        return str(record.get("id", ""))
 
     def _compute_erp_analysis(self) -> tuple[list[dict], bytes]:
         """In-memory ERP analysis over the current raw recording and events."""

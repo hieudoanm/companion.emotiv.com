@@ -83,6 +83,10 @@ QT_QPA_PLATFORM=offscreen uv run python scripts/screenshot.py
 - `core/osc.py` — dependency-free OSC UDP metric/command output.
 - `core/lsl_outlet.py` — optional LSL EEG/metric outlets (`pylsl` extra).
 - `core/cloud.py` — content-hashed local archive and user-controlled sync.
+- `core/multistream.py` — synchronized multi-headset acquisition: sample-aligned
+  merging, NaN-dropout accounting, per-headset decomposition and quality.
+- `core/hub.py` — client for the self-hosted team server in `packages/server`.
+
 - `core/insights.py` — transparent local session insight heuristics.
 - `controllers/session.py` — real-time session state exposed to QML.
 - `qml/` — Linear-inspired QtQuick interface (Live/Analysis/Settings pages);

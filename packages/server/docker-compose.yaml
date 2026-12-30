@@ -1,0 +1,18 @@
+# Convenience composition — the plain Dockerfile is sufficient on its own.
+services:
+  hub:
+    build: .
+    ports:
+      - '8770:8770'
+    environment:
+      # Required — the admin token for minting/revoking member tokens.
+      # Never commit a real token here; use a local .env file (gitignored).
+      HUB_ADMIN_TOKEN:
+        ${HUB_ADMIN_TOKEN:?set HUB_ADMIN_TOKEN in the environment or a .env
+        file}
+    volumes:
+      - hub-data:/data
+    restart: unless-stopped
+
+volumes:
+  hub-data:

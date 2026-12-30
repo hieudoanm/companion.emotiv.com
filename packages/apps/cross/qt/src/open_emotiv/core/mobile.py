@@ -73,6 +73,13 @@ MOBILE_PAGE = """<!DOCTYPE html>
   .bandcol .lab { font-size: 10px; color: var(--muted); }
   h2 { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase;
        letter-spacing: .06em; margin-bottom: 8px; }
+  .ctlrow { display: flex; gap: 10px; }
+  .ctl { flex: 1; padding: 12px; border-radius: 12px; border: 1px solid var(--line);
+         font-size: 15px; font-weight: 600; cursor: pointer; }
+  .ctl.start { background: #2f9e6e22; color: #4ade80; border-color: #2f9e6e55; }
+  .ctl.stop { background: #e05d5d18; color: #f87171; border-color: #e05d5d44; }
+  .ctl:disabled { opacity: 0.35; cursor: default; }
+  .ctlhint { color: var(--muted); font-size: 11px; margin-top: 8px; }
   #events { max-height: 180px; overflow-y: auto; font-size: 12px; }
   #events .ev { padding: 4px 0; border-bottom: 1px solid var(--line); display: flex; gap: 8px; }
   #events .t { color: var(--muted); font-variant-numeric: tabular-nums; flex-shrink: 0; }
@@ -141,6 +148,15 @@ MOBILE_PAGE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Session control</h2>
+    <div class="ctlrow">
+      <button id="btnStart" class="ctl start" onclick="sessionCmd('start')">Start</button>
+      <button id="btnStop" class="ctl stop" onclick="sessionCmd('stop')">Stop</button>
+    </div>
+    <div class="ctlhint" id="ctlhint">control the acquisition on the paired desktop</div>
+  </div>
+
+  <div class="card">
     <h2>Drop marker</h2>
     <input id="markerLabel" placeholder="label the moment — artifact, event, observation">
     <button onclick="dropMarker()">Drop marker</button>
@@ -188,6 +204,22 @@ async function dropMarker() {
   } catch (e) { /* surface on next poll */ }
 }
 
+async function sessionCmd(action) {
+  const buttons = [$('btnStart'), $('btnStop')];
+  buttons.forEach(b => b.disabled = true);
+  try {
+    await api('/v1/session/' + action, { method: 'POST',
+      headers: Object.assign(authHeaders(), { 'Content-Type': 'application/json' }),
+      body: '{}' });
+    $('ctlhint').textContent = action === 'start'
+      ? 'start requested — the session spools up on the desktop'
+      : 'stop requested — the session completes and exports on the desktop';
+  } catch (e) {
+    $('ctlhint').textContent = 'command failed — check pairing and connection';
+  }
+  setTimeout(() => poll(false), 700);
+}
+
 const INDEX_LABELS = { engagement: 'Engagement', workload: 'Workload', fatigue: 'Fatigue',
   faa: 'Approach (FAA)', arousal: 'Arousal' };
 const BANDS = ['delta', 'theta', 'alpha', 'beta', 'gamma'];
@@ -204,6 +236,9 @@ async function poll(first) {
     $('pairErr').style.display = 'none';
     const m = mt.metrics || {};
     $('dot').className = 'dot ' + (st.status && st.status.running ? 'live' : '');
+    const running = !!(st.status && st.status.running);
+    $('btnStart').disabled = running;
+    $('btnStop').disabled = !running;
     $('phase').textContent = st.status && st.status.phase ? st.status.phase : '';
     const elapsed = st.status ? st.status.elapsed : 0;
     $('statusline').textContent = (st.status ? st.status.status : '') +

@@ -66,6 +66,11 @@ export const COMPARISON = [
     open: 'MIT open source — inspect, fork, and modify every layer',
   },
   {
+    area: 'Multi-headset',
+    emotiv: 'Simultaneous synchronized multi-headset recording in EmotivPRO',
+    open: 'Synchronized multi-source acquisition core — sample-aligned merging, NaN-dropout accounting, per-headset decomposition — validated; full per-headset metrics pipeline in progress. Honest partial',
+  },
+  {
     area: 'Metering',
     emotiv:
       'EmotivIQ analysis, models, and API calls metered in tokens; recording, storage, and viewing unmetered',
@@ -108,7 +113,7 @@ export const COMPARISON = [
   {
     area: 'Cloud',
     emotiv: 'Managed Emotiv Cloud storage with multi-device sync',
-    open: 'Content-hashed local archive; replicate through Syncthing, Dropbox, iCloud, or lab storage you control — sync is your responsibility',
+    open: 'Content-hashed local archive plus a self-hosted team server (Docker, zero dependencies): member tokens with per-member attribution, shared lab archive, admin console — Syncthing/Dropbox for file sync, hub for collaboration',
   },
   {
     area: 'API',
