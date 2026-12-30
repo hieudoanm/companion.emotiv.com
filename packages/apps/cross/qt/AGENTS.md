@@ -76,6 +76,11 @@ QT_QPA_PLATFORM=offscreen uv run python scripts/screenshot.py
   (interactive rotation + per-band decomposition; per-channel band power lives
   in `core/metrics.py` `channel_band_power`).
 - `core/api.py` — loopback JSON API; commands are queued onto the GUI thread.
+- `core/mobile.py` — zero-install companion PWA shell (page, manifest, service
+  worker); the hub serves a mirrored copy — drift is test-guarded.
+- `core/hub.py` + `core/hubrelay.py` — self-hosted team server client and the
+  best-effort background live-relay worker; relayed commands reuse the same
+  queue as the LAN API, so the GUI thread stays the only writer.
 - `core/mobile.py` — PRO Mobile companion: zero-install mobile/tablet web viewer
   (self-contained HTML/JS) served by the API over the LAN; pairing URLs carry
   the bearer token in the fragment (`#token=`) so it never reaches the server,

@@ -19,6 +19,24 @@ JsonProvider = Callable[[], dict]
 EventsProvider = Callable[[int], list[dict]]
 
 
+def _load_pwa_assets() -> dict:
+    """Installable-shell assets shared with the hub relay's copies."""
+    from pathlib import Path
+
+    from open_emotiv.core.mobile import MANIFEST_JSON, SERVICE_WORKER_JS
+
+    icon_path = Path(__file__).with_name("mobile_icon.png")
+    icon = icon_path.read_bytes() if icon_path.exists() else b""
+    return {
+        "/manifest.webmanifest": (MANIFEST_JSON, "application/manifest+json"),
+        "/sw.js": (SERVICE_WORKER_JS, "application/javascript"),
+        "/icon.png": (icon, "image/png"),
+    }
+
+
+PWA_ASSETS: dict = {}
+
+
 class _HTTPServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
@@ -49,6 +67,8 @@ class OpenEmotivApiServer:
         self.host = host
         self.token = token
         self.mobile_page = mobile_page
+        if not PWA_ASSETS:
+            PWA_ASSETS.update(_load_pwa_assets())
         api = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -104,6 +124,17 @@ class OpenEmotivApiServer:
                 # server) authorizes the data endpoints.
                 if parsed.path in {"/", "/mobile"} and api.mobile_page is not None:
                     self._send_html(api.mobile_page)
+                    return
+                # PWA shell assets are static like the page itself — the
+                # service worker must be fetchable before pairing completes.
+                if parsed.path in PWA_ASSETS:
+                    content, content_type = PWA_ASSETS[parsed.path]
+                    body = content if isinstance(content, bytes) else content.encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", content_type)
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
                     return
                 if not self._authorized():
                     self._send(401, {"ok": False, "error": "unauthorized"})

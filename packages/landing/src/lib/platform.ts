@@ -113,7 +113,7 @@ export const COMPARISON = [
   {
     area: 'Cloud',
     emotiv: 'Managed Emotiv Cloud storage with multi-device sync',
-    open: 'Content-hashed local archive plus a self-hosted team server (Docker, zero dependencies): member tokens with per-member attribution, shared lab archive, admin console — Syncthing/Dropbox for file sync, hub for collaboration',
+    open: 'Content-hashed local archive plus a self-hosted team server (Docker, zero dependencies): member tokens with per-member attribution, shared lab archive, admin console, live-session relay for anywhere companion access — Syncthing/Dropbox for file sync, hub for collaboration',
   },
   {
     area: 'API',
@@ -133,7 +133,7 @@ export const COMPARISON = [
   {
     area: 'Mobile',
     emotiv: 'PRO Mobile/Tablet apps, cloud-account pairing',
-    open: 'Zero-install web companion served by the desktop over the LAN: live metrics/indices/band power/events/marker drops, URL-token pairing — no app store, no account',
+    open: 'Zero-install web companion, installable as a PWA: live metrics/indices/band power/events, marker drops, session start/stop — served by the desktop over the LAN, or reachable from anywhere through the self-hosted hub relay; URL-token pairing, no app store, no account',
   },
   {
     area: 'Consent dependency',

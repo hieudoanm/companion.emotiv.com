@@ -12,6 +12,22 @@ Endpoints:
   DELETE /v1/admin/tokens/{m}   revoke a member's token (admin token)
   GET  /                        lab console — session browser web UI
   GET  /admin                   admin console — token management web UI
+  POST /v1/relay/publish        desktop publishes a live snapshot (member token)
+  GET  /v1/relay                live publishers listing (member token)
+  GET  /v1/relay/commands       publisher drains its command queue (member token)
+  GET  /v1/status               relayed companion contract — live session status
+  GET  /v1/metrics/latest       relayed live metrics
+  GET  /v1/events               relayed live events (?limit=)
+  POST /v1/markers              enqueue a marker for the desktop (member token)
+  POST /v1/session/start|stop   enqueue session control for the desktop
+  GET  /companion               companion web app — installable PWA shell
+  GET  /manifest.webmanifest    PWA manifest
+  GET  /sw.js                   PWA service worker
+  GET  /icon.png                companion icon
+
+Relayed endpoints mirror the desktop LAN API contract exactly, so the same
+companion page works unchanged against both. The publisher is selected with
+?pub=<member>; the default is the most recently publishing desktop.
 
 Auth: `Authorization: Bearer <token>`. The admin token arrives via the
 HUB_ADMIN_TOKEN environment variable — it is never written to disk.
@@ -24,11 +40,12 @@ import os
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
-from openemotiv_hub.store import SessionStore, TokenStore
+from openemotiv_hub.store import LiveStore, SessionStore, TokenStore
 
 MAX_BODY = 64 * 1024 * 1024  # session exports with raw metrics can be large
+STATIC_DIR = Path(__file__).parent / "static"
 
 
 class HubServer:
@@ -42,6 +59,7 @@ class HubServer:
         self.data_dir = Path(data_dir)
         self.tokens = TokenStore(self.data_dir / "tokens.json")
         self.sessions = SessionStore(self.data_dir / "sessions")
+        self.live = LiveStore()
         self.admin_token = admin_token if admin_token is not None else os.environ.get("HUB_ADMIN_TOKEN", "")
         self.host = host
         hub = self
@@ -65,6 +83,22 @@ class HubServer:
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
+
+            def _send_static(self, name: str, content_type: str) -> None:
+                path = STATIC_DIR / name
+                if not path.exists():
+                    self._send(404, {"ok": False, "error": "not found"})
+                    return
+                body = path.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", content_type)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def _relay_target(self) -> str | None:
+                pub = parse_qs(urlparse(self.path).query).get("pub", [""])[0]
+                return pub or hub.live.latest_member()
 
             def _bearer(self) -> str:
                 header = self.headers.get("Authorization", "")
@@ -95,6 +129,58 @@ class HubServer:
                     return
                 if path == "/admin":
                     self._send_html(render_admin())
+                    return
+                if path == "/companion":
+                    self._send_static("companion.html", "text/html; charset=utf-8")
+                    return
+                if path == "/manifest.webmanifest":
+                    self._send_static("manifest.webmanifest", "application/manifest+json")
+                    return
+                if path == "/sw.js":
+                    self._send_static("sw.js", "application/javascript")
+                    return
+                if path == "/icon.png":
+                    self._send_static("icon.png", "image/png")
+                    return
+                if path == "/v1/relay":
+                    if not self._member():
+                        self._send(401, {"ok": False, "error": "unauthorized"})
+                        return
+                    self._send(200, {"ok": True, "publishers": hub.live.publishers()})
+                    return
+                if path == "/v1/relay/commands":
+                    member = self._member()
+                    if not member:
+                        self._send(401, {"ok": False, "error": "unauthorized"})
+                        return
+                    self._send(
+                        200,
+                        {"ok": True, "commands": hub.live.drain_commands(member["member"])},
+                    )
+                    return
+                if path in {"/v1/status", "/v1/metrics/latest", "/v1/events"}:
+                    if not self._member():
+                        self._send(401, {"ok": False, "error": "unauthorized"})
+                        return
+                    member_name = self._relay_target()
+                    state = hub.live.state(member_name) if member_name else None
+                    if state is None:
+                        empty = {"running": False, "status": "no live desktop", "phase": "", "elapsed": 0}
+                        if path == "/v1/status":
+                            self._send(200, {"ok": True, "status": empty})
+                        elif path == "/v1/metrics/latest":
+                            self._send(200, {"ok": True, "metrics": {}})
+                        else:
+                            self._send(200, {"ok": True, "events": []})
+                        return
+                    if path == "/v1/status":
+                        self._send(200, {"ok": True, "status": state["status"]})
+                    elif path == "/v1/metrics/latest":
+                        self._send(200, {"ok": True, "metrics": state["metrics"]})
+                    else:
+                        limit = int(parse_qs(urlparse(self.path).query).get("limit", ["100"])[0])
+                        limit = max(1, min(limit, 500))
+                        self._send(200, {"ok": True, "events": state["events"][-limit:]})
                     return
                 if path == "/v1/sessions":
                     if not self._member():
@@ -129,6 +215,31 @@ class HubServer:
             def do_POST(self):  # noqa: N802 — stdlib api
                 path = urlparse(self.path).path
                 try:
+                    if path == "/v1/relay/publish":
+                        member = self._member()
+                        if not member:
+                            self._send(401, {"ok": False, "error": "unauthorized"})
+                            return
+                        hub.live.publish(member["member"], self._read_json())
+                        self._send(200, {"ok": True})
+                        return
+                    if path in {"/v1/markers", "/v1/session/start", "/v1/session/stop"}:
+                        member = self._member()
+                        if not member:
+                            self._send(401, {"ok": False, "error": "unauthorized"})
+                            return
+                        target = self._relay_target()
+                        if not target or hub.live.state(target) is None:
+                            self._send(503, {"ok": False, "error": "no live desktop publishing"})
+                            return
+                        if path == "/v1/markers":
+                            payload = self._read_json()
+                            command = {"action": "marker", "label": str(payload.get("label", "companion marker"))}
+                        else:
+                            command = {"action": path.rsplit("/", 1)[-1]}
+                        hub.live.push_command(target, command)
+                        self._send(202, {"ok": True, "queued": command["action"], "target": target})
+                        return
                     if path == "/v1/sessions":
                         member = self._member()
                         if not member:
@@ -214,6 +325,7 @@ input{padding:9px;border-radius:8px;border:1px solid #30363d;background:#161b22;
 .mut{color:#8b949e;font-size:11px}a{color:#7d8590}
 </style></head><body>
 <h1>Open Emotiv Hub — lab session archive</h1>
+<p class="mut">live companion app at <a href="/companion">/companion</a> — installable on phones, works anywhere</p>
 <h2>Pair with a member token</h2>
 <input id="tok" placeholder="oeh_… member token">
 <div id="rows"></div>

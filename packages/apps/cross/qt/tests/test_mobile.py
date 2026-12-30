@@ -97,11 +97,15 @@ def test_pairing_token_stays_in_url_fragment():
 
 
 def test_page_has_no_external_resources():
-    # fully self-contained: no CDN, fonts, or remote scripts — works offline on LAN
+    # fully self-contained: no CDN, fonts, or remote scripts — works offline on LAN.
+    # PWA <link> tags point at same-origin shell assets (manifest, icon), never
+    # third-party hosts; the page is fully functional even if they fail to load.
     assert "http://" not in MOBILE_PAGE.split('<div class="sub">')[0].replace("http-equiv", "")
     assert "https://" not in MOBILE_PAGE
     assert "<script src" not in MOBILE_PAGE
-    assert "<link" not in MOBILE_PAGE
+    for line in MOBILE_PAGE.splitlines():
+        if "<link" in line:
+            assert 'href="/' in line, f"external link resource: {line}"
 
 
 # -- controller integration ---------------------------------------------------

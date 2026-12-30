@@ -103,6 +103,8 @@ class SessionController(QObject):
         saved_hub = load_hub_config()
         self._hub_url = str(saved_hub.get("url", ""))
         self._hub_token = str(saved_hub.get("token", ""))
+        self._hub_live = bool(saved_hub.get("live", False))
+        self._hub_relay = None
         self._mobile_url = ""
         self.api_server = None
         self.osc = OscBridge.from_environment()
@@ -119,6 +121,13 @@ class SessionController(QObject):
         self.api_timer.setInterval(100)
         self.api_timer.timeout.connect(self._drain_api_commands)
         self.api_timer.start()
+        self.hub_relay_timer = QTimer(self)
+        self.hub_relay_timer.setInterval(2000)
+        self.hub_relay_timer.timeout.connect(self._update_hub_relay)
+        # The feed timer runs only while the relay is enabled — an idle
+        # always-on Qt timer widens object-lifetime race windows for nothing.
+        if self._hub_live and self.hubConfigured:
+            QTimer.singleShot(0, self.enableHubLiveRelay)
 
     def _init_state(self) -> None:
         self._running = False
@@ -1306,6 +1315,69 @@ class SessionController(QObject):
         self._status = f"Published session to team server — archive id {record.get('id', '?')}"
         self.stateChanged.emit()
         return str(record.get("id", ""))
+
+    @Slot(result=bool)
+    def enableHubLiveRelay(self) -> bool:
+        """Publish live session state to the hub so companions work anywhere.
+
+        The hub becomes the rendezvous: the phone no longer needs to share
+        the LAN — it connects to the hub from anywhere, and commands flow
+        back through the same queue the LAN API uses.
+        """
+        if not self.hubConfigured:
+            self._status = "Configure the team server first — url and member token"
+            self.stateChanged.emit()
+            return False
+        from open_emotiv.core.hub import HubClient, HubError, save_hub_config
+        from open_emotiv.core.hubrelay import HubRelay
+
+        client = HubClient(self._hub_url, self._hub_token, timeout=5.0)
+        # No pre-flight health check: the worker thread owns all network I/O
+        # and degrades gracefully — a hub outage must never block the GUI.
+        if self._hub_relay is not None:
+            self._hub_relay.stop()
+        self._hub_relay = HubRelay(client, self._api_command_queue)
+        self._hub_relay.start()
+        self.hub_relay_timer.start()
+        self._hub_live = True
+        try:
+            save_hub_config(self._hub_url, self._hub_token, live=True)
+        except (OSError, HubError):
+            pass  # persistence is a convenience; the relay itself already runs
+        self._status = "Live relay active — companions can connect from anywhere"
+        self.stateChanged.emit()
+        return True
+
+    @Slot()
+    def disableHubLiveRelay(self) -> None:
+        self.hub_relay_timer.stop()
+        if self._hub_relay is not None:
+            self._hub_relay.stop()
+            self._hub_relay = None
+        self._hub_live = False
+        from open_emotiv.core.hub import save_hub_config
+
+        try:
+            save_hub_config(self._hub_url, self._hub_token, live=False)
+        except OSError:
+            pass
+        self._status = "Live relay disabled — companion access returns to LAN-only"
+        self.stateChanged.emit()
+
+    @Property(bool, notify=stateChanged)
+    def hubLiveActive(self) -> bool:
+        return self._hub_relay is not None and self._hub_relay.running
+
+    def _update_hub_relay(self) -> None:
+        """Feed the relay the same snapshot the local API serves.
+
+        Publishing must not depend on a running session: remote start is the
+        point of the relay, so an idle desktop stays visible to companions.
+        """
+        if self._hub_relay is not None:
+            self._hub_relay.update_snapshot(
+                self.api_status(), self.api_metrics(), self.api_events(50)
+            )
 
     def _compute_erp_analysis(self) -> tuple[list[dict], bytes]:
         """In-memory ERP analysis over the current raw recording and events."""

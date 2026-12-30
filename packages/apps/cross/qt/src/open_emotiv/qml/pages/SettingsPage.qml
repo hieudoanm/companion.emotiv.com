@@ -261,7 +261,17 @@ RowLayout {
                             onClicked: session.publishToHub()
                         }
                     }
-                    Text { text: session.hubConfigured ? "self-hosted team server configured — Publish uploads the last export" : "optional self-hosted hub for team archiving — publish is always manual"; color: theme.textMuted; font.pixelSize: 10; width: parent.width; wrapMode: Text.WordWrap }
+                    RowLayout {
+                        width: parent.width
+                        spacing: 7
+                        ActionButton {
+                            Layout.preferredWidth: 64
+                            text: session.hubLiveActive ? "Relay on" : "Relay"
+                            onClicked: session.hubLiveActive ? session.disableHubLiveRelay() : session.enableHubLiveRelay()
+                        }
+                        Text { text: session.hubLiveActive ? "live state publishing — companions connect from anywhere" : "anywhere companion access off — LAN-only"; color: theme.textMuted; font.pixelSize: 10; Layout.fillWidth: true; elide: Text.ElideRight }
+                    }
+                    Text { text: session.hubConfigured ? "self-hosted team server configured — Publish uploads the last export; Relay streams live state for companions anywhere" : "optional self-hosted hub for team archiving — publish is always manual"; color: theme.textMuted; font.pixelSize: 10; width: parent.width; wrapMode: Text.WordWrap }
                 }
             }
 

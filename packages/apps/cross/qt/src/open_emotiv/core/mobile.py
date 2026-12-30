@@ -19,6 +19,13 @@ MOBILE_PAGE = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OpenEmotiv">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
 <title>OpenEmotiv Mobile</title>
 <style>
   :root {
@@ -110,8 +117,8 @@ MOBILE_PAGE = """<!DOCTYPE html>
 <div id="pair">
   <div class="card">
     <h2>Pair with desktop</h2>
-    <div class="sub">Paste the pairing URL or token shown in the desktop app's
-    Settings → Mobile companion. Everything stays on your local network.</div>
+    <div class="sub">Paste the pairing URL or token — from the desktop app's
+    Settings, or a member token for your team's self-hosted hub.</div>
     <input id="tokenInput" placeholder="pairing token" autocapitalize="off" autocomplete="off">
     <button onclick="pair()">Connect</button>
     <div class="err" id="pairErr">Could not connect — check the token and that
@@ -173,7 +180,16 @@ const frag = new URLSearchParams(location.hash.slice(1));
 if (frag.get('token')) {
   token = frag.get('token');
   sessionStorage.setItem('oe_token', token);
+}
+// On a multi-member hub the publisher is chosen with #token=…&pub=member;
+// the LAN desktop ignores the extra query parameter entirely.
+let pub = frag.get('pub') || sessionStorage.getItem('oe_pub') || '';
+if (frag.get('pub')) sessionStorage.setItem('oe_pub', pub);
+if (frag.get('token') || frag.get('pub')) {
   history.replaceState(null, '', location.pathname);
+}
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
 function authHeaders() {
@@ -181,7 +197,9 @@ function authHeaders() {
 }
 
 async function api(path, opts) {
-  const res = await fetch(path, Object.assign({ headers: authHeaders() }, opts || {}));
+  const sep = path.indexOf('?') === -1 ? '?' : '&';
+  const url = pub ? path + sep + 'pub=' + encodeURIComponent(pub) : path;
+  const res = await fetch(url, Object.assign({ headers: authHeaders() }, opts || {}));
   if (!res.ok) throw new Error('http ' + res.status);
   return res.json();
 }
@@ -287,6 +305,48 @@ setInterval(poll, 1000);
 </script>
 </body>
 </html>
+"""
+
+MANIFEST_JSON = """{
+  "name": "Open Emotiv Companion",
+  "short_name": "OpenEmotiv",
+  "description": "Live session viewer and control companion for Open Emotiv",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "icons": [
+    { "src": "/icon.png", "sizes": "420x420", "type": "image/png", "purpose": "any" }
+  ]
+}
+"""
+
+SERVICE_WORKER_JS = """// Open Emotiv companion service worker — an installable offline shell.
+// Live data endpoints are never cached: staleness is worse than absence.
+const CACHE = 'openemotiv-companion-v1';
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/icon.png'])));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+  if (url.pathname.startsWith('/v1/') || event.request.method !== 'GET') return;
+  event.respondWith(
+    fetch(event.request).then((res) => {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(event.request, copy));
+      return res;
+    }).catch(() => caches.match(event.request))
+  );
+});
 """
 
 

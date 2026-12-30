@@ -70,6 +70,18 @@ class HubClient:
     def list_sessions(self) -> list[dict]:
         return self._request("/v1/sessions").get("sessions", [])
 
+    def publish_live(self, status: dict, metrics: dict, events: list[dict]) -> None:
+        """Publish one live snapshot — the hub relays it to companions anywhere."""
+        self._request(
+            "/v1/relay/publish",
+            method="POST",
+            payload={"status": status, "metrics": metrics, "events": events},
+        )
+
+    def drain_relay_commands(self) -> list[dict]:
+        """Drain companion commands queued for this member on the hub."""
+        return self._request("/v1/relay/commands").get("commands", [])
+
 
 def hub_settings_path() -> Path:
     return Path.home() / "Documents" / "open-emotiv" / "settings.json"
@@ -85,7 +97,7 @@ def load_hub_config() -> dict:
         return {}
 
 
-def save_hub_config(url: str, token: str) -> None:
+def save_hub_config(url: str, token: str, live: bool = False) -> None:
     path = hub_settings_path()
     payload = {}
     if path.exists():
@@ -93,6 +105,6 @@ def save_hub_config(url: str, token: str) -> None:
             payload = json.loads(path.read_text())
         except json.JSONDecodeError:
             payload = {}
-    payload["hub"] = {"url": url.strip(), "token": token.strip()}
+    payload["hub"] = {"url": url.strip(), "token": token.strip(), "live": bool(live)}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2) + "\n")
