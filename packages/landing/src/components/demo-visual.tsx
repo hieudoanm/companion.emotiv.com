@@ -8,7 +8,7 @@ const CHANNEL_COLORS = [
   '#B8B8B8',
   '#9C9C9C',
   '#808080',
-  '#646464'
+  '#646464',
 ];
 
 const push = (values: number[], value: number, length: number) => {
@@ -200,8 +200,7 @@ export default function DemoVisual() {
         <button
           type="button"
           onClick={() => setPlaying((value) => !value)}
-          className="btn btn-xs btn-neutral ml-auto"
-        >
+          className="btn btn-xs btn-neutral ml-auto">
           {playing ? 'Pause' : 'Resume'}
         </button>
       </div>

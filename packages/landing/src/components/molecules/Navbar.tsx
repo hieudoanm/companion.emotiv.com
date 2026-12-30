@@ -54,8 +54,7 @@ const Dropdown: FC<{
       aria-expanded={open}
       aria-haspopup="true"
       onClick={onToggle}
-      className={`${NAV_LINK} inline-flex items-center gap-1`}
-    >
+      className={`${NAV_LINK} inline-flex items-center gap-1`}>
       {group.label}
       <span aria-hidden="true" className="text-xs">
         {open ? '▴' : '▾'}
@@ -82,7 +81,7 @@ const Navbar: FC<NavbarProps> = ({
   logoSrc,
   links,
   groups = [],
-  githubUrl
+  githubUrl,
 }) => {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const close = () => setOpenMenu(null);
@@ -123,8 +122,7 @@ const Navbar: FC<NavbarProps> = ({
             href={githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-primary btn-sm ml-2 gap-1.5"
-          >
+            className="btn btn-primary btn-sm ml-2 gap-1.5">
             <PiGithubLogo className="h-4 w-4" />
             GitHub
           </a>
@@ -134,8 +132,7 @@ const Navbar: FC<NavbarProps> = ({
           href={githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn btn-ghost btn-sm gap-1.5 md:hidden"
-        >
+          className="btn btn-ghost btn-sm gap-1.5 md:hidden">
           <PiGithubLogo className="h-4 w-4" />
         </a>
       </div>

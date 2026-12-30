@@ -19,8 +19,7 @@ const Footer: FC<FooterProps> = ({ name, tagline, githubUrl }) => (
           href={githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="hover:text-primary inline-flex items-center gap-1.5 font-semibold transition-colors"
-        >
+          className="hover:text-primary inline-flex items-center gap-1.5 font-semibold transition-colors">
           <PiGithubLogo className="h-4 w-4" />
           GitHub
         </a>
@@ -28,8 +27,7 @@ const Footer: FC<FooterProps> = ({ name, tagline, githubUrl }) => (
           href={`${githubUrl}#readme`}
           target="_blank"
           rel="noopener noreferrer"
-          className="hover:text-primary font-semibold transition-colors"
-        >
+          className="hover:text-primary font-semibold transition-colors">
           README
         </a>
       </nav>

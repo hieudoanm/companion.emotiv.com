@@ -74,7 +74,7 @@ function toPost(file: string): Post | null {
     date: meta.date ?? '',
     description: meta.description ?? firstParagraph(body) ?? '',
     readingTime: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
-    content: body
+    content: body,
   };
 }
 
