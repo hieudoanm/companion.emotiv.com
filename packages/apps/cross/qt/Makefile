@@ -7,7 +7,7 @@ run:
 	uv run open-emotiv
 
 test:
-	uv run pytest --cov=open_emotiv --cov-report=term-missing --cov-fail-under=80
+	uv run pytest --cov=open_emotiv --cov-report=term-missing --cov-fail-under=90
 
 bench:
 	uv run python scripts/run_benchmarks.py
