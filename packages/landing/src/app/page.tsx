@@ -279,7 +279,7 @@ const HomePage: NextPage = () => (
       <div className="mx-auto w-full max-w-6xl px-5">
         <SectionHead
           title="open.emotiv vs Emotiv One"
-          description={`An honest feature comparison against the commercial Emotiv One subscription, accessed ${COMPARISON_UPDATED}. Emotiv One is priced per headset, billed yearly, and EmotivIQ/model/API analysis is metered in tokens.`}
+          description={`An honest feature comparison against the commercial Emotiv One subscription, accessed ${COMPARISON_UPDATED}. Priced per headset at $49–$89/month billed yearly, with EmotivIQ, model, and API analysis metered in tokens — and experiments plus insights gated behind consent to cloud brain-data processing.`}
         />
         <div className="border-base-content/10 bg-base-100 overflow-x-auto rounded-xl border">
           <table className="table-sm md:table-md table">
@@ -308,10 +308,15 @@ const HomePage: NextPage = () => (
           </table>
         </div>
         <p className="text-base-content/50 mt-5 max-w-3xl text-sm leading-relaxed">
-          open.emotiv does not replicate Emotiv&apos;s validated proprietary
-          models, managed cloud infrastructure, warranty, or commercial support.
-          It trades those for inspectability, privacy, permanence, and zero
-          cost.
+          Emotiv One leads in vendor-validated models, trained mental-command
+          detections, managed sync, support, and its consumer ecosystem.
+          open.emotiv leads in offline completeness, zero consent gates,
+          unmetered analysis, and an inspectable measurement layer — including
+          coherence and longitudinal learning analysis with no Emotiv One
+          counterpart. The structural difference: Emotiv One gates experiments
+          and insights behind consent to cloud brain-data processing, and
+          withdrawal is forward-only; here there is nothing to withdraw from,
+          because nothing ever leaves.
         </p>
       </div>
     </section>

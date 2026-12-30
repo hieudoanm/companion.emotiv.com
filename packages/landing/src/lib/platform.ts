@@ -57,8 +57,8 @@ export const COMPARISON = [
   {
     area: 'Cost',
     emotiv:
-      '$49/month per headset billed yearly ($588/year Individual); Lab from $588/year; Enterprise $1,068/year; non-refundable',
-    open: 'Free — MIT license, no account, no tokens, no subscription',
+      '$49–$89/month per headset billed yearly ($588–$1,068/yr by plan and headset); renews automatically; non-refundable; headset hardware $399–$2,899 extra',
+    open: 'Free — MIT license, no account, no subscription, no hardware requirement (bundled real-data replay works with no headset at all)',
   },
   {
     area: 'License',
@@ -66,73 +66,104 @@ export const COMPARISON = [
     open: 'MIT open source — inspect, fork, and modify every layer',
   },
   {
+    area: 'Metering',
+    emotiv:
+      'EmotivIQ analysis, models, and API calls metered in tokens; recording, storage, and viewing unmetered',
+    open: 'Nothing is metered — local computation has no marginal cost',
+  },
+  {
     area: 'Recording and export',
     emotiv: 'EmotivPRO raw EEG recording, viewing, and export',
-    open: 'Live Cortex recording, replay, markers, annotations, motion capture, quality monitoring, CSV/NPZ/EDF/BIDS-like export — unmetered',
+    open: 'Live Cortex recording, replay, markers, annotations, motion (IMU) capture, quality monitoring, CSV/NPZ/EDF/BIDS-like export — unmetered',
   },
   {
     area: 'Experiments',
     emotiv:
-      'Emotiv Studio experiment builder with media stimuli; requires consent to cloud brain-data processing',
-    open: 'In-app visual experiment builder, versioned local JSON protocols, time-locked media stimulus presentation, counterbalanced/randomized ordering, CPT/n-back/oddball tasks, sham arms, participant registry — fully offline',
+      'Emotiv Studio visual experiment builder with media stimuli — but Studio activates only with EmotivIQ consent to cloud brain-data processing',
+    open: 'In-app visual experiment builder, versioned local JSON protocols, time-locked media stimuli, counterbalanced/randomized ordering, CPT/n-back/oddball tasks, sham arms, participant registry — fully offline, no consent gates',
   },
   {
     area: 'Analysis',
     emotiv:
-      'Post-session annotation and segmentation; cloud processing pipelines with generated reports',
-    open: "Per-stimulus response profiles, A/B variant comparison with Cohen's d effect sizes, epoching/ERP analysis, post-session annotations, local batch pipeline, self-contained HTML reports, Welch PSD explorer with alpha peak, power-weighted coherence, longitudinal learning trends with cohort aggregation — no upload",
+      'Per-stimulus response analysis, creative A/B testing, post-session annotation, processing pipelines — in the cloud',
+    open: "Per-stimulus response profiles, A/B variant comparison with Cohen's d, epoching/ERP with artifact rejection, post-session annotations, batch pipeline with self-contained HTML reports, Welch PSD explorer with individual alpha peak, power-weighted coherence, longitudinal cross-session learning trends with cohort aggregation — all local",
   },
   {
     area: 'AI insights',
     emotiv:
-      'EmotivIQ proprietary cloud models, metered in tokens; with consent, user data trains Emotiv models',
-    open: 'Peer-reviewed literature indices (engagement/workload/fatigue/approach-withdrawal/arousal) with citations and validation benchmarks, plus transparent composites — unmetered, but not vendor-validated',
+      'EmotivIQ proprietary cloud models trained partly on consented user data',
+    open: 'Peer-reviewed literature indices (engagement/workload/fatigue/approach-withdrawal/arousal) with citations and real-data validation benchmarks, plus transparent composites — but not vendor-validated',
+  },
+  {
+    area: 'Mental commands',
+    emotiv:
+      'Trained performance detections — mental commands and facial expressions refined over years of proprietary data',
+    open: 'Not implemented — no trained detection models. Honest gap: transparent spectral indices only',
   },
   {
     area: '3D visualization',
     emotiv: 'BrainViz real-time 3D brain activity',
-    open: 'Interactive sensor-informed 3D scalp activity: drag-to-rotate, per-band decomposition — no source-localization claims',
+    open: 'Interactive sensor-informed 3D scalp activity: drag-to-rotate mesh, per-band (delta–gamma) decomposition — no source-localization claims',
   },
   {
     area: 'Cloud',
-    emotiv: 'Hosted Emotiv Cloud storage and sync',
-    open: 'Content-hashed local archive; replicate through Syncthing, Dropbox, iCloud, or lab storage you control',
+    emotiv: 'Managed Emotiv Cloud storage with multi-device sync',
+    open: 'Content-hashed local archive; replicate through Syncthing, Dropbox, iCloud, or lab storage you control — sync is your responsibility',
   },
   {
     area: 'API',
     emotiv: 'Cloud API, metered in tokens',
-    open: 'Loopback JSON API for status, metrics, events, session control, and markers — unlimited',
+    open: 'Loopback JSON API for status, metrics, events, session control, annotations, and markers — unlimited',
   },
   {
     area: 'BCI-OSC',
     emotiv: 'Included',
-    open: 'Pure-Python OSC UDP output for metrics and mental-command events',
+    open: 'Pure-Python OSC UDP output for metrics and command events',
   },
   {
     area: 'LSL',
     emotiv: 'Included',
-    open: 'LSL input plus optional EEG and metric outlets (pylsl extra)',
-  },
-  {
-    area: 'Data privacy',
-    emotiv:
-      'Studio and EmotivIQ features require cloud processing; contributed data may train proprietary models',
-    open: 'Neural data never leaves the machine by default; no telemetry, no training on user data',
+    open: 'LSL input plus optional EEG and metric outlets (`pylsl` extra)',
   },
   {
     area: 'Mobile',
     emotiv: 'PRO Mobile/Tablet apps, cloud-account pairing',
-    open: 'Zero-install web companion served over the LAN: live metrics, indices, band power, marker drops, URL-token pairing — no app store, no account',
+    open: 'Zero-install web companion served by the desktop over the LAN: live metrics/indices/band power/events/marker drops, URL-token pairing — no app store, no account',
+  },
+  {
+    area: 'Consent dependency',
+    emotiv:
+      'Studio and EmotivIQ features inside EmotivPRO activate only with consent to cloud brain-data processing and model training; withdrawal is forward-only — data already used to train models stays part of them. Private plans drop the consent requirement by dropping Studio and EmotivIQ entirely',
+    open: 'Every feature works with zero consent gates — there is nothing to opt out of because nothing leaves the machine',
+  },
+  {
+    area: 'Offline use',
+    emotiv:
+      'Recording and local storage work offline; experiments, insights, sync, and the API need the cloud',
+    open: 'Fully offline — every feature, including analysis and reports, works with no network at all',
+  },
+  {
+    area: 'Data privacy',
+    emotiv:
+      "With consent, brain data trains Emotiv's proprietary models under a non-identifying reference; 'we license models, never your data'",
+    open: 'Neural data never leaves the machine by default; no telemetry, no training on user data',
+  },
+  {
+    area: 'Ecosystem',
+    emotiv:
+      'Brainwear consumer app, Emotiv Play games, neuromarketing solutions, enterprise/OEM partnerships',
+    open: 'None — a research workstation, not a consumer ecosystem. Honest gap',
   },
   {
     area: 'Validation and support',
     emotiv:
-      'Vendor-validated proprietary models, commercial support, admin console',
-    open: 'Community software without warranty; research-honest indices labelled as unvalidated heuristics',
+      'Vendor-validated proprietary models, early model access on research headsets, commercial support, admin console, lab pooling and volume licensing',
+    open: 'Community software without warranty — but every index carries its citation, plaintext method, and a validation benchmark you can execute against real data yourself',
   },
   {
     area: 'Hardware',
-    emotiv: 'Emotiv headsets',
-    open: 'Emotiv headsets through Cortex, any LSL EEG source, plus bundled hardware-free replay',
+    emotiv:
+      'Emotiv headsets only: EPOC X/X PRO, Flex 2, Insight, MN8 — $399–$2,899',
+    open: 'Emotiv headsets through Cortex, any LSL EEG source, plus bundled hardware-free replay of real Emotiv EPOC recordings',
   },
 ] as const;
