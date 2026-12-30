@@ -27,15 +27,6 @@ The honest distinction: open.emotiv provides an inspectable research and
 interoperability foundation, not a managed commercial service, proprietary cloud
 model, warranty, or medical device.
 
-## Repository layout
-
-- `packages/apps/cross/qt` — PySide6/QML desktop workstation and scientific
-  Python core.
-- `packages/landing` — static Next.js product site and blog.
-- `experiments/` inside the Qt package — ready-made JSON experiment designs.
-- `docs/` — architecture, requirements, API, operations, and research notes.
-- `assets/` — monochrome brand pipeline.
-
 ## Desktop quick start
 
 ```bash
@@ -105,18 +96,6 @@ external `type=EEG` streams.
 archive under `~/Documents/open-emotiv/cloud`. Place or replicate that folder
 through any user-controlled backend. OpenEmotiv never uploads neural data to a
 service of its own.
-
-## Validation
-
-```bash
-cd packages/apps/cross/qt
-uv run pytest
-uv run ruff check .
-uv run python scripts/run_benchmarks.py
-
-cd ../../landing
-pnpm lint && pnpm typecheck && pnpm test && pnpm build
-```
 
 ## Data, privacy, and scientific use
 
