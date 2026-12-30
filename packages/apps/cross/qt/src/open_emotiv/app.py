@@ -33,6 +33,10 @@ class BrainImageProvider(QQuickImageProvider):
         self._erp.fill("#0B0D12")
         self._compare = QImage(980, 520, QImage.Format.Format_RGB32)
         self._compare.fill("#0B0D12")
+        self._psd = QImage(980, 520, QImage.Format.Format_RGB32)
+        self._psd.fill("#0B0D12")
+        self._coherence = QImage(560, 500, QImage.Format.Format_RGB32)
+        self._coherence.fill("#0B0D12")
 
     def update_png(self, data: bytes) -> None:
         image = QImage.fromData(data, "PNG")
@@ -59,6 +63,16 @@ class BrainImageProvider(QQuickImageProvider):
         if not image.isNull():
             self._compare = image
 
+    def update_psd_png(self, data: bytes) -> None:
+        image = QImage.fromData(data, "PNG")
+        if not image.isNull():
+            self._psd = image
+
+    def update_coherence_png(self, data: bytes) -> None:
+        image = QImage.fromData(data, "PNG")
+        if not image.isNull():
+            self._coherence = image
+
     def requestImage(self, image_id, size, requested_size):  # noqa: N802 - Qt API
         key = str(image_id)
         if key.startswith("review"):
@@ -69,6 +83,10 @@ class BrainImageProvider(QQuickImageProvider):
             return self._erp
         if key.startswith("compare"):
             return self._compare
+        if key.startswith("psd"):
+            return self._psd
+        if key.startswith("coherence"):
+            return self._coherence
         return self._image
 
 

@@ -1,7 +1,7 @@
 # Validation benchmark results
 
-Generated: `2026-12-30T15:37:11Z`  
-Passed: **29/29** in 0.165 s
+Generated: `2026-12-30T16:03:43Z`  
+Passed: **31/31** in 0.33 s
 
 | Benchmark                                  |                                                    Value |                                                       Target | Result |
 | ------------------------------------------ | -------------------------------------------------------: | -----------------------------------------------------------: | ------ |
@@ -32,6 +32,8 @@ Passed: **29/29** in 0.165 s
 | Literature arousal index STEW contrast     |                                   0.318 raw ratio points |         > 0.1 — beta/alpha activation rises with task demand | PASS   |
 | FAA sign recovery                          |                                           0.49 log units |                       > 0 for 2x alpha amplitude on F4 vs F3 | PASS   |
 | Engagement index monotonicity              |                                             True boolean | raw beta/(alpha+theta) rises across 2/6/12 µV beta injection | PASS   |
+| STEW alpha peak within canonical range     |                                                 11.12 Hz |                                                         7–14 | PASS   |
+| Coherence driven-vs-noise discrimination   |                                               6.86 ratio |                                                          > 3 | PASS   |
 | STEW workload cognitive-load contrast      |                                             21.19 points |                                                         > 10 | PASS   |
 | STEW workload attention contrast           |                                             24.94 points |                                                         > 10 | PASS   |
 

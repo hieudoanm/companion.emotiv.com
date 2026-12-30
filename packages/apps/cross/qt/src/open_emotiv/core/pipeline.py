@@ -176,6 +176,26 @@ def process_recording(session_json: str | Path, config: PipelineConfig | None = 
         result["artifacts"] = scan_artifacts(eeg, sampling_rate, config.window_seconds)
     if eeg.size and config.spectral:
         result["spectral"] = spectral_summary(eeg, sampling_rate)
+        if eeg.shape[0] >= sampling_rate * 4:
+            from open_emotiv.core.spectral import (
+                compute_coherence,
+                compute_psds,
+                render_coherence_png,
+                render_psd_png,
+            )
+
+            psd = compute_psds(eeg.T, sampling_rate, channels)
+            result["spectral"]["alpha_peaks"] = {
+                ch: round(freq, 2) for ch, freq in psd.alpha_peaks.items()
+            }
+            result["spectral"]["alpha_peak_global"] = round(psd.alpha_peak_global, 2)
+            psd_png = render_psd_png(psd)
+            if psd_png:
+                result["figures"]["psd"] = psd_png
+            coherence = compute_coherence(eeg.T, sampling_rate, channels, band="alpha")
+            coherence_png = render_coherence_png(coherence)
+            if coherence_png:
+                result["figures"]["coherence"] = coherence_png
     if eeg.size and config.erp and events:
         erp = erp_analysis(eeg, sampling_rate, events, config.epoch_config, channels)
         result["erp"] = {key: value for key, value in erp.items() if key not in {"erps", "times"}}

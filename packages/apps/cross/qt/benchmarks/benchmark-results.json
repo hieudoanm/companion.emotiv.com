@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-30T15:37:11Z",
-  "duration_seconds": 0.165,
-  "passed": 29,
-  "total": 29,
+  "generated_at": "2026-12-30T16:03:43Z",
+  "duration_seconds": 0.33,
+  "passed": 31,
+  "total": 31,
   "all_passed": true,
   "results": [
     {
@@ -220,6 +220,22 @@
       "target": "raw beta/(alpha+theta) rises across 2/6/12 \u00b5V beta injection",
       "passed": true,
       "details": "raw series [0.378, 1.522, 5.007]"
+    },
+    {
+      "name": "STEW alpha peak within canonical range",
+      "value": 11.12,
+      "unit": "Hz",
+      "target": "7\u201314",
+      "passed": true,
+      "details": "individual alpha peak is among the most replicated EEG features"
+    },
+    {
+      "name": "Coherence driven-vs-noise discrimination",
+      "value": 6.86,
+      "unit": "ratio",
+      "target": "> 3",
+      "passed": true,
+      "details": "power-weighted band coherence: shared 10 Hz rhythm vs independent noise"
     },
     {
       "name": "STEW workload cognitive-load contrast",

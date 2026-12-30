@@ -474,6 +474,56 @@ def indices_validation_benchmarks() -> list[BenchmarkResult]:
     return rows
 
 
+def spectral_validation_benchmarks() -> list[BenchmarkResult]:
+    """Frequency-domain validation on real STEW recordings.
+
+    The alpha peak of real resting EEG belongs in 7–14 Hz, and coherence
+    estimation must separate a shared rhythm from independent noise with
+    wide margin — otherwise every downstream connectivity claim is noise.
+    """
+    from open_emotiv.core.spectral import compute_coherence, compute_psds
+
+    rows = []
+    low = load_clean_recording("low")
+    rate = 128
+    psd = compute_psds(low, rate, CHANNELS)
+    peak = psd.alpha_peak_global
+    rows.append(
+        _result(
+            "STEW alpha peak within canonical range",
+            round(peak, 2),
+            "Hz",
+            "7–14",
+            7.0 <= peak <= 14.0,
+            "individual alpha peak is among the most replicated EEG features",
+        )
+    )
+    # coherence discrimination: shared rhythm vs independent noise
+    t = np.arange(2048) / rate
+    shared = np.sin(2 * np.pi * 10 * t)
+    rng = np.random.default_rng(7)
+    driven = np.asarray([shared + rng.normal(scale=0.05, size=shared.size) for _ in CHANNELS])
+    driven_off = compute_coherence(driven, rate, CHANNELS, "alpha").matrix[
+        ~np.eye(len(CHANNELS), dtype=bool)
+    ]
+    noise = rng.normal(size=(len(CHANNELS), 2048))
+    noise_off = compute_coherence(noise, rate, CHANNELS, "alpha").matrix[
+        ~np.eye(len(CHANNELS), dtype=bool)
+    ]
+    ratio = float(np.mean(driven_off) / max(np.mean(noise_off), 1e-9))
+    rows.append(
+        _result(
+            "Coherence driven-vs-noise discrimination",
+            round(ratio, 2),
+            "ratio",
+            "> 3",
+            ratio > 3,
+            "power-weighted band coherence: shared 10 Hz rhythm vs independent noise",
+        )
+    )
+    return rows
+
+
 def run_benchmarks() -> dict[str, object]:
     started = time.perf_counter()
     rows = filter_benchmarks()
@@ -485,6 +535,7 @@ def run_benchmarks() -> dict[str, object]:
     rows.extend(task_benchmarks())
     rows.extend(export_and_stats_benchmarks())
     rows.extend(indices_validation_benchmarks())
+    rows.extend(spectral_validation_benchmarks())
     load_difference = summary["high"]["cognitive_load_mean"] - summary["low"]["cognitive_load_mean"]
     attention_difference = summary["low"]["attention_mean"] - summary["high"]["attention_mean"]
     rows.extend(

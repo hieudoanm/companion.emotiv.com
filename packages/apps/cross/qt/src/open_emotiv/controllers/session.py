@@ -45,6 +45,12 @@ from open_emotiv.core.preprocessing import RealtimeBandpass, robust_clip
 from open_emotiv.core.replay import ConditionReplay
 from open_emotiv.core.response import response_summary_rows, stimulus_responses
 from open_emotiv.core.review import compute_review, render_review_png
+from open_emotiv.core.spectral import (
+    compute_coherence,
+    compute_psds,
+    render_coherence_png,
+    render_psd_png,
+)
 from open_emotiv.core.spectrogram import render_spectrogram_png
 from open_emotiv.core.stats import session_statistics
 from open_emotiv.core.stimuli import StimulusPresenter, load_stimulus_source
@@ -135,6 +141,7 @@ class SessionController(QObject):
         self._review: dict = {}
         self._insights: dict = {}
         self._erp_rows: list[dict] = []
+        self._spectral_rows: list[dict] = []
         self._response_rows: list[dict] = []
         self._comparison_rows: list[dict] = []
         self._review_png = b""
@@ -1052,6 +1059,46 @@ class SessionController(QObject):
             Path(f"{stem}-erp.png").write_bytes(erp_png)
             erp_png_file = f"{stem.name}-erp.png"
 
+        spectral_rows, psd_png, coherence_png = self._compute_spectral_analysis()
+        psd_file = ""
+        psd_png_file = ""
+        coherence_file = ""
+        coherence_png_file = ""
+        if spectral_rows:
+            write_metrics_csv(f"{stem}-alphapeaks.csv", spectral_rows)
+            if self._raw_chunks:
+                raw_t = np.concatenate(self._raw_chunks, axis=0).T
+                psd = compute_psds(raw_t, self.config.sampling_rate, CHANNELS)
+                psd_rows = []
+                for fi, f in enumerate(psd.freqs):
+                    if f > 45.0:
+                        continue
+                    row = {"hz": round(float(f), 3)}
+                    for i, ch in enumerate(CHANNELS):
+                        row[ch] = round(float(psd.psds[i][fi]), 6)
+                    psd_rows.append(row)
+                write_metrics_csv(f"{stem}-psd.csv", psd_rows)
+                psd_file = f"{stem.name}-psd.csv"
+                coherence = compute_coherence(
+                    raw_t, self.config.sampling_rate, CHANNELS, band="alpha"
+                )
+                coherence_rows = [
+                    {
+                        "pair": f"{CHANNELS[i]}-{CHANNELS[j]}",
+                        "alpha_coherence": round(float(coherence.matrix[i][j]), 4),
+                    }
+                    for i in range(len(CHANNELS))
+                    for j in range(i + 1, len(CHANNELS))
+                ]
+                write_metrics_csv(f"{stem}-coherence.csv", coherence_rows)
+                coherence_file = f"{stem.name}-coherence.csv"
+        if psd_png:
+            Path(f"{stem}-psd.png").write_bytes(psd_png)
+            psd_png_file = f"{stem.name}-psd.png"
+        if coherence_png:
+            Path(f"{stem}-coherence.png").write_bytes(coherence_png)
+            coherence_png_file = f"{stem.name}-coherence.png"
+
         responses = stimulus_responses(self._metric_rows, events)
         response_rows = response_summary_rows(responses)
         comparison_rows = compare_variants(responses) if responses["per_variant"] else []
@@ -1110,6 +1157,12 @@ class SessionController(QObject):
             "erp_file": erp_file,
             "erp_png_file": erp_png_file,
             "erp_summary": erp_rows,
+            "alpha_peak_file": f"{stem.name}-alphapeaks.csv" if spectral_rows else "",
+            "psd_file": psd_file,
+            "psd_png_file": psd_png_file,
+            "coherence_file": coherence_file,
+            "coherence_png_file": coherence_png_file,
+            "alpha_peaks": spectral_rows,
             "annotations": len(self.annotations),
             "responses": responses,
             "comparison": comparison_rows,
@@ -1131,6 +1184,16 @@ class SessionController(QObject):
             exported.append(Path(f"{stem}.edf"))
         if motion_file:
             exported.append(Path(f"{stem}-motion.csv"))
+        if spectral_rows:
+            exported.append(Path(f"{stem}-alphapeaks.csv"))
+        if psd_file:
+            exported.append(Path(f"{stem}-psd.csv"))
+        if psd_png_file:
+            exported.append(Path(f"{stem}-psd.png"))
+        if coherence_file:
+            exported.append(Path(f"{stem}-coherence.csv"))
+        if coherence_png_file:
+            exported.append(Path(f"{stem}-coherence.png"))
         if erp_file:
             exported.append(Path(f"{stem}-erp.csv"))
         if erp_png_file:
@@ -1200,6 +1263,34 @@ class SessionController(QObject):
         rows = summarize_erps(erps)
         png = render_erp_png(erps, epoch_set.times, CHANNELS, dark=self._figure_dark())
         return rows, png
+
+    def _compute_spectral_analysis(self) -> tuple[list[dict], bytes, bytes]:
+        """PSD explorer + alpha-band coherence over the recorded raw EEG.
+
+        Rows carry per-channel alpha-peak frequencies — the individual alpha
+        peak is among the most robust single features in EEG — plus the
+        consensus peak. Returns (rows, psd_png, coherence_png).
+        """
+        if not self._raw_chunks:
+            return [], b"", b""
+        raw = np.concatenate(self._raw_chunks, axis=0)
+        if raw.shape[0] < int(self.config.sampling_rate * 4):
+            return [], b"", b""
+        data = raw.T  # channel-major for spectral estimation
+        rate = self.config.sampling_rate
+        psd = compute_psds(data, rate, CHANNELS)
+        rows = [
+            {
+                "channel": ch,
+                "alpha_peak_hz": round(psd.alpha_peaks.get(ch, 0.0), 2),
+            }
+            for ch in CHANNELS
+        ]
+        rows.append({"channel": "global", "alpha_peak_hz": round(psd.alpha_peak_global, 2)})
+        psd_png = render_psd_png(psd, dark=self._figure_dark())
+        coherence = compute_coherence(data, rate, CHANNELS, band="alpha")
+        coherence_png = render_coherence_png(coherence, dark=self._figure_dark())
+        return rows, psd_png, coherence_png
 
     # -- review / analysis -----------------------------------------------------
 
@@ -1271,6 +1362,18 @@ class SessionController(QObject):
     @Property(list, notify=reviewUpdated)
     def erpModel(self) -> list[dict[str, object]]:
         return list(self._erp_rows)
+
+    @Property(bool, notify=reviewUpdated)
+    def spectralReady(self) -> bool:
+        return bool(self._spectral_rows)
+
+    @Property(int, notify=reviewUpdated)
+    def spectralVersion(self) -> int:
+        return len(self._spectral_rows)
+
+    @Property(list, notify=reviewUpdated)
+    def alphaPeakModel(self) -> list[dict[str, object]]:
+        return list(self._spectral_rows)
 
     @Property(bool, notify=reviewUpdated)
     def responsesReady(self) -> bool:
@@ -1410,6 +1513,11 @@ class SessionController(QObject):
         self._erp_rows, erp_png = self._compute_erp_analysis()
         if erp_png:
             self.provider.update_erp_png(erp_png)
+        self._spectral_rows, psd_png, coherence_png = self._compute_spectral_analysis()
+        if psd_png:
+            self.provider.update_psd_png(psd_png)
+        if coherence_png:
+            self.provider.update_coherence_png(coherence_png)
         responses = stimulus_responses(self._metric_rows, self._events)
         self._response_rows = response_summary_rows(responses)
         self._comparison_rows = compare_variants(responses) if responses["per_variant"] else []

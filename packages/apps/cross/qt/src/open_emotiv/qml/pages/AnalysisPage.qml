@@ -9,8 +9,16 @@ RowLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
 
-        ColumnLayout {
+        Flickable {
             anchors.fill: parent
+            contentWidth: width
+            contentHeight: analysisCol.implicitHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+
+        ColumnLayout {
+            id: analysisCol
+            width: parent.width
             spacing: 10
 
             RowLayout {
@@ -39,8 +47,7 @@ RowLayout {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.preferredHeight: 3
+                Layout.preferredHeight: width * 0.58
                 radius: 10
                 color: theme.figureBg
                 border.width: 1
@@ -78,14 +85,19 @@ RowLayout {
                             compareImage.source = ""
                             compareImage.source = "image://brain/compare?rev=" + session.responsesVersion + "-" + Date.now()
                         }
+                        if (session.spectralReady) {
+                            psdImage.source = ""
+                            psdImage.source = "image://brain/psd?rev=" + session.spectralVersion + "-" + Date.now()
+                            coherenceImage.source = ""
+                            coherenceImage.source = "image://brain/coherence?rev=" + session.spectralVersion + "-" + Date.now()
+                        }
                     }
                 }
             }
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.preferredHeight: 2
+                Layout.preferredHeight: width * 0.56
                 radius: 10
                 color: theme.figureBg
                 border.width: 1
@@ -130,6 +142,63 @@ RowLayout {
                     font.pixelSize: 10
                 }
             }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: width * 0.52
+                radius: 10
+                color: theme.figureBg
+                border.width: 1
+                border.color: theme.line
+                clip: true
+                visible: session.spectralReady
+
+                Image {
+                    id: psdImage
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectFit
+                    cache: false
+                    asynchronous: false
+                    source: session.spectralReady ? "image://brain/psd?rev=" + session.spectralVersion : ""
+                }
+                Text {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.margins: 10
+                    text: "Spectral explorer — Welch power density per channel"
+                    color: theme.textMuted
+                    font.pixelSize: 10
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: width * 0.52
+                radius: 10
+                color: theme.figureBg
+                border.width: 1
+                border.color: theme.line
+                clip: true
+                visible: session.spectralReady
+
+                Image {
+                    id: coherenceImage
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectFit
+                    cache: false
+                    asynchronous: false
+                    source: session.spectralReady ? "image://brain/coherence?rev=" + session.spectralVersion : ""
+                }
+                Text {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.margins: 10
+                    text: "Alpha coherence — power-weighted linear synchronization"
+                    color: theme.textMuted
+                    font.pixelSize: 10
+                }
+            }
+        }
         }
     }
 

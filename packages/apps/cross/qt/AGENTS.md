@@ -65,6 +65,10 @@ QT_QPA_PLATFORM=offscreen uv run python scripts/screenshot.py
 - `core/benchmarks.py` — reproducible validation benchmarks.
 - `core/metrics.py` — spectral band power and explainable
   attention/flow/load/relaxation indices.
+- `core/spectral.py` — frequency-domain analysis: Welch PSDs, individual alpha
+  peak frequency, power-weighted band coherence (frequencies weighted by shared
+  power so narrowband synchronization is not diluted); PSD explorer and
+  coherence-matrix rendering.
 - `core/viz.py` — Python/matplotlib sensor-informed 3D scalp visualization
   (interactive rotation + per-band decomposition; per-channel band power lives
   in `core/metrics.py` `channel_band_power`).

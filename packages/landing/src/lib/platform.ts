@@ -80,7 +80,7 @@ export const COMPARISON = [
     area: 'Analysis',
     emotiv:
       'Post-session annotation and segmentation; cloud processing pipelines with generated reports',
-    open: "Per-stimulus response profiles, A/B variant comparison with Cohen's d effect sizes, epoching/ERP analysis, post-session annotations, local batch pipeline, self-contained HTML reports — no upload",
+    open: "Per-stimulus response profiles, A/B variant comparison with Cohen's d effect sizes, epoching/ERP analysis, post-session annotations, local batch pipeline, self-contained HTML reports, Welch PSD explorer with alpha peak, power-weighted coherence — no upload",
   },
   {
     area: 'AI insights',
