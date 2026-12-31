@@ -1,5 +1,6 @@
 name: Bug report
-description: Report incorrect behavior in the desktop application or landing site
+description:
+  Report incorrect behavior in the desktop application or landing site
 labels: ['bug']
 body:
   - type: dropdown
@@ -26,13 +27,17 @@ body:
     id: logs
     attributes:
       label: Logs, screenshots, or videos
-      description: Paste terminal output, or attach screenshots. E2e-style screen recordings are especially valuable for UI issues.
+      description:
+        Paste terminal output, or attach screenshots. E2e-style screen
+        recordings are especially valuable for UI issues.
       render: text
   - type: input
     id: environment
     attributes:
       label: Environment
-      description: OS and version, headset model if hardware-related, application version or commit
+      description:
+        OS and version, headset model if hardware-related, application version
+        or commit
       placeholder: macOS 15.2, Emotiv EPOC X, v0.0.1
   - type: dropdown
     id: source

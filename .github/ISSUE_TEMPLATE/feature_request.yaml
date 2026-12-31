@@ -6,14 +6,18 @@ body:
     id: problem
     attributes:
       label: What problem does this solve?
-      description: Scientific or usability motivation — for neurofeedback features, cite the paradigm or literature where applicable.
+      description:
+        Scientific or usability motivation — for neurofeedback features, cite
+        the paradigm or literature where applicable.
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
       label: Proposed behavior
-      description: What should the software do? For experiment designs, sketch the phase structure.
+      description:
+        What should the software do? For experiment designs, sketch the phase
+        structure.
     validations:
       required: true
   - type: textarea
