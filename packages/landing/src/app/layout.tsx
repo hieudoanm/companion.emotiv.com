@@ -22,6 +22,29 @@ const NAV_LINKS = [
   { label: 'Blog', href: '/blog' },
 ];
 
+const JSON_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: 'Emotiv Companion',
+      url: 'https://hieudoanm.github.io/companion.emotiv.com/',
+      description:
+        'A free and open-source, local-first EEG recording, experiment, visualization, insight, API, OSC, and LSL platform for Emotiv-compatible research.',
+    },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Emotiv Companion',
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Any',
+      description:
+        'A free and open-source, local-first EEG recording, experiment, visualization, insight, API, OSC, and LSL platform for Emotiv-compatible research.',
+      url: 'https://hieudoanm.github.io/companion.emotiv.com/',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    },
+  ],
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://hieudoanm.github.io/companion.emotiv.com/'),
   title: 'Emotiv Companion — Open EEG workstation',
@@ -72,6 +95,10 @@ const RootLayout: FC<RootLayoutProps> = ({ children }) => (
         name="Emotiv Companion"
         tagline="Open EEG workstation · Local-first research software"
         githubUrl={GITHUB}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
       />
     </body>
   </html>

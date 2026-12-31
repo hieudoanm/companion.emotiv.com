@@ -1,0 +1,9 @@
+/* TEAM */
+Project: Emotiv Companion
+Site: https://hieudoanm.github.io/companion.emotiv.com/
+Source: https://github.com/hieudoanm/companion.emotiv.com
+
+/* SITE */
+Last update: 2026/02/24
+Language: English
+Doctype: HTML5
