@@ -39,7 +39,7 @@ uv run open-emotiv
 
 # Landing (pnpm workspace + turbo, from repo root)
 pnpm install
-pnpm --filter @open-emotiv/landing dev
+pnpm --filter @companion.emotiv.com/landing dev
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
 

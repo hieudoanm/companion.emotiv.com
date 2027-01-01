@@ -43,16 +43,16 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: ESLint
-        run: pnpm --filter @open-emotiv/landing lint
+        run: pnpm --filter @companion.emotiv.com/landing lint
 
       - name: TypeScript typecheck
-        run: pnpm --filter @open-emotiv/landing typecheck
+        run: pnpm --filter @companion.emotiv.com/landing typecheck
 
       - name: Unit tests
-        run: pnpm --filter @open-emotiv/landing test:coverage
+        run: pnpm --filter @companion.emotiv.com/landing test:coverage
 
       - name: Format check
-        run: pnpm --filter @open-emotiv/landing exec prettier --check .
+        run: pnpm --filter @companion.emotiv.com/landing exec prettier --check .
 
   build:
     name: Build static site
@@ -77,7 +77,7 @@ jobs:
         uses: actions/configure-pages@v6.0.0
 
       - name: Build static export
-        run: pnpm --filter @open-emotiv/landing build
+        run: pnpm --filter @companion.emotiv.com/landing build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5.0.1

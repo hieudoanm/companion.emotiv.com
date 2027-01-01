@@ -26,7 +26,7 @@ fmt-qt: ## Format Qt app (ruff)
 	cd packages/apps/cross/qt && uv run ruff format .
 
 landing: ## Build the landing site (Next.js static export) → packages/landing/out
-	pnpm --filter @open-emotiv/landing build
+	pnpm --filter @companion.emotiv.com/landing build
 
 test: ## Run all tests (turbo + pytest)
 	pnpm test

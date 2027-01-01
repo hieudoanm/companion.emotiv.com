@@ -1,5 +1,5 @@
 {
-  "name": "@open-emotiv/workspace",
+  "name": "@companion.emotiv.com/workspace",
   "version": "0.0.1",
   "private": true,
   "description": "Emotiv Companion — open local-first EEG workstation",
